@@ -204,9 +204,18 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .cell .pips { position: absolute; left: 4px; top: 4px; display: flex; gap: 1px; z-index: 2; background: rgba(255, 255, 255, .5); border-radius: 99px; padding: 2px 3px; }
 .cell .pips u { width: max(3px, calc(var(--cs) * .11)); height: max(3px, calc(var(--cs) * .11)); border-radius: 50%; background: rgba(0, 0, 0, .28); }
 .cell .pips u.on { background: #fff; }
-.cell .pips.n { font: 700 max(8px, calc(var(--cs) * .16))/1 var(--font-d); color: #3d3d3d; padding: 2px 6px; white-space: nowrap; }
+.cell .pips.n { top: max(11px, calc(var(--cs) * .25)); left: 4px; font: 700 max(8px, calc(var(--cs) * .16))/1 var(--font-d); color: #3d3d3d; padding: 2px 6px; white-space: nowrap; }      /* a count: just under the ready bubble (which hangs over the top edge), never on it */
 .slotmore { width: 58px; height: 62px; border-radius: 16px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 15px/1.1 var(--font-d); color: var(--ink-2); }
 .slotmore small { font: 500 10px/1 var(--font-d); }
+.herd { margin: 0 0 12px; }
+.herdbar { display: flex; height: 10px; border-radius: 9px; overflow: hidden; background: var(--line); }
+.herdbar i { display: block; height: 100%; }
+.herdbar i.r { background: var(--leaf); }
+.herdbar i.p { background: var(--sun); }
+.herdst { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font: 500 13px/1.25 var(--font-d); color: var(--ink-2); }
+.herdst b { color: var(--ink); font-weight: 700; }
+.herdst small { font-size: 12px; opacity: .85; }
+.herdst u { text-decoration: none; font-variant-numeric: tabular-nums; }
 .pb { position: absolute; left: 12%; right: 12%; bottom: max(2px, calc(var(--cs) * .08)); height: max(3px, calc(var(--cs) * .1)); border-radius: 9px; background: rgba(0, 0, 0, .2); overflow: hidden; z-index: 2; }
 .pb b { display: block; height: 100%; width: 0; background: #fff; border-radius: 9px; }
 .cell.full .pb b { background: var(--berry); }
@@ -4483,8 +4492,8 @@ function renderCell(i) {
     case 'pen': {
       const P = PENS[c.id], rd = readyOf(c), run = c.q.filter(j => j.d > n).sort((a, b) => a.d - b.d)[0];
       cls += ' pen'; st = '--ph:-' + ((i * 7) % 36 / 10).toFixed(1) + 's';
-      let pips = ''; if (qMax(c) <= PIPS_MAX) for (let k = 0; k < qMax(c); k++) pips += `<u class="${k < c.q.length ? 'on' : ''}"></u>`; else pips = `${c.q.length}/${qMax(c)}`;     // a big herd: a count instead of a row of dots
-      html = `${art(c.id)}<span class="pips${qMax(c) > PIPS_MAX ? ' n' : ''}">${pips}</span>${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`;
+      let pips = ''; if (qMax(c) <= PIPS_MAX) for (let k = 0; k < qMax(c); k++) pips += `<u class="${k < c.q.length ? 'on' : ''}"></u>`; else pips = `${c.q.filter(j => j.d > n).length}/${qMax(c)}`;     // a big herd: how many are producing, of how many, instead of a row of dots
+      html = `${art(c.id)}<span class="pips${qMax(c) > PIPS_MAX ? ' n' : ''}"${qMax(c) > PIPS_MAX ? ' title="producing / animals"' : ''}>${pips}</span>${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`;
       if (run) { cls += ' working'; html += '<i class="pb"><b></b></i>'; pr = (n - run.s) / (run.d - run.s); }
       break;
     }
@@ -4824,16 +4833,23 @@ function vCell() {
   const n = now(); let icon, name, sub = '', hk;
   if (c.t === 'bld') { const B = BLD[c.id]; icon = bico(c.id, 38); name = B.name; sub = `Lv ${c.lvl}/${B.rec.length}`; hk = 'bld'; }
   else { const P = PENS[c.id]; icon = bico(c.id, 38); name = P.name; sub = c.lvl === 1 ? '1 animal' : `${c.lvl} animals`; hk = 'pen'; }
-  const mx = qMax(c), rd = readyOf(c);
+  const mx = qMax(c), rd = readyOf(c), big = c.t === 'pen' && mx > SLOTS_SHOWN;
+  const jobs = big ? c.q.filter(j => j.d <= n).concat(c.q.filter(j => j.d > n).sort((a, b) => a.d - b.d)) : c.q;      // a big herd: what can be collected first, then what finishes next
   let slots = '';
   for (let k = 0; k < Math.min(mx, SLOTS_SHOWN); k++) {
-    const j = c.q[k];
+    const j = jobs[k];
     if (!j) { slots += '<div class="slot"></div>'; continue; }
     const hj = j.h ? '<i class="hj">👷</i>' : '';
     if (j.d <= n) { const full = c.hp && space(storeOf(j.item)) < 1; slots += `<button class="slot rdy ${full ? 'full' : ''}" data-act="collect" ${full ? `title="${STORE_E[storeOf(j.item)]} full"` : ''}>${ico(j.item, 26)}${hj}<i class="ck">${full ? '⚠️' : '✓'}</i></button>`; }
     else slots += `<div class="slot run ${j.s > n ? 'wait' : ''}">${ico(j.item, 26)}${hj}<span class="t" data-cd="${j.d}">${fmtV(j.d - n)}</span><div class="sb"><i data-pr="${j.s}|${j.d}"></i></div></div>`;
   }
   if (mx > SLOTS_SHOWN) slots += `<div class="slotmore" title="${mx} spaces in all">+${mx - SLOTS_SHOWN}<small>more</small></div>`;
+  let herd = '';
+  if (big) {                    // a big herd: one summary for all of them (the slots show only the first few)
+    const run = c.q.filter(j => j.d > n), nx = run.reduce((m, j) => Math.min(m, j.d), Infinity), pc = x => (x / mx * 100).toFixed(2);
+    herd = `<div class="herd"><div class="herdbar"><i class="r" style="width:${pc(rd.n)}%"></i><i class="p" style="width:${pc(run.length)}%"></i></div>
+<div class="herdst"><span class="r">✓ <b>${fmt(rd.n)}</b> ready</span><span class="p">⏳ <b>${fmt(run.length)}</b> producing${run.length ? ` <small>· next <u data-cd="${nx}">${fmtV(nx - n)}</u></small>` : ''}</span><span class="e">🍽️ <b>${fmt(mx - c.q.length)}</b> unfed</span></div></div>`;
+  }
   const recs = recipesOf(c).map(id => {
     const it = ITEMS[id];
     return `<button class="tile ${hasAll(it.ing) ? '' : 'poor'}" data-act="q" data-item="${id}">${ico(id, 34)}<div class="cap">${it.name}</div>
@@ -4849,7 +4865,7 @@ function vCell() {
 <button class="btn" data-act="upgrade" ${S.coins >= u.cost ? '' : 'disabled'}>⬆️ ${coin(u.cost)}</button>${many > 1 ? `<button class="btn" data-act="upgradeMany" data-n="${many}" ${S.coins >= many * u.cost ? '' : 'disabled'}>⬆️×${many} ${coin(many * u.cost)}</button>` : ''}</div>`;
     }
   }
-  return head(icon, name, sub, hk) + `<div class="body"><div class="slots">${slots}</div>
+  return head(icon, name, sub, hk) + `<div class="body">${herd}<div class="slots">${slots}</div>
 ${hireTile(c, i)}
 <div class="row">${rd.n ? `<button class="btn green" data-act="collect">📥×${rd.n}</button>` : ''}${c.t === 'pen' ? `<button class="btn" data-act="qall" title="Feed all">${ico(PENS[c.id].feed, 18)}×${PEN_FEED * (mx - c.q.length)}</button>` : ''}<span class="grow"></span>${moveBtn(i)}</div>
 ${recs ? `<div class="tiles">${recs}</div>` : ''}${upg}</div>`;
@@ -4903,7 +4919,7 @@ function vHelper() {
 <div class="stp"><button class="ib sm" data-act="plan" data-item="${id}" data-d="-1" ${n ? '' : 'disabled'} aria-label="Less">−</button><b>${n}</b><button class="ib sm" data-act="plan" data-item="${id}" data-d="1" ${left > 0 ? '' : 'disabled'} aria-label="More">+</button></div></div>`;
   }).join('');
   return head('👷', 'Helper', `${name} · ${tot}/${slots}`, 'helper') + `<div class="body"><div class="row"><button class="btn ghost sm" data-act="helperBack">←</button><span class="pill">👷 <b>${tot}/${slots}</b></span>${c.hp.n ? `<span class="pill sm" title="put away so far">✓ <b>${fmt(c.hp.n)}</b></span>` : ''}
-<span class="grow"></span>${tot ? '<button class="btn ghost sm" data-act="planClear" title="Clear">🧹</button>' : ''}</div>${helperStuck(c) ? `<div class="hnote warn">⚠️ ${STORE_E[helperStuck(c)]} full: finished items wait where they are</div>` : ''}${gotNote(i)}${rows}</div>`;
+<span class="grow"></span>${c.t === 'pen' && slots > SLOTS_SHOWN && tot < slots ? '<button class="btn ghost sm" data-act="planAll" title="Every animal">All</button>' : ''}${tot ? '<button class="btn ghost sm" data-act="planClear" title="Clear">🧹</button>' : ''}</div>${helperStuck(c) ? `<div class="hnote warn">⚠️ ${STORE_E[helperStuck(c)]} full: finished items wait where they are</div>` : ''}${gotNote(i)}${rows}</div>`;
 }
 
 const OB_ICON = { t: '🌳', b: '🌿', o: '🪨' };
@@ -5616,6 +5632,7 @@ function act(a, el) {
     case 'helper': { const i = +d.i; if (S.cells[i] && S.cells[i].hp) openView('helper', { i }); break; }
     case 'helperBack': { const i = ui.vp.i, c = S.cells[i]; if (c && c.t === 'seed') openView('seed'); else if (c) openView('cell', { i }); else closeView(); break; }
     case 'plan': { const i = ui.vp.i, c = S.cells[i]; if (!c || !c.hp) return; const r = actPlan(i, d.item, (c.hp.al[d.item] || 0) + (+d.d || 0)); if (!r.ok) return fail({ why: 'items' }); helpersRun(now()); commit(); break; }
+    case 'planAll': { const i = ui.vp.i, c = S.cells[i]; if (!c || !c.hp || c.t !== 'pen') return; const it = helperRecipes(c)[0]; if (!it) return; const r = actPlan(i, it, helperSlots(c)); if (!r.ok) return fail({ why: 'items' }); helpersRun(now()); commit(); break; }
     case 'planClear': { const i = ui.vp.i, c = S.cells[i]; if (!c || !c.hp) return; Object.keys(c.hp.al).forEach(k => actPlan(i, k, 0)); commit(); break; }
     case 'q': {
       const r = actQueue(ui.vp.i, d.item);
