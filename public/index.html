@@ -1545,8 +1545,8 @@ const pickMat = () => pick(MAT_BAG);
 /* ---------- costs ---------- */
 const seedLvl = () => S.seedLvl;
 const seedOn = id => SEED_IDX[id] < S.seedLvl;
-// everything costs COST_X times the base price of what it makes or unlocks (was 100 until 2026-11-26 16:52; the user asked for 10)
-const COST_X = 10;
+// everything costs COST_X times the base price of what it makes or unlocks (100 until 2026-11-26 16:52, then 10, 20 since 19:08: the user asked for 20 to try out the automatic deployment)
+const COST_X = 20;
 const seedCost = i => COST_X * price(SEEDS[i].id);                  // Seedmaker upgrade that unlocks SEEDS[i]
 const bldCost = bid => COST_X * price(BLD[bid].rec[0]);             // a building: its cheapest item (always its first recipe)
 const upCost = (bid, lvl) => COST_X * price(BLD[bid].rec[lvl - 1]);  // a building upgrade: the item it unlocks
