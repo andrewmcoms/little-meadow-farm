@@ -545,7 +545,7 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 #coins.bump { animation: bump .2s; }
 @keyframes bump { 50% { transform: scale(1.1); } }
 /* the farm's sign */
-#sign { position: absolute; left: calc(16px + var(--u) * (var(--sc, 0) + 4.2)); top: calc(16px + var(--u) * .1); height: calc(var(--u) * .8); max-width: calc(var(--u) * 12); padding: 0 calc(var(--u) * .3); display: flex; flex-direction: column; justify-content: center; border-radius: calc(var(--u) * .14); background: linear-gradient(#e7bb83, #cf9a62); box-shadow: inset 0 calc(var(--u) * .04) 0 rgba(255, 255, 255, .45), inset 0 calc(var(--u) * -.05) 0 rgba(0, 0, 0, .14), 0 calc(var(--u) * .06) calc(var(--u) * .1) rgba(0, 0, 0, .3); z-index: 3; cursor: pointer; font-family: var(--font-d); color: #4a2f1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+#sign { --u: var(--cs0); transform-origin: 0 0; position: absolute; left: calc(16px + var(--u) * (var(--sc, 0) + 4.2)); top: calc(16px + var(--u) * .1); height: calc(var(--u) * .8); max-width: calc(var(--u) * 12); padding: 0 calc(var(--u) * .3); display: flex; flex-direction: column; justify-content: center; border-radius: calc(var(--u) * .14); background: linear-gradient(#e7bb83, #cf9a62); box-shadow: inset 0 calc(var(--u) * .04) 0 rgba(255, 255, 255, .45), inset 0 calc(var(--u) * -.05) 0 rgba(0, 0, 0, .14), 0 calc(var(--u) * .06) calc(var(--u) * .1) rgba(0, 0, 0, .3); z-index: 3; cursor: pointer; font-family: var(--font-d); color: #4a2f1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
 #sign b { font-weight: 600; font-size: calc(var(--u) * .34); line-height: 1.05; overflow: hidden; text-overflow: ellipsis; }
 #sign small { font-size: calc(var(--u) * .2); font-weight: 600; opacity: .8; line-height: 1.1; }
 #sign::before, #sign::after { content: ''; position: absolute; top: 50%; width: calc(var(--u) * .08); height: calc(var(--u) * .08); margin-top: calc(var(--u) * -.04); border-radius: 50%; background: rgba(60, 35, 15, .5); }
@@ -5012,6 +5012,7 @@ function ambient() {
 let groundEl = null, groundSigV = '';
 function buildGrid() {
   farm.innerHTML = ''; cellEls.length = 0; TERR.length = 0; farm.style.setProperty('--tw', TW); farm.style.setProperty('--sc', SC);
+  { const old = $('#sign'); if (old) old.remove(); }
   groundEl = document.createElement('canvas'); groundEl.id = 'ground'; groundEl.setAttribute('aria-hidden', 'true'); groundSigV = ''; farm.appendChild(groundEl);
   MAP.ring = []; mapInit();
   for (let R = 0; R < TW; R++) for (let C = 0; C < TW; C++) {
@@ -5023,7 +5024,7 @@ function buildGrid() {
     farm.appendChild(el);
   }
   farm.appendChild(ambient());
-  const sg = document.createElement('div'); sg.id = 'sign'; sg.dataset.act = 'menu'; sg.setAttribute('role', 'button'); sg.title = 'Farm name'; farm.appendChild(sg);
+  const sg = document.createElement('div'); sg.id = 'sign'; sg.dataset.act = 'menu'; sg.setAttribute('role', 'button'); sg.title = 'Farm name'; sg.style.setProperty('--sc', SC); sg.style.transform = farm.style.transform; world.appendChild(sg);          // (beside the map, not in it: the map's canvas is drawn over everything inside it, and the road's dashes must not run across the name)
   petSpot = {};
   watchView();
 }
@@ -5193,9 +5194,21 @@ const baseCs = () => (zoom.fw - 32) / TW;                                       
 function fitZoom() {                                                                           // the zoom at which the whole map is in view
   return Math.min((stage.clientWidth - 16) / zoom.fw, (stage.clientHeight - 16) / zoom.fh);
 }
+const ZOOM_FLOOR = .9;                                                                        // on a phone the map is never drawn smaller than this: about ten tiles across the screen (the user's own picture of the zoom they want to stop at)
+function zoomMin() {                                                                           // the smallest zoom: the whole map in view, but on a narrow screen never under the floor
+  const fz = fitZoom(); let m = isFinite(fz) ? Math.max(.12, Math.min(1, fz)) : .12;
+  if (stage.clientWidth < 700) m = Math.max(m, ZOOM_FLOOR);
+  return m;
+}
+function fixZoom() { zoom.min = zoomMin(); if (zoom.z < zoom.min - 1e-4 && zoom.fw > 0) setZoom(zoom.min); }          // (the room changed: a zoom below the new smallest is brought up to it)
 // The scroll position the page really has is rounded to whole (device) pixels, so the exact one we asked for is remembered, or every zoom step would add a little error.
 const scrollX = () => Math.abs(stage.scrollLeft - zoom.sl) < 1 ? zoom.sl : stage.scrollLeft, scrollY = () => Math.abs(stage.scrollTop - zoom.st) < 1 ? zoom.st : stage.scrollTop;
-const scrollSet = (l, t) => { stage.scrollLeft = l; stage.scrollTop = t; zoom.sl = l; zoom.st = t; mapNow(); };
+const scrollSet = (l, t) => {
+  stage.scrollLeft = l; stage.scrollTop = t;
+  const al = stage.scrollLeft, at = stage.scrollTop;          // (the page keeps the scroll inside the map: past the end it stays at the end, and the picture is drawn there too; with the place that was asked for it would be drawn out of place until the next real paint)
+  if (Math.abs(al - l) >= 1) l = al; if (Math.abs(at - t) >= 1) t = at;
+  zoom.sl = l; zoom.st = t; mapNow();
+};
 const mapAt = (fx, fy) => (zoom.fw > 0 && zoom.fh > 0 || (readStageBox(), farmBox()), { u: (fx + scrollX() - world.offsetLeft) / (zoom.fw * zoom.z), v: (fy + scrollY() - world.offsetTop) / (zoom.fh * zoom.z) });     // the spot under (fx, fy), in stage coordinates, as fractions of the map
 /* The road, river, mountains and forest do not stop at the edge of the map: four strips run on under the margin around it (the size of the margin is worked out here, and the strips are drawn by the style sheet),
    so there is no end or edge of the world to see, however far the map is zoomed out. The strips stop exactly at the edge of the stage, so the page never gets bigger to scroll around. */
@@ -5248,7 +5261,7 @@ function applyBackdrop() {
 function applyZoom() {
   const z = zoom.z;
   world.style.width = (zoom.fw * z).toFixed(2) + 'px'; world.style.height = (zoom.fh * z).toFixed(2) + 'px';
-  farm.style.transform = `scale(${z.toFixed(4)})`;
+  farm.style.transform = `scale(${z.toFixed(4)})`; { const sg = $('#sign'); if (sg) sg.style.transform = farm.style.transform; }
   applyBackdrop();
 }
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { readStageBox(); applyBackdrop(); mapSoon(); }).observe(stage);
@@ -5265,7 +5278,7 @@ function zoomClasses() {                         // what the style sheet drops w
 function zoomAbout(p, z, ex, ey) {                // zoom to z with the map point p (fractions of the map) at (ex, ey), in stage coordinates
   zoomT = performance.now(); inMotion();
   if (!(zoom.fw > 0 && zoom.fh > 0)) { readStageBox(); farmBox(); }               // the size of the map was never read, or read while it was hidden: read it again rather than zoom by nothing for ever
-  const fz = fitZoom(); zoom.min = isFinite(fz) ? Math.max(.12, Math.min(1, fz)) : .12;
+  zoom.min = zoomMin();
   if (!isFinite(z) || !p || !isFinite(p.u) || !isFinite(p.v)) return;             // never let a bad number into the zoom: every later zoom would be bad too
   z = Math.max(zoom.min, Math.min(zoom.max, z));
   if (Math.abs(z - zoom.z) > 1e-4) {
@@ -5286,7 +5299,7 @@ function initZoom() {
   readStageBox(); farmBox(); zoom.z = 1; applyZoom(); setZoom(z, 0, 0); commitZoom();
 }
 const zoomBy = f => setZoom(zoom.z * f);
-const zoomFit = () => { zoom.min = Math.max(.12, Math.min(1, fitZoom())); setZoom(zoom.min); stage.scrollTo({ left: 0, top: 0, behavior: 'auto' }); commitZoom(); };
+const zoomFit = () => { zoom.min = zoomMin(); setZoom(zoom.min); stage.scrollTo({ left: 0, top: 0, behavior: 'auto' }); commitZoom(); };
 // ctrl + wheel (and a trackpad pinch): the wheel can send many events per frame, so they are added up and applied once per frame
 let wheelK = 1, wheelAt = null, wheelRaf = 0;
 stage.addEventListener('wheel', e => {
@@ -5774,7 +5787,7 @@ function setSide(on) {                                                     // pu
   if (!isDesk()) { app.classList.remove('noside'); return; }
   if (sideOff() === !on) return;
   app.classList.toggle('noside', !on);
-  readStageBox(); farmBox(); applyZoom(); zoom.min = Math.max(.12, Math.min(1, fitZoom())); commitZoom();      // the map's room changed
+  readStageBox(); farmBox(); applyZoom(); fixZoom(); commitZoom();      // the map's room changed
   if (on) { panel.dataset.k = ''; renderPanel(); }
   renderDock();
 }
@@ -6458,7 +6471,7 @@ addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!modalEl.hidden) closeModal(); else if (ui.placing || ui.mv || ui.brush) cancelModes(); else if (ui.view) closeView();
 });
-addEventListener('resize', () => { if (!isDesk()) app.classList.remove('noside'); readStageBox(); farmBox(); applyZoom(); zoom.min = Math.max(.12, Math.min(1, fitZoom())); commitZoom(); renderPanel(); renderDock(); });
+addEventListener('resize', () => { if (!isDesk()) app.classList.remove('noside'); readStageBox(); farmBox(); applyZoom(); fixZoom(); commitZoom(); renderPanel(); renderDock(); });
 
 /* ---------- loop & boot ---------- */
 let tintAt = 0;
