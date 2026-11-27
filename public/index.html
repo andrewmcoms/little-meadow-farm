@@ -6453,6 +6453,72 @@ function boot() {
 }
 boot();
 
+/* ---------- ?lab in the address: a small panel for finding out what makes the game slow on a real phone ----------
+   It shows the frame times (average, 95th percentile, worst of the last 90 frames) and what the browser says about its long frames (how much was script, how much was style and layout), and has switches that turn single parts of the game
+   off (the map picture, the tiles, the weather and night layers, all animations, the creatures, the ground, the bars, the shadows, the game's own clock, the resolution) and two buttons that move the map by themselves (pan, zoom), so the numbers
+   do not depend on a finger. Nothing here is part of the game: without ?lab none of it runs. */
+if (/[?&]lab\b/.test(location.search)) (function () {
+  const css = document.createElement('style'); css.id = 'labcss'; document.head.appendChild(css);
+  const OFF = {                                           // what each switch hides or stops
+    map: '#mapwrap { display: none !important; }',
+    tiles: '#farm { visibility: hidden !important; }',
+    sky: '#sky, #tod { display: none !important; }',
+    anim: '*, *::before, *::after { animation: none !important; transition: none !important; }',
+    life: '.am, .pet, .cloud, .cs { display: none !important; }',
+    ground: '#bk { display: none !important; }',
+    chrome: '#top, #dock, #spd, #ctr, #zm, #mvBtn, #banner, #toasts { display: none !important; }',
+    shadows: '*, *::before, *::after { box-shadow: none !important; text-shadow: none !important; filter: none !important; }',
+  };
+  const lab = { off: {}, auto: null, label: {} };
+  const names = { map: 'map picture', tiles: 'tiles', sky: 'weather+night', anim: 'animations', life: 'creatures', ground: 'ground+backdrop', chrome: 'bars+buttons', shadows: 'shadows', tick: 'game clock', res: 'low res', gl: 'WebGL' };
+  const apply = () => { css.textContent = Object.keys(OFF).filter(k => lab.off[k]).map(k => OFF[k]).join('\n'); };
+  const set = (k, v) => {
+    lab.off[k] = v;
+    if (k === 'tick') { if (v) { lab.tick0 = lab.tick0 || tick; tick = function () { }; } else if (lab.tick0) { tick = lab.tick0; lab.tick0 = null; } }
+    if (k === 'res') { lab.res0 = lab.res0 == null ? PREFS.res : lab.res0; setPref('res', v ? 2 : lab.res0); }
+    if (k === 'gl') setPref('gl', !v);                    // the switch "WebGL" is lit when WebGL is OFF (it hides, like the others)
+    apply();
+  };
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:2147483000;background:rgba(0,0,0,.82);color:#fff;font:600 10.5px/1.25 monospace;padding:5px 6px;border-radius:9px;max-width:min(330px,92vw);user-select:none;-webkit-user-select:none;touch-action:manipulation';
+  const out = document.createElement('div'); out.style.cssText = 'white-space:pre;margin-bottom:4px'; box.appendChild(out);
+  const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px'; box.appendChild(grid);
+  const btn = (txt, on) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'font:600 10px monospace;padding:5px 2px;border-radius:6px;border:0;background:#444;color:#fff;touch-action:manipulation'; b.onclick = on; grid.appendChild(b); return b; };
+  const bs = {};
+  Object.keys(names).forEach(k => { bs[k] = btn(names[k], () => { set(k, !lab.off[k]); bs[k].style.background = lab.off[k] ? '#b3261e' : '#444'; bs[k].textContent = (lab.off[k] ? '✕ ' : '') + names[k]; }); });
+  const auto = (kind) => {
+    if (lab.auto) { cancelAnimationFrame(lab.auto.raf); const was = lab.auto.kind; lab.auto = null; ab.pan.style.background = ab.zoom.style.background = '#2563a8'; ab.pan.textContent = '▶ auto pan'; ab.zoom.textContent = '▶ auto zoom'; if (was === kind) return; }
+    lab.auto = { kind, t0: performance.now(), raf: 0 }; (kind === 'pan' ? ab.pan : ab.zoom).style.background = '#1b7f3b'; (kind === 'pan' ? ab.pan : ab.zoom).textContent = '■ stop';
+    const step = t => {
+      if (!lab.auto) return; const s = (t - lab.auto.t0) / 1000;
+      if (kind === 'pan') { const cx = Math.max(0, (stage.scrollWidth - stage.clientWidth)), cy = Math.max(0, (stage.scrollHeight - stage.clientHeight)); scrollSet(cx / 2 + Math.sin(s * 1.4) * cx * .4, cy / 2 + Math.cos(s * 1.1) * cy * .4); }
+      else setZoom(Math.max(.3, Math.min(2.2, 1 + .6 * Math.sin(s * 1.2))));
+      lab.auto.raf = requestAnimationFrame(step);
+    };
+    lab.auto.raf = requestAnimationFrame(step);
+  };
+  const ab = { pan: btn('▶ auto pan', () => auto('pan')), zoom: btn('▶ auto zoom', () => auto('zoom')) };
+  ab.pan.style.background = ab.zoom.style.background = '#2563a8';
+  const rs = btn('reset', () => { Object.keys(names).forEach(k => { if (lab.off[k]) bs[k].click(); }); if (lab.auto) auto(lab.auto.kind); ds.length = 0; loaf.length = 0; });
+  const ds = [], loaf = []; let last = 0;
+  const f = t => { if (last) { const x = t - last; if (x < 400) { ds.push(x); if (ds.length > 90) ds.shift(); } } last = t; requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+  try { new PerformanceObserver(l => { l.getEntries().forEach(e => { loaf.push({ d: e.duration, sc: (e.scripts || []).reduce((a, s) => a + s.duration, 0), sl: e.startTime + e.duration - (e.styleAndLayoutStart || e.startTime + e.duration), rd: (e.styleAndLayoutStart || 0) - (e.renderStart || 0) }); if (loaf.length > 60) loaf.shift(); }); }).observe({ type: 'long-animation-frame', buffered: false }); lab.loaf = true; } catch (e) { lab.loaf = false; }
+  const m = navigator.userAgent.match(/(Chrome|Firefox|Version)\/([\d.]+)/);
+  setInterval(() => {
+    let txt = '';
+    if (ds.length > 8) { const a = ds.slice().sort((p, q) => p - q), av = ds.reduce((p, q) => p + q, 0) / ds.length; txt += `${(1000 / av).toFixed(0)} fps  avg ${av.toFixed(1)}  p95 ${a[Math.floor(a.length * .95)].toFixed(0)}  worst ${a[a.length - 1].toFixed(0)} ms\n`; } else txt += 'move the map to measure\n';
+    const mode = MAP.cv ? (MAP.gl ? 'webgl' : 'canvas') : 'classic';
+    txt += `${mode}${MAP.cv ? ' ' + MAP.cv.width + 'x' + MAP.cv.height : ''}  dpr ${(window.devicePixelRatio || 1).toFixed(2)}  z ${zoom.z.toFixed(2)}\n`;
+    txt += `nodes ${document.getElementsByTagName('*').length}  anims ${document.getAnimations ? document.getAnimations().length : '?'}  cores ${navigator.hardwareConcurrency || '?'}  ${m ? m[1] + ' ' + m[2].split('.')[0] : ''}\n`;
+    if (lab.loaf) { if (loaf.length) { const n = loaf.length, av = k => (loaf.reduce((p, q) => p + q[k], 0) / n).toFixed(1); txt += `slow frames ${n}: avg ${av('d')} ms = script ${av('sc')} + style/layout ${av('sl')}\n`; } else txt += 'slow frames: none\n'; } else txt += 'slow-frame breakdown: not supported here\n';
+    out.textContent = txt.trimEnd();
+  }, 500);
+  const add = () => document.body.appendChild(box);
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  window.__lab = lab;
+})();
+
 </script>
 </body>
 </html>
