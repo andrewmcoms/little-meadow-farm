@@ -722,6 +722,26 @@ html[data-lite] #farm .cell, html[data-lite] #farm .cell *, html[data-lite] #far
 #mapwrap { position: sticky; left: 0; top: 0; width: 0; height: 0; flex: none; align-self: flex-start; z-index: 2; pointer-events: none; }
 #mapwrap #mapcv { position: absolute; left: 0; top: 0; }
 
+/* ---------- graphics options (⚙️ → 🎨, fx.js applyGfx): the same switches for the classic tiles ---------- */
+html[data-nodet] .cell .dc, html[data-nodet] .wl, html[data-nodet] .lp { display: none; }
+html[data-noamb] #amb { display: none; }
+html[data-nobk] #bk i { background-image: none !important; }
+.gfx { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; text-align: left; }
+.gopt { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--card); border-radius: 14px; padding: 8px 12px; box-shadow: inset 0 0 0 2px var(--line); }
+.gopt .gi { font-size: 22px; width: 28px; text-align: center; flex: none; }
+.gopt > span:not(.gi) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gopt b { font: 600 15px var(--font-d); }
+.gopt small { font: 600 12px var(--font-d); color: var(--ink-2); line-height: 1.25; }
+.gopt .sw { flex: none; width: 40px; height: 24px; border-radius: 99px; background: var(--line); position: relative; transition: background .12s; }
+.gopt .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .12s; }
+.gopt.on .sw { background: var(--leaf); } .gopt.on .sw::after { transform: translateX(16px); }
+button.gopt:active { transform: translateY(1px); }
+.gopt .seg button { min-width: 0; padding: 5px 9px; font-size: 13px; }
+.gpre { width: 100%; } .gpre button { flex: 1; min-width: 0; padding: 7px 4px; font-size: 14px; white-space: nowrap; }
+.gnote { font: 600 12px/1.35 var(--font-d); color: var(--ink-2); text-align: center; margin-top: 10px; }
+.gopt, .gopt span, .gopt b, .gopt small { text-align: left; }
+.gopt.gsel { flex-wrap: wrap; } .gopt.gsel .seg { flex: 1 1 100%; margin-left: 38px; } .gopt.gsel .seg button { flex: 1; }
+
 </style>
 </head>
 <body>
@@ -3641,7 +3661,7 @@ function linkFromHash() {
 /* ---------- feel: sounds, a little music, buzzes, sparkles, flying coins ---------- */
 // Everything here is optional and made on the spot (no audio files). It only reads the game's own globals when something happens.
 const PREF_KEY = 'little-meadow-prefs';
-const PREFS = Object.assign({ sfx: 1, music: 0, haptic: 1, tint: 1, weather: 1, remind: 0, cv: 1, theme: 'auto' }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } })());
+const PREFS = Object.assign({ sfx: 1, music: 0, haptic: 1, tint: 1, weather: 1, remind: 0, cv: 1, det: 1, amb: 1, bkp: 1, sh: 1, res: 0, theme: 'auto' }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } })());
 const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(PREFS)); } catch (e) { /* private mode: lasts until the page closes */ } };
 /* the colour theme of the chrome (bars, dock, windows): the device's own choice unless one is picked here. The meadow keeps its daylight colours. */
@@ -3659,8 +3679,21 @@ applyTheme();
 /* light graphics: no looping animation on the map (crops that sway, bobbing badges, water, cars, clouds, smoke...). Switched on from the menu, or by the page itself (ui.js, perfWatch) when the frames of a moving map take too long; once the menu switch has been used (liteSet) it is never changed by the page again. */
 const applyLite = () => { try { document.documentElement.toggleAttribute('data-lite', !!PREFS.lite); } catch (e) { /* no attribute: the animations stay */ } };
 applyLite();
+/* graphics options (the menu's 🎨): det = small plants and water ripples, amb = the creatures, pets and cloud shadows, bkp = the pictures of the backdrop beyond the map, sh = soft shadows under the pictures,
+   res = how sharp the canvas map is drawn (0 full, 1 medium, 2 low: fewer pixels to draw and to put on the screen). cv and lite are above. */
+const applyGfx = () => { try { const h = document.documentElement; h.toggleAttribute('data-nodet', !PREFS.det); h.toggleAttribute('data-noamb', !PREFS.amb); h.toggleAttribute('data-nobk', !PREFS.bkp); } catch (e) { /* the pictures stay */ } };
+applyGfx();
+const GFX_PRESETS = {
+  best: { cv: 1, res: 0, lite: 0, det: 1, amb: 1, bkp: 1, sh: 1, tint: 1, weather: 1 },
+  balanced: { cv: 1, res: 1, lite: 0, det: 1, amb: 1, bkp: 1, sh: 0, tint: 1, weather: 1 },
+  fastest: { cv: 1, res: 2, lite: 1, det: 0, amb: 0, bkp: 0, sh: 0, tint: 0, weather: 0 },
+};
+const gfxPreset = () => Object.keys(GFX_PRESETS).find(n => Object.keys(GFX_PRESETS[n]).every(k => (PREFS[k] | 0) === GFX_PRESETS[n][k])) || '';
+function setGfxPreset(n) { const p = GFX_PRESETS[n]; if (p) Object.keys(p).forEach(k => { if ((PREFS[k] | 0) !== p[k] || (k === 'lite' && !PREFS.liteSet)) setPref(k, p[k]); }); }
 function setPref(k, v) {
-  PREFS[k] = v ? 1 : 0;
+  PREFS[k] = k === 'res' ? Math.max(0, Math.min(2, +v || 0)) : v ? 1 : 0;
+  if (k === 'det' || k === 'amb' || k === 'bkp') applyGfx();
+  if ((k === 'det' || k === 'sh' || k === 'res') && typeof mapAll === 'function') mapAll();
   if (k === 'lite') { PREFS.liteSet = 1; applyLite(); }
   if (k === 'cv' && typeof mapSwitch === 'function') mapSwitch(!!v);
   savePrefs();
@@ -4296,6 +4329,7 @@ const INKC = '#4c3b2e';
 
 /* ---- the drawing steps. Each step is an array: [name, ...numbers]; x, y, s = the tile's corner and size ---- */
 const LAYER = { soil: 0, dc: 0, wl: 0, lp: 0, rd: 0, bush: 1, e: 1, art: 1, spark: 1, tarp: 2, lv: 2, pips: 2, pipn: 2, pb: 2, hb: 3, tb: 3, zz: 4, rb: 4 };
+const NODET = { dc: 1, wl: 1, lp: 1 };          // (the small plants and ripples: the graphics option 'details')
 const TINY_SKIP = { dc: 1, lv: 1, pips: 1, pipn: 1, tb: 1, pb: 1 };
 const DRAW = {
   soil(g, o, x, y, s) {                                 // [soil, joins (1 north, 2 south, 4 west, 8 east), trees]
@@ -4370,7 +4404,7 @@ function mapPaint(fast) {
   MAP.raf = 0; const cv = MAP.cv; if (!cv || !(zoom.fw > 0)) return;
   if (!fast || !MAP.sw) { MAP.sw = stage.clientWidth; MAP.sh = stage.clientHeight; }          // (reading the size forces a layout: only when it may have changed)
   const sw = MAP.sw, sh = MAP.sh; if (!sw || !sh) return;
-  const z = zoom.z, sl = fast && zoom.sl >= 0 ? zoom.sl : scrollX(), st = fast && zoom.st >= 0 ? zoom.st : scrollY(), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const z = zoom.z, sl = fast && zoom.sl >= 0 ? zoom.sl : scrollX(), st = fast && zoom.st >= 0 ? zoom.st : scrollY(), dpr = Math.min([3, 1.5, 1][PREFS.res | 0] || 3, window.devicePixelRatio || 1);
   const cs = baseCs(), fw = zoom.fw * z, fh = zoom.fh * z, g = MAP.ctx;
   // where the map's corner is in the window, in whole device pixels: a pan then moves every tile by the same whole number of pixels
   const oxd = Math.round(((fw < sw ? (sw - fw) / 2 : 0) - sl) * dpr), oyd = Math.round(((fh < sh ? (sh - fh) / 2 : 0) - st) * dpr);
@@ -4404,12 +4438,12 @@ function mapPaint(fast) {
   for (const [R, C, ops] of MAP.ring) { const p = place(R, C); if (p) ring.push([ops, p]); }
   for (let i = 0; i < W * H + EDGE_N; i++) { const el = cellEls[i], rc = cellRC(i); if (!el || !el._m || !rc) continue; const p = place(rc[0], rc[1]); if (p) vis.push([el._m, p]); }
   const at = p => g.setTransform(p[0], 0, 0, p[1], p[2], p[3]);
-  for (const [ops, p] of ring) { at(p); for (const o of ops) DRAW[o[0]](g, o, 0, 0, cs); }
+  for (const [ops, p] of ring) { at(p); for (const o of ops) if (PREFS.det || !NODET[o[0]]) DRAW[o[0]](g, o, 0, 0, cs); }
   for (let L = 0; L < 5; L++) for (const [m, p] of vis) {
     let first = true;
     for (const o of m.o) {
-      if (LAYER[o[0]] !== L || (MAP.tiny && TINY_SKIP[o[0]])) continue;
-      if (first) { at(p); g.globalAlpha = m.a; MAP.noShadow = m.ns; first = false; }
+      if (LAYER[o[0]] !== L || (MAP.tiny && TINY_SKIP[o[0]]) || (!PREFS.det && NODET[o[0]])) continue;
+      if (first) { at(p); g.globalAlpha = m.a; MAP.noShadow = m.ns || !PREFS.sh; first = false; }
       DRAW[o[0]](g, o, 0, 0, cs);
     }
     if (!first) g.globalAlpha = 1;
@@ -4937,7 +4971,7 @@ function perfWatch() {
 }
 function perfJudge() {          // 120 frames: slower than 28 ms in the middle is too slow; 45 frames are enough when it is much slower (over 45 ms, under 22 frames a second)
   const full = PW.ds.length >= 120, a = PW.ds.slice().sort((x, y) => x - y), med = a[a.length >> 1]; PW.med = med;
-  if (med > (full ? 28 : 45)) { PREFS.lite = 1; savePrefs(); applyLite(); PW.off = true; PW.ds = []; PW.noted = true; toast('<div>🍃 Light graphics are on, to keep the map smooth</div><div>⚙️ → 🍃 changes it</div>', 5200); }
+  if (med > (full ? 28 : 45)) { PREFS.lite = 1; savePrefs(); applyLite(); PW.off = true; PW.ds = []; PW.noted = true; toast('<div>🍃 Light graphics are on, to keep the map smooth</div><div>⚙️ → 🎨 changes it</div>', 5200); }
   else if (full) { PW.ds = []; if (++PW.rounds >= 3) PW.off = true; }
 }
 let movingT = 0;
@@ -5875,14 +5909,35 @@ function menuHtml() {
   const pf = (k, e, t) => `<button class="${PREFS[k] ? 'on' : ''}" data-act="pref" data-k="${k}" title="${t}" aria-label="${t}" aria-pressed="${!!PREFS[k]}">${e}</button>`;
   return `<div class="mbox"><div class="mt">⚙️</div>
 <div class="mrow nm"><input id="nameIn" class="nin" maxlength="${NAME_MAX}" value="${escH(S.name)}" autocomplete="off" aria-label="Farm name" placeholder="${NAME0}"></div>
-<div class="mrow"><div class="seg prefs">${pf('sfx', '🔊', 'Sounds')}${pf('music', '🎵', 'Music')}${pf('haptic', '📳', 'Vibration')}${pf('tint', '🌙', 'Day and night')}${pf('weather', '🌦️', 'Weather')}${pf('lite', '🍃', 'Light graphics: nothing moves on the map, which is smoother on a slower phone')}${MAP.on ? pf('cv', '🖼️', 'Canvas map: the whole map is one picture, which zooms smoothly. Switch it off for the classic tiles') : ''}${remindCan() ? pf('remind', '🔔', 'Reminders: tell me when a building stops working or the crops are all grown') : ''}</div></div>
+<div class="mrow"><div class="seg prefs">${pf('sfx', '🔊', 'Sounds')}${pf('music', '🎵', 'Music')}${pf('haptic', '📳', 'Vibration')}${remindCan() ? pf('remind', '🔔', 'Reminders: tell me when a building stops working or the crops are all grown') : ''}</div></div>
 <div class="mrow"><div class="seg theme" role="group" aria-label="Colour theme">${[['auto', '🌓', 'Auto'], ['light', '☀️', 'Light'], ['dark', '🌑', 'Dark']].map(([k, e, t]) => `<button class="${PREFS.theme === k ? 'on' : ''}" data-act="theme" data-k="${k}" aria-pressed="${PREFS.theme === k}">${e} ${t}</button>`).join('')}</div></div>
 ${saveBoxHtml()}
 <div class="spdbox"><div class="spdh"><span>⏩</span><b id="spdV">×${k}</b></div>
 <input id="spdR" type="range" min="0" max="1000" step="1" value="${spdPos(k)}" aria-label="Game speed">
 <div class="seg">${SPEEDS.map(v => `<button class="${k === v ? 'on' : ''}" data-act="spd" data-k="${v}">×${v}</button>`).join('')}</div></div>
+<div class="mrow"><button class="btn ghost" data-act="gfxOpen">🎨 Graphics</button></div>
 <div class="mrow"><button class="btn ghost" data-act="gHint">💡 Hints</button><button class="btn green" data-act="coins1k">🪙 +1000</button></div>
 <div class="mrow"><button class="btn red" data-act="reset">🗑️ Reset farm</button><button class="btn ghost" data-act="mclose">✕</button></div></div>`;
+}
+function gfxHtml() {              // the graphics options: presets first, then every switch on its own
+  const on = k => !!PREFS[k], cur = gfxPreset();
+  const row = (k, e, t, d) => `<button class="gopt${on(k) ? ' on' : ''}" data-act="gfx" data-k="${k}" aria-pressed="${on(k)}"><span class="gi">${e}</span><span><b>${t}</b><small>${d}</small></span><i class="sw"></i></button>`;
+  const pre = [['best', '✨ Best'], ['balanced', '⚖️ Balanced'], ['fastest', '⚡ Fastest']];
+  return `<div class="mbox"><div class="mt">🎨 Graphics</div>
+<div class="mrow"><div class="seg gpre" role="group" aria-label="Graphics preset">${pre.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-act="gfxPre" data-k="${k}" aria-pressed="${cur === k}">${t}</button>`).join('')}</div></div>
+<div class="gfx">
+${MAP.on ? row('cv', '🖼️', 'Canvas map', 'The whole map is one picture: smoother to zoom') : ''}
+${MAP.on ? `<div class="gopt gsel"><span class="gi">🔍</span><span><b>Sharpness</b><small>Lower is lighter on the phone</small></span><div class="seg">${['High', 'Medium', 'Low'].map((t, v) => `<button class="${(PREFS.res | 0) === v ? 'on' : ''}" data-act="gfxN" data-k="res" data-v="${v}" aria-pressed="${(PREFS.res | 0) === v}">${t}</button>`).join('')}</div></div>` : ''}
+${row('lite', '🍃', 'Still map', 'Nothing loops on the map (crops, water, smoke, cars)')}
+${row('det', '🌼', 'Scenery details', 'Small plants on the grass and ripples on the river')}
+${row('amb', '🦆', 'Life on the map', 'Cars, birds, ducks, butterflies, pets and cloud shadows')}
+${row('bkp', '🌆', 'Backdrop pictures', 'The city, river, mountains and forest around the map')}
+${MAP.on ? row('sh', '🌑', 'Soft shadows', 'A little shadow under every picture') : ''}
+${row('tint', '🌙', 'Day and night', 'The evening and night colour over the map')}
+${row('weather', '🌦️', 'Weather', 'Rain and rainbows over the map')}
+</div>
+<div class="gnote">⚡ Fastest switches every extra off. If the map ever runs slowly the game turns 🍃 on by itself.</div>
+<div class="mrow"><button class="btn ghost" data-act="menu">← Settings</button><button class="btn ghost" data-act="mclose">✕</button></div></div>`;
 }
 function onSpeed(redraw) {      // the clock changed: refresh everything that shows time
   saveSoon();
@@ -5897,7 +5952,7 @@ document.addEventListener('input', e => {
   onSpeed(false);
 });
 
-const TAPS = new Set(['view', 'close', 'hint', 'gHint', 'menu', 'tab', 'mq', 'mclose', 'brush', 'info', 'center', 'zin', 'zout', 'zfit', 'mvToggle', 'pick', 'goto', 'another', 'wx', 'cancel', 'title', 'skip', 'pref', 'theme', 'side']);
+const TAPS = new Set(['view', 'close', 'hint', 'gHint', 'menu', 'tab', 'mq', 'mclose', 'brush', 'info', 'center', 'zin', 'zout', 'zfit', 'mvToggle', 'pick', 'goto', 'another', 'wx', 'cancel', 'title', 'skip', 'pref', 'theme', 'side', 'gfxOpen', 'gfx', 'gfxN', 'gfxPre']);
 function act(a, el) {
   const d = el.dataset;
   if (syncAct(a, d)) return;
@@ -5928,6 +5983,10 @@ function act(a, el) {
     case 'nameGo': { const i = $('#nameIn'); actName(i ? i.value : S.name); ui.isNew = false; fx('unlock'); closeModal(); commit(); break; }
     case 'pref': setPref(d.k, !PREFS[d.k]); modal(menuHtml()); break;
     case 'theme': setTheme(d.k); modal(menuHtml()); break;
+    case 'gfxOpen': modal(gfxHtml()); break;
+    case 'gfx': setPref(d.k, !PREFS[d.k]); modal(gfxHtml()); break;
+    case 'gfxN': setPref(d.k, +d.v); modal(gfxHtml()); break;
+    case 'gfxPre': setGfxPreset(d.k); modal(gfxHtml()); break;
     case 'brush': ui.brush = ui.brush === d.id ? null : d.id; ui.placing = null; ui.mv = false; ui.moving = null; commit(); break;       // (the window stays: the pick is used by the next touch on the fields, then the next pick is one tap away)
     case 'chop': { const i = ui.vp.i, r = actChop(i, d.tool); if (!r.ok) return fail(r); float(i, mico(d.tool, 18)); woodFx(i, r); closeView(); commit(); break; }
     case 'hvTree': doHarvest(ui.vp.i); break;
