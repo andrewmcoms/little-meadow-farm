@@ -4556,7 +4556,7 @@ if (/[?&]fps\b/.test(location.search)) {
    A frame is then nothing but a list of rectangles (one per picture on the screen: position, place in the atlas, opacity) that the card draws in a single call, in the same order as the canvas drew them (ground, things, bars, badges). A pan or a zoom step is that list drawn again: nothing is
    painted again, so it stays smooth however much is on the map. A picture that changes (a bar that fills) is simply another picture in the atlas.
    Needs WebGL 2. If it is missing, fails, or the graphics card drops the context, map.js carries on with the canvas drawing (the switch in the graphics options, or ?nogl in the address, does the same by choice). */
-const WG = { g: null, gen: 1, size: 2048, layers: 4, x: 0, y: 0, l: 0, rh: 0, buf: new Float32Array(10 * 6000), img: new Map(), sv: 1, soil: '', buildTries: 0, lost: false };
+const WG = { g: null, gen: 1, size: 2048, layers: 4, x: 0, y: 0, l: 0, rh: 0, buf: new Float32Array(10 * 6000), img: new Map(), sv: 1, soil: '', buildTries: 0, lost: false, info: '', soft: false, cpu: 0, gpu: 0, tq: null, qs: [] };
 const WGS = new Map();                                    // picture key -> its place in the atlas
 let wgN = 0;                                              // floats written into the rectangle list this frame
 const WG_VS = `#version 300 es
@@ -4582,6 +4582,9 @@ function glInit(cv) {                                     // the WebGL 2 context
   let g = null;
   try { g = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { g = null; }
   if (!g) return null;
+  let info = ''; try { const e = g.getExtension('WEBGL_debug_renderer_info'); info = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''); } catch (e) { }
+  WG.info = info; WG.soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(info);
+  if (WG.soft && !/[?&]glsoft\b/.test(location.search)) { MAP.glBad = true; WG.g = null; return null; }          // (a "graphics card" that is the processor in disguise has to read every frame back to show it: the 2D canvas, which only draws what a scroll uncovers, is quicker there; ?glsoft keeps WebGL anyway)
   try {
     const sh = (t, src) => { const s = g.createShader(t); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
     const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, WG_VS)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, WG_FS)); g.linkProgram(pr);
@@ -4603,7 +4606,9 @@ function glInit(cv) {                                     // the WebGL 2 context
     [[0, 4, 0], [1, 4, 16], [2, 2, 32]].forEach(([loc, n, off]) => { g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, n, g.FLOAT, false, 40, off); g.vertexAttribDivisor(loc, 1); });
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.disable(g.DEPTH_TEST);
     g.clearColor(0, 0, 0, 0);
-    WG.g = g; WG.u = g.getUniformLocation(pr, 'u_res'); WG.vb = vb; WG.vcap = WG.buf.length;
+    WG.tq = null; WG.qs = []; WG.cpu = WG.gpu = 0;
+    if (/[?&](lab|fps)\b/.test(location.search)) { try { WG.tq = g.getExtension('EXT_disjoint_timer_query_webgl2'); } catch (e) { WG.tq = null; } }          // (only with ?lab or ?fps: the card's own timing of a frame, where it offers one)
+    WG.g = g; WG.u = g.getUniformLocation(pr, 'u_res'); WG.vb = vb;
     WG.x = WG.y = WG.l = WG.rh = 0; WG.gen++; WGS.clear(); WG.lost = false;
     cv.addEventListener('webglcontextlost', e => {          // the card took the context away (a phone does it when the app is in the background): wait for it to come back, and if it does not, the canvas drawing takes over
       e.preventDefault(); WG.lost = true; clearTimeout(WG.lostT);
@@ -4712,10 +4717,21 @@ function wgOp(o, a, ns, p, gest) {                        // one drawing step of
 }
 
 /* ---- a frame ---- */
+function wgPoll(g) {                                      // the card's timings of earlier frames, when they are ready
+  try {
+    while (WG.qs.length) {
+      const q = WG.qs[0]; if (!g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE)) break;
+      WG.qs.shift(); const bad = g.getParameter(WG.tq.GPU_DISJOINT_EXT);
+      if (!bad) { const ms = g.getQueryParameter(q, g.QUERY_RESULT) / 1e6; WG.gpu = WG.gpu ? WG.gpu * .9 + ms * .1 : ms; }
+      g.deleteQuery(q);
+    }
+  } catch (e) { WG.tq = null; WG.qs = []; }
+}
 function glPaint(fast) {
   MAP.raf = 0; const cv = MAP.cv, g = WG.g; if (!cv || !g || !(zoom.fw > 0)) return;
   if (WG.lost || g.isContextLost()) return;                  // (the card has the context for the moment: nothing to draw with)
   try {
+    const t0 = performance.now();
     if (!fast || !MAP.sw) { MAP.sw = stage.clientWidth; MAP.sh = stage.clientHeight; }
     const sw = MAP.sw, sh = MAP.sh; if (!sw || !sh) return;
     const z = zoom.z, sl = fast && zoom.sl >= 0 ? zoom.sl : scrollX(), st = fast && zoom.st >= 0 ? zoom.st : scrollY(), dpr = Math.min([3, 1.5, 1][PREFS.res | 0] || 3, window.devicePixelRatio || 1);
@@ -4748,14 +4764,17 @@ function glPaint(fast) {
       }
       if (gen === WG.gen) break;
     }
+    let q = null; if (WG.tq && WG.qs.length < 6) { try { q = g.createQuery(); g.beginQuery(WG.tq.TIME_ELAPSED_EXT, q); } catch (e) { q = null; } }
     g.viewport(0, 0, W_, H_); g.uniform2f(WG.u, W_, H_); g.clear(g.COLOR_BUFFER_BIT);
     if (wgN) {
       g.bindBuffer(g.ARRAY_BUFFER, WG.vb);
-      if (WG.buf.length > WG.vcap) { g.bufferData(g.ARRAY_BUFFER, WG.buf.byteLength, g.DYNAMIC_DRAW); WG.vcap = WG.buf.length; }
-      g.bufferSubData(g.ARRAY_BUFFER, 0, WG.buf, 0, wgN);
+      g.bufferData(g.ARRAY_BUFFER, WG.buf.subarray(0, wgN), g.STREAM_DRAW);          // (a new store for every frame: the card may still be reading the last frame's, and writing into that one would make the page wait for it)
       g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, wgN / 10);
     }
+    if (q) { g.endQuery(WG.tq.TIME_ELAPSED_EXT); WG.qs.push(q); }
+    if (WG.qs.length) wgPoll(g);
     MAP.quads = wgN / 10;
+    { const d = performance.now() - t0; WG.cpu = WG.cpu ? WG.cpu * .9 + d * .1 : d; }
   } catch (e) {                                              // something the card or the browser does not like: carry on with the canvas drawing
     try { console.warn('WebGL map failed, using the canvas:', e && e.message); } catch (e2) { }
     MAP.glBad = true; setTimeout(() => { if (typeof mapRecreate === 'function') mapRecreate(); }, 0);
@@ -6548,6 +6567,8 @@ if (/[?&]lab\b/.test(location.search)) (function () {
     if (ds.length > 8) { const a = ds.slice().sort((p, q) => p - q), av = ds.reduce((p, q) => p + q, 0) / ds.length; txt += `${(1000 / av).toFixed(0)} fps  avg ${av.toFixed(1)}  p95 ${a[Math.floor(a.length * .95)].toFixed(0)}  worst ${a[a.length - 1].toFixed(0)} ms\n`; } else txt += 'move the map to measure\n';
     const mode = MAP.cv ? (MAP.gl ? 'webgl' : 'canvas') : 'classic';
     txt += `${mode}${MAP.cv ? ' ' + MAP.cv.width + 'x' + MAP.cv.height : ''}  dpr ${(window.devicePixelRatio || 1).toFixed(2)}  z ${zoom.z.toFixed(2)}\n`;
+    if (MAP.gl) txt += `gl ${WG.info || '?'}${WG.soft ? ' (SOFTWARE)' : ''}\n   draw ${WG.cpu.toFixed(1)} ms in the page, ${WG.tq ? (WG.gpu ? WG.gpu.toFixed(1) + ' ms on the card' : 'card time: waiting') : 'no card timer here'}  quads ${MAP.quads | 0}\n`;
+    else if (MAP.cv) txt += `canvas drawing${WG.info ? ' (WebGL would be: ' + WG.info + (WG.soft ? ', SOFTWARE' : '') + ')' : ''}\n`;
     txt += `nodes ${document.getElementsByTagName('*').length}  anims ${document.getAnimations ? document.getAnimations().length : '?'}  cores ${navigator.hardwareConcurrency || '?'}  ${m ? m[1] + ' ' + m[2].split('.')[0] : ''}\n`;
     if (lab.loaf) { if (loaf.length) { const n = loaf.length, av = k => (loaf.reduce((p, q) => p + q[k], 0) / n).toFixed(1); txt += `slow frames ${n}: avg ${av('d')} ms = script ${av('sc')} + style/layout ${av('sl')}\n`; } else txt += 'slow frames: none\n'; } else txt += 'slow-frame breakdown: not supported here\n';
     out.textContent = txt.trimEnd();
