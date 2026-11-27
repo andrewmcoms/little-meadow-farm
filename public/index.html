@@ -4906,10 +4906,9 @@ const zoomFit = () => { zoom.min = Math.max(.12, Math.min(1, fitZoom())); setZoo
 // ctrl + wheel (and a trackpad pinch): the wheel can send many events per frame, so they are added up and applied once per frame
 let wheelK = 1, wheelAt = null, wheelRaf = 0;
 stage.addEventListener('wheel', e => {
-  if (!e.ctrlKey && !e.metaKey) return;
-  e.preventDefault();
+  e.preventDefault();          // the map is panned by dragging, so the plain wheel zooms (a notch is about 15 %); ctrl + wheel and a trackpad pinch come in as ctrl events and are finer
   const r = stage.getBoundingClientRect();
-  wheelK *= Math.exp(-e.deltaY * (e.deltaMode ? .05 : .01)); wheelAt = [e.clientX - r.left, e.clientY - r.top];
+  wheelK *= Math.exp(-e.deltaY * (e.deltaMode ? .05 : e.ctrlKey ? .01 : .0015)); wheelAt = [e.clientX - r.left, e.clientY - r.top];
   if (!wheelRaf) wheelRaf = requestAnimationFrame(() => { wheelRaf = 0; const k = wheelK; wheelK = 1; setZoom(zoom.z * k, wheelAt[0], wheelAt[1]); });
 }, { passive: false });
 addEventListener('keydown', e => {
