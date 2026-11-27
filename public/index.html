@@ -108,7 +108,7 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .cell.lock.rw { --sw: inset 2px 0 0 var(--o); } .cell.lock.re { --se: inset -2px 0 0 var(--o); }
 #farm [data-off], #farm [data-off] *, #farm [data-off]::before, #farm [data-off]::after, #farm.tiny .cell, #farm.tiny .cell *, #farm.tiny .cell::after, #farm.tiny .wl { animation: none !important; }
 html[data-lite] #farm .cell, html[data-lite] #farm .cell *, html[data-lite] #farm .cell::before, html[data-lite] #farm .cell::after, html[data-lite] #farm .wl, html[data-lite] #farm .am, html[data-lite] #farm .am * { animation: none !important; }          /* light graphics (the menu's 🍃, or the page switches it on when the map moves slowly): nothing on the map loops */
-#farm.zm [data-off] > *, #farm.zm [data-off]::before, #farm.zm [data-off]::after { visibility: hidden; }          /* a tile out of view (watchView sets data-off) is not drawn at all: its picture stays in the page, but costs nothing while the map moves or zooms */
+html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [data-off]::before, html:not([data-keep]) #farm.zm [data-off]::after { visibility: hidden; }          /* a tile out of view (watchView sets data-off) is not drawn at all: its picture stays in the page, but costs nothing while the map moves or zooms */
 #farm.tiny .cost, #farm.tiny .dc, #farm.tiny .lv, #farm.tiny .pips, #farm.tiny .tb, #farm.tiny .pb { display: none; }
 #farm.tiny .cell:not(.field) { border-radius: 4px; }
 #farm.tiny .rb { padding: 0; font-size: 7px; min-width: 7px; min-height: 7px; top: -2px; right: -2px; }
@@ -715,7 +715,7 @@ html[data-lite] #farm .cell, html[data-lite] #farm .cell *, html[data-lite] #far
 /* ---------- the map's pictures are on a canvas (map.js): the tiles stay as invisible targets (and keep their own hover, selection and outline) ---------- */
 #mapcv { pointer-events: none; }
 #farm.cv .cell > *:not(.cost), #farm.cv .rg > * { display: none; }          /* (not even laid out: the canvas shows them) */
-#bk.zg i { background-image: none !important; }          /* while a zoom lasts the backdrop is flat colour (no pattern to draw again at every step) */
+html:not([data-keep]) #bk.zg i { background-image: none !important; }          /* while a zoom lasts the backdrop is flat colour (no pattern to draw again at every step) */
 #farm.cv .cell::before, #farm.cv .cell::after { display: none; }
 #farm.cv .cell.field { background: none; box-shadow: none; }
 #farm.cv .cell.field.sel { box-shadow: inset 0 0 0 3px var(--sun), 0 0 0 2px #fff6; }
@@ -3728,7 +3728,7 @@ function linkFromHash() {
 /* ---------- feel: sounds, a little music, buzzes, sparkles, flying coins ---------- */
 // Everything here is optional and made on the spot (no audio files). It only reads the game's own globals when something happens.
 const PREF_KEY = 'little-meadow-prefs';
-const PREFS = Object.assign({ sfx: 1, music: 0, haptic: 1, tint: 1, weather: 1, remind: 0, cv: 1, gl: 1, det: 1, amb: 1, bkp: 1, sh: 1, res: 0, theme: 'auto' }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } })());
+const PREFS = Object.assign({ sfx: 1, music: 0, haptic: 1, tint: 1, weather: 1, remind: 0, cv: 1, gl: 1, det: 1, amb: 1, bkp: 1, keep: 0, sh: 1, res: 0, theme: 'auto' }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } })());
 const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(PREFS)); } catch (e) { /* private mode: lasts until the page closes */ } };
 /* the colour theme of the chrome (bars, dock, windows): the device's own choice unless one is picked here. The meadow keeps its daylight colours. */
@@ -3746,9 +3746,9 @@ applyTheme();
 /* light graphics: no looping animation on the map (crops that sway, bobbing badges, water, cars, clouds, smoke...). Switched on from the menu, or by the page itself (ui.js, perfWatch) when the frames of a moving map take too long; once the menu switch has been used (liteSet) it is never changed by the page again. */
 const applyLite = () => { try { document.documentElement.toggleAttribute('data-lite', !!PREFS.lite); } catch (e) { /* no attribute: the animations stay */ } };
 applyLite();
-/* graphics options (the menu's 🎨): det = small plants and water ripples, amb = the creatures, pets and cloud shadows, bkp = the pictures of the backdrop beyond the map, sh = soft shadows under the pictures,
+/* graphics options (the menu's 🎨): det = small plants and water ripples, amb = the creatures, pets and cloud shadows, bkp = the pictures of the backdrop beyond the map, keep = nothing is dropped while the map is zoomed far out or pinched (level badges, progress bars, price tags, small plants; the backdrop pictures; tiles out of view), sh = soft shadows under the pictures,
    res = how sharp the canvas map is drawn (0 full, 1 medium, 2 low: fewer pixels to draw and to put on the screen). cv and lite are above. */
-const applyGfx = () => { try { const h = document.documentElement; h.toggleAttribute('data-nodet', !PREFS.det); h.toggleAttribute('data-noamb', !PREFS.amb); h.toggleAttribute('data-nobk', !PREFS.bkp); } catch (e) { /* the pictures stay */ } };
+const applyGfx = () => { try { const h = document.documentElement; h.toggleAttribute('data-nodet', !PREFS.det); h.toggleAttribute('data-noamb', !PREFS.amb); h.toggleAttribute('data-nobk', !PREFS.bkp); h.toggleAttribute('data-keep', !!PREFS.keep); } catch (e) { /* the pictures stay */ } };
 applyGfx();
 const GFX_PRESETS = {
   best: { cv: 1, gl: 1, res: 0, lite: 0, det: 1, amb: 1, bkp: 1, sh: 1, tint: 1, weather: 1 },
@@ -3759,7 +3759,8 @@ const gfxPreset = () => Object.keys(GFX_PRESETS).find(n => Object.keys(GFX_PRESE
 function setGfxPreset(n) { const p = GFX_PRESETS[n]; if (p) Object.keys(p).forEach(k => { if ((PREFS[k] | 0) !== p[k] || (k === 'lite' && !PREFS.liteSet)) setPref(k, p[k]); }); }
 function setPref(k, v) {
   PREFS[k] = k === 'res' ? Math.max(0, Math.min(2, +v || 0)) : v ? 1 : 0;
-  if (k === 'det' || k === 'amb' || k === 'bkp') applyGfx();
+  if (k === 'det' || k === 'amb' || k === 'bkp' || k === 'keep') applyGfx();
+  if (k === 'keep') { if (typeof zoomClasses === 'function') zoomClasses(); if (typeof mapAll === 'function') mapAll(); }
   if (k === 'bkp' && PREFS.bkp && typeof bakeBackdrop === 'function') bakeBackdrop();
   if ((k === 'det' || k === 'sh' || k === 'res') && typeof mapAll === 'function') mapAll();
   if (k === 'lite') { PREFS.liteSet = 1; applyLite(); }
@@ -4504,7 +4505,7 @@ function mapPaint(fast) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   if (clip) { g.save(); g.beginPath(); clip.forEach(r => g.rect(r[0], r[1], r[2], r[3])); g.clip(); g.clearRect(0, 0, W_, H_); }
   else g.clearRect(0, 0, W_, H_);
-  MAP.k = dpr * z; MAP.cs = cs; MAP.tiny = cs * z < 30;
+  MAP.k = dpr * z; MAP.cs = cs; MAP.tiny = !PREFS.keep && cs * z < 30;
   if (!MAP.soilAt || performance.now() - MAP.soilAt > 2000) { MAP.soilAt = performance.now(); try { MAP.soil = getComputedStyle(farm).getPropertyValue('--soil').trim() || '#99683f'; } catch (e) { } }          // (a style read: not on every frame)
   const pad = cs * z * dpr * .6, vis = [], ring = [];
   const place = (R, C) => {                                // the tile's place in the window, in whole device pixels (so neighbours meet exactly)
@@ -4741,7 +4742,7 @@ function glPaint(fast) {
     if (P && P.same === same && P.oxd === oxd && P.oyd === oyd) return;
     if (cv.width !== W_ || cv.height !== H_) { cv.width = W_; cv.height = H_; cv.style.width = sw + 'px'; cv.style.height = sh + 'px'; }
     MAP.prev = { same, oxd, oyd };
-    MAP.k = dpr * z; MAP.cs = cs; MAP.tiny = cs * z < 30;
+    MAP.k = dpr * z; MAP.cs = cs; MAP.tiny = !PREFS.keep && cs * z < 30;
     if (!MAP.soilAt || performance.now() - MAP.soilAt > 2000) { MAP.soilAt = performance.now(); try { MAP.soil = getComputedStyle(farm).getPropertyValue('--soil').trim() || '#99683f'; } catch (e) { } }
     if (MAP.soil !== WG.soil) { WG.soil = MAP.soil; WG.sv++; }
     const gest = bk.classList.contains('zg');                // while a pinch goes on the shape pictures come in steps (a new size does not need a new picture at every step); when it stops they are made at the exact size
@@ -5255,8 +5256,11 @@ function commitZoom() {                           // the zooming paused: sharpen
   clearTimeout(zoom.t);
   if (typeof pinch !== 'undefined' && pinch) { zoom.t = setTimeout(commitZoom, 160); return; }       // fingers still down: wait for them to lift
   farm.style.willChange = ''; farm.classList.remove('zm'); bk.classList.remove('zg');
-  farm.classList.toggle('tiny', baseCs() * zoom.z < 30); farm.classList.toggle('zlo', baseCs() * zoom.z < 48);
+  zoomClasses();
   mapSoon();
+}
+function zoomClasses() {                         // what the style sheet drops when the map is small: badges, bars and price tags (the setting 🔍 keeps them)
+  farm.classList.toggle('tiny', !PREFS.keep && baseCs() * zoom.z < 30); farm.classList.toggle('zlo', !PREFS.keep && baseCs() * zoom.z < 48);
 }
 function zoomAbout(p, z, ex, ey) {                // zoom to z with the map point p (fractions of the map) at (ex, ey), in stage coordinates
   zoomT = performance.now(); inMotion();
@@ -6279,6 +6283,7 @@ ${row('lite', '🍃', 'Still map', 'Nothing loops on the map (crops, water, smok
 ${row('det', '🌼', 'Scenery details', 'Small plants on the grass and ripples on the river')}
 ${row('amb', '🦆', 'Life on the map', 'Cars, birds, ducks, butterflies, pets and cloud shadows')}
 ${row('bkp', '🌆', 'Backdrop pictures', 'The city, river, mountains and forest around the map')}
+${row('keep', '🔍', 'Keep details when zooming', 'Level badges, progress bars, price tags and small plants stay when zoomed far out, and the backdrop stays while you pinch (a little heavier)')}
 ${MAP.on ? row('sh', '🌑', 'Soft shadows', 'A little shadow under every picture') : ''}
 ${row('tint', '🌙', 'Day and night', 'The evening and night colour over the map')}
 ${row('weather', '🌦️', 'Weather', 'Rain and rainbows over the map')}
