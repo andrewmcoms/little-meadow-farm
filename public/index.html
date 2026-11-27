@@ -3760,6 +3760,7 @@ function setGfxPreset(n) { const p = GFX_PRESETS[n]; if (p) Object.keys(p).forEa
 function setPref(k, v) {
   PREFS[k] = k === 'res' ? Math.max(0, Math.min(2, +v || 0)) : v ? 1 : 0;
   if (k === 'det' || k === 'amb' || k === 'bkp') applyGfx();
+  if (k === 'bkp' && PREFS.bkp && typeof bakeBackdrop === 'function') bakeBackdrop();
   if ((k === 'det' || k === 'sh' || k === 'res') && typeof mapAll === 'function') mapAll();
   if (k === 'lite') { PREFS.liteSet = 1; applyLite(); }
   if (k === 'cv' && typeof mapSwitch === 'function') mapSwitch(!!v);
@@ -5180,6 +5181,42 @@ const mapAt = (fx, fy) => (zoom.fw > 0 && zoom.fh > 0 || (readStageBox(), farmBo
    so there is no end or edge of the world to see, however far the map is zoomed out. The strips stop exactly at the edge of the stage, so the page never gets bigger to scroll around. */
 const bk = $('#bk'), stageBox = { w: 0, h: 0 };
 { const cb = bk.querySelector('.bkc'); if (cb) try { cb.style.backgroundImage = cityUri(); } catch (e) { /* the plain street colour stays */ } }          // the city above the road (city.js)
+/* The strips' pictures are SVG, and the browser plays every shape of an SVG again each time it has to draw a piece of it anew: when a zoom stops, when a piece scrolls into view, when it dropped a piece to save memory
+   (the city alone is 166 KB of shapes). Once the game is up, each picture is drawn once into a bitmap (128 pixels to the tile: more than the strips ever show at the sizes where they are more than a thin band) and the strip uses
+   that instead: drawing a piece of a bitmap costs the same however many shapes the picture had. If anything goes wrong the SVG stays. ?nobake in the address keeps the SVG (for comparing). */
+const BAKED = { done: {}, busy: false };
+function bakeBackdrop() {
+  if (BAKED.busy || /[?&]nobake\b/.test(location.search) || !PREFS.bkp) return;
+  const PX = 128, jobs = [['bkc', 24, 8], ['bkf', 6, 3], ['bkw', 4, 4], ['bkm', 6, 4]].filter(j => !BAKED.done[j[0]]);
+  if (!jobs.length) return;
+  BAKED.busy = true;
+  const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 300));
+  const next = () => {
+    const j = jobs.shift(); if (!j) { BAKED.busy = false; return; }
+    const el = bk.querySelector('.' + j[0]), m = el && (el.style.backgroundImage || getComputedStyle(el).backgroundImage).match(/^url\((["']?)(data:.*)\1\)$/);
+    if (!m) return idle(next);
+    const skip = () => idle(next), img = new Image();
+    img.onerror = skip;
+    img.onload = () => {
+      try {
+        const cv = document.createElement('canvas'); cv.width = j[1] * PX; cv.height = j[2] * PX;
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const use = u => { el.style.backgroundImage = 'url("' + u + '")'; BAKED.done[j[0]] = 1; skip(); };
+        const asData = () => { try { use(cv.toDataURL('image/png')); } catch (e) { skip(); } };
+        if (!cv.toBlob || !window.URL || !URL.createObjectURL) return asData();
+        cv.toBlob(bl => {                                     // (encoded off the page's thread; if the page may not show a blob picture, the data address is used)
+          if (!bl) return asData();
+          const u = URL.createObjectURL(bl), t = new Image();
+          t.onload = () => use(u); t.onerror = () => { try { URL.revokeObjectURL(u); } catch (e) { } asData(); };
+          t.src = u;
+        }, 'image/png');
+      } catch (e) { skip(); }
+    };
+    img.src = m[2];
+  };
+  idle(next);
+}
+setTimeout(bakeBackdrop, 1500);
 function readStageBox() {
   const cs = getComputedStyle(stage);
   stageBox.w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); stageBox.h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -6466,11 +6503,12 @@ if (/[?&]lab\b/.test(location.search)) (function () {
     anim: '*, *::before, *::after { animation: none !important; transition: none !important; }',
     life: '.am, .pet, .cloud, .cs { display: none !important; }',
     ground: '#bk { display: none !important; }',
+    bkpics: '#bk i { background-image: none !important; }',
     chrome: '#top, #dock, #spd, #ctr, #zm, #mvBtn, #banner, #toasts { display: none !important; }',
     shadows: '*, *::before, *::after { box-shadow: none !important; text-shadow: none !important; filter: none !important; }',
   };
   const lab = { off: {}, auto: null, label: {} };
-  const names = { map: 'map picture', tiles: 'tiles', sky: 'weather+night', anim: 'animations', life: 'creatures', ground: 'ground+backdrop', chrome: 'bars+buttons', shadows: 'shadows', tick: 'game clock', res: 'low res', gl: 'WebGL' };
+  const names = { map: 'map picture', tiles: 'tiles', sky: 'weather+night', anim: 'animations', life: 'creatures', ground: 'ground+backdrop', bkpics: 'backdrop pics', chrome: 'bars+buttons', shadows: 'shadows', tick: 'game clock', res: 'low res', gl: 'WebGL' };
   const apply = () => { css.textContent = Object.keys(OFF).filter(k => lab.off[k]).map(k => OFF[k]).join('\n'); };
   const set = (k, v) => {
     lab.off[k] = v;
