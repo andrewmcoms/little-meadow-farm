@@ -3728,7 +3728,7 @@ function linkFromHash() {
 /* ---------- feel: sounds, a little music, buzzes, sparkles, flying coins ---------- */
 // Everything here is optional and made on the spot (no audio files). It only reads the game's own globals when something happens.
 const PREF_KEY = 'little-meadow-prefs';
-const PREFS = Object.assign({ sfx: 1, music: 0, haptic: 1, tint: 1, weather: 1, remind: 0, cv: 1, det: 1, amb: 1, bkp: 1, sh: 1, res: 0, theme: 'auto' }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } })());
+const PREFS = Object.assign({ sfx: 1, music: 0, haptic: 1, tint: 1, weather: 1, remind: 0, cv: 1, gl: 1, det: 1, amb: 1, bkp: 1, sh: 1, res: 0, theme: 'auto' }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } })());
 const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(PREFS)); } catch (e) { /* private mode: lasts until the page closes */ } };
 /* the colour theme of the chrome (bars, dock, windows): the device's own choice unless one is picked here. The meadow keeps its daylight colours. */
@@ -3751,9 +3751,9 @@ applyLite();
 const applyGfx = () => { try { const h = document.documentElement; h.toggleAttribute('data-nodet', !PREFS.det); h.toggleAttribute('data-noamb', !PREFS.amb); h.toggleAttribute('data-nobk', !PREFS.bkp); } catch (e) { /* the pictures stay */ } };
 applyGfx();
 const GFX_PRESETS = {
-  best: { cv: 1, res: 0, lite: 0, det: 1, amb: 1, bkp: 1, sh: 1, tint: 1, weather: 1 },
-  balanced: { cv: 1, res: 1, lite: 0, det: 1, amb: 1, bkp: 1, sh: 0, tint: 1, weather: 1 },
-  fastest: { cv: 1, res: 2, lite: 1, det: 0, amb: 0, bkp: 0, sh: 0, tint: 0, weather: 0 },
+  best: { cv: 1, gl: 1, res: 0, lite: 0, det: 1, amb: 1, bkp: 1, sh: 1, tint: 1, weather: 1 },
+  balanced: { cv: 1, gl: 1, res: 1, lite: 0, det: 1, amb: 1, bkp: 1, sh: 0, tint: 1, weather: 1 },
+  fastest: { cv: 1, gl: 1, res: 2, lite: 1, det: 0, amb: 0, bkp: 0, sh: 0, tint: 0, weather: 0 },
 };
 const gfxPreset = () => Object.keys(GFX_PRESETS).find(n => Object.keys(GFX_PRESETS[n]).every(k => (PREFS[k] | 0) === GFX_PRESETS[n][k])) || '';
 function setGfxPreset(n) { const p = GFX_PRESETS[n]; if (p) Object.keys(p).forEach(k => { if ((PREFS[k] | 0) !== p[k] || (k === 'lite' && !PREFS.liteSet)) setPref(k, p[k]); }); }
@@ -3763,6 +3763,7 @@ function setPref(k, v) {
   if ((k === 'det' || k === 'sh' || k === 'res') && typeof mapAll === 'function') mapAll();
   if (k === 'lite') { PREFS.liteSet = 1; applyLite(); }
   if (k === 'cv' && typeof mapSwitch === 'function') mapSwitch(!!v);
+  if (k === 'gl') { MAP.glBad = false; if (typeof mapRecreate === 'function') mapRecreate(); }          // (a new try at WebGL, or back to the canvas)
   savePrefs();
   if (k === 'music') { if (v) musicOn(); else musicOff(); }
   if (k === 'tint') renderTint(true);
@@ -4348,13 +4349,21 @@ function mapInit() {
   if (!MAP.on || !PREFS.cv) return;
   if (!MAP.cv) {                                          // a zero-size box that sticks to the top-left corner of the scrolling stage, with the canvas (the size of the window) in it
     const w = document.createElement('div'); w.id = 'mapwrap'; w.setAttribute('aria-hidden', 'true');
-    const cv = document.createElement('canvas'); cv.id = 'mapcv'; w.appendChild(cv); stage.insertBefore(w, stage.firstChild);
-    MAP.wrap = w; MAP.cv = cv; MAP.ctx = cv.getContext('2d');
+    const mk = () => { const c = document.createElement('canvas'); c.id = 'mapcv'; return c; };
+    let cv = mk(); w.appendChild(cv); stage.insertBefore(w, stage.firstChild);
+    const gl = typeof glInit === 'function' ? glInit(cv) : null;          // WebGL 2 when it can be had (glmap.js), else the canvas' own drawing
+    MAP.gl = !!gl; MAP.ctx = null;
+    if (!gl) { MAP.ctx = cv.getContext('2d'); if (!MAP.ctx) { const c2 = mk(); w.replaceChild(c2, cv); cv = c2; MAP.ctx = cv.getContext('2d'); } }          // (a canvas that WebGL started on cannot take a 2D context: a fresh one)
+    MAP.wrap = w; MAP.cv = cv;
   }
   if (!MAP.scrollHook) { MAP.scrollHook = 1; stage.addEventListener('scroll', () => mapSoon(), { passive: true }); }          // (scrolling the page's own way: a wheel, the keys, a scroll bar; the pan and zoom code paints at once in mapNow)
   farm.classList.add('cv'); MAP.ver++; MAP.prev = null;
 }
-function mapOff() { if (MAP.wrap) MAP.wrap.remove(); MAP.cv = MAP.wrap = null; farm.classList.remove('cv'); MAP.on = false; }
+function mapOff() { if (MAP.wrap) MAP.wrap.remove(); MAP.cv = MAP.wrap = MAP.ctx = null; MAP.gl = false; farm.classList.remove('cv'); MAP.on = false; }
+function mapRecreate() {                                   // a new canvas (the WebGL switch, or WebGL gave up): the same map drawn the other way
+  if (!MAP.cv) return;
+  MAP.wrap.remove(); MAP.cv = MAP.wrap = MAP.ctx = null; MAP.gl = false; MAP.prev = null; mapInit(); mapDirty();
+}
 
 /* ---- sprites: an emoji or an SVG picture is drawn once into a small canvas and stamped from there ---- */
 const q4 = v => Math.round(Math.pow(2, Math.round(Math.log2(Math.max(4, v)) * 3) / 3));          // sizes in steps of about 26 %, so zooming does not need a new sprite at every step
@@ -4468,6 +4477,7 @@ const DRAW = {
 
 /* ---- painting: only what is in the window is drawn, and the whole window is drawn again whenever the map moves, zooms or changes (a few hundred small stamps) ---- */
 function mapPaint(fast) {
+  if (MAP.gl) return glPaint(fast);
   MAP.raf = 0; const cv = MAP.cv; if (!cv || !(zoom.fw > 0)) return;
   if (!fast || !MAP.sw) { MAP.sw = stage.clientWidth; MAP.sh = stage.clientHeight; }          // (reading the size forces a layout: only when it may have changed)
   const sw = MAP.sw, sh = MAP.sh; if (!sw || !sh) return;
@@ -4524,7 +4534,7 @@ function mapAll() { mapDirty(); }
 
 function mapSwitch(on) {                                  // the menu's 🖼️: the canvas map or the classic tiles
   if (on && !MAP.on) return;                              // (switched off for good by the address: ?nocanvas)
-  if (on) mapInit(); else { if (MAP.wrap) MAP.wrap.remove(); MAP.cv = MAP.wrap = null; farm.classList.remove('cv'); }
+  if (on) mapInit(); else { if (MAP.wrap) MAP.wrap.remove(); MAP.cv = MAP.wrap = MAP.ctx = null; MAP.gl = false; farm.classList.remove('cv'); }
   cellEls.forEach(e => { if (e) { e._sig = ''; e._m = null; } });
   if (typeof renderCells === 'function') renderCells();
   mapDirty();
@@ -4535,8 +4545,220 @@ if (/[?&]fps\b/.test(location.search)) {
   const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:6px;bottom:84px;z-index:99;background:rgba(0,0,0,.75);color:#fff;font:600 11px/1.3 monospace;padding:4px 7px;border-radius:8px;pointer-events:none;white-space:pre';
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(d)); if (document.body) document.body.appendChild(d);
   const ds = []; let last = 0, idle = 0;
-  const f = t => { if (last) { const x = t - last; if (x < 250) { ds.push(x); if (ds.length > 90) ds.shift(); } } last = t; if (ds.length > 10) { const a = ds.slice().sort((p, q) => p - q), av = ds.reduce((p, q) => p + q, 0) / ds.length; d.textContent = `${MAP.cv ? 'canvas' : 'classic'}  avg ${av.toFixed(1)}  p95 ${a[Math.floor(a.length * .95)].toFixed(0)}  max ${a[a.length - 1].toFixed(0)} ms`; } requestAnimationFrame(f); };
+  const f = t => { if (last) { const x = t - last; if (x < 250) { ds.push(x); if (ds.length > 90) ds.shift(); } } last = t; if (ds.length > 10) { const a = ds.slice().sort((p, q) => p - q), av = ds.reduce((p, q) => p + q, 0) / ds.length; d.textContent = `${MAP.cv ? (MAP.gl ? 'webgl' : 'canvas') : 'classic'}  avg ${av.toFixed(1)}  p95 ${a[Math.floor(a.length * .95)].toFixed(0)}  max ${a[a.length - 1].toFixed(0)} ms`; } requestAnimationFrame(f); };
   requestAnimationFrame(f);
+}
+
+/* ---------- the map drawn by WebGL ----------
+   map.js works out what is on the map: every tile has a short list of drawing steps (el._m.o) and a layer for each. This file draws the same lists with the graphics card instead of with the canvas' own drawing calls.
+   Every different picture (an emoji at one size, a building, a field's soil, a progress bar at one step, a level badge ...) is drawn ONCE into a small canvas and copied into a big texture (the atlas, a texture array of a few 2048 x 2048 pages).
+   A frame is then nothing but a list of rectangles (one per picture on the screen: position, place in the atlas, opacity) that the card draws in a single call, in the same order as the canvas drew them (ground, things, bars, badges). A pan or a zoom step is that list drawn again: nothing is
+   painted again, so it stays smooth however much is on the map. A picture that changes (a bar that fills) is simply another picture in the atlas.
+   Needs WebGL 2. If it is missing, fails, or the graphics card drops the context, map.js carries on with the canvas drawing (the switch in the graphics options, or ?nogl in the address, does the same by choice). */
+const WG = { g: null, gen: 1, size: 2048, layers: 4, x: 0, y: 0, l: 0, rh: 0, buf: new Float32Array(10 * 6000), img: new Map(), sv: 1, soil: '', buildTries: 0, lost: false };
+const WGS = new Map();                                    // picture key -> its place in the atlas
+let wgN = 0;                                              // floats written into the rectangle list this frame
+const WG_VS = `#version 300 es
+layout(location = 0) in vec4 a_r;
+layout(location = 1) in vec4 a_t;
+layout(location = 2) in vec2 a_l;
+uniform vec2 u_res;
+out vec3 v_uv; out float v_a;
+void main() {
+  vec2 c = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1));
+  vec2 p = a_r.xy + c * a_r.zw;
+  gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0);
+  v_uv = vec3(mix(a_t.xy, a_t.zw, c), a_l.x);
+  v_a = a_l.y;
+}`;
+const WG_FS = `#version 300 es
+precision highp float; precision highp sampler2DArray;
+uniform sampler2DArray u_tex; in vec3 v_uv; in float v_a; out vec4 o;
+void main() { o = texture(u_tex, v_uv) * v_a; }`;
+
+function glInit(cv) {                                     // the WebGL 2 context for the map canvas, or null (then map.js takes a 2D one from the same canvas)
+  if (/[?&]nogl\b/.test(location.search) || !PREFS.gl || MAP.glBad) return null;
+  let g = null;
+  try { g = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { g = null; }
+  if (!g) return null;
+  try {
+    const sh = (t, src) => { const s = g.createShader(t); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
+    const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, WG_VS)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, WG_FS)); g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(pr));
+    g.useProgram(pr);
+    const want = +((location.search.match(/[?&]glatlas=(\d+)/) || [])[1]) || 2048;            // (?glatlas=256 makes the atlas tiny: for testing what happens when it fills up)
+    WG.size = Math.max(64, Math.min(want, g.getParameter(g.MAX_TEXTURE_SIZE)));
+    WG.layers = Math.max(1, Math.min(want < 2048 ? 2 : 4, g.getParameter(g.MAX_ARRAY_TEXTURE_LAYERS)));
+    const tex = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D_ARRAY, tex);
+    while (g.getError() !== g.NO_ERROR) { /* (clear anything from before) */ }
+    g.texStorage3D(g.TEXTURE_2D_ARRAY, 1, g.RGBA8, WG.size, WG.size, WG.layers);
+    if (g.getError() !== g.NO_ERROR) throw new Error('the atlas does not fit in the graphics memory');          // (WebGL reports a failed allocation only through getError: then the canvas drawing is used)
+    g.texParameteri(g.TEXTURE_2D_ARRAY, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D_ARRAY, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D_ARRAY, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D_ARRAY, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    g.uniform1i(g.getUniformLocation(pr, 'u_tex'), 0);
+    g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    const vao = g.createVertexArray(); g.bindVertexArray(vao);
+    const vb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, WG.buf.byteLength, g.DYNAMIC_DRAW);
+    [[0, 4, 0], [1, 4, 16], [2, 2, 32]].forEach(([loc, n, off]) => { g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, n, g.FLOAT, false, 40, off); g.vertexAttribDivisor(loc, 1); });
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.disable(g.DEPTH_TEST);
+    g.clearColor(0, 0, 0, 0);
+    WG.g = g; WG.u = g.getUniformLocation(pr, 'u_res'); WG.vb = vb; WG.vcap = WG.buf.length;
+    WG.x = WG.y = WG.l = WG.rh = 0; WG.gen++; WGS.clear(); WG.lost = false;
+    cv.addEventListener('webglcontextlost', e => {          // the card took the context away (a phone does it when the app is in the background): wait for it to come back, and if it does not, the canvas drawing takes over
+      e.preventDefault(); WG.lost = true; clearTimeout(WG.lostT);
+      WG.lostT = setTimeout(() => { if (WG.lost) { MAP.glBad = true; if (typeof mapRecreate === 'function') mapRecreate(); } }, 4000);
+    });
+    cv.addEventListener('webglcontextrestored', () => { clearTimeout(WG.lostT); WG.lost = false; if (typeof mapRecreate === 'function') mapRecreate(); });          // back: a new context, the atlas is filled again as the pictures are needed
+    return g;
+  } catch (e) { try { console.warn('WebGL map unavailable:', e && e.message); } catch (e2) { } WG.g = null; MAP.glBad = true; return null; }
+}
+
+/* ---- the atlas ---- */
+function wgAlloc(w, h) {                                  // room for a picture w x h (its cell is one pixel bigger all round: a clear border, so that smoothing never picks up a neighbour)
+  const cw = w + 2, ch = h + 2;
+  if (cw > WG.size || ch > WG.size) return null;
+  if (WG.x + cw > WG.size) { WG.x = 0; WG.y += WG.rh; WG.rh = 0; }
+  if (WG.y + ch > WG.size) { WG.l++; WG.x = 0; WG.y = 0; WG.rh = 0; }
+  if (WG.l >= WG.layers) return null;
+  const r = { l: WG.l, x: WG.x + 1, y: WG.y + 1 }; WG.x += cw; WG.rh = Math.max(WG.rh, ch); return r;
+}
+function wgReset() { WGS.clear(); WG.x = WG.y = WG.l = WG.rh = 0; WG.gen++; }          // the atlas is full: start again (the pictures on the screen are made again in the same frame)
+function wgUpload(c, w, h) {                              // c: a canvas (w + 2) x (h + 2) with the picture inside a clear one-pixel border. Returns the picture's place
+  let a = wgAlloc(w, h);
+  if (!a) { wgReset(); a = wgAlloc(w, h); if (!a) return null; }
+  const g = WG.g; g.texSubImage3D(g.TEXTURE_2D_ARRAY, 0, a.x - 1, a.y - 1, a.l, w + 2, h + 2, 1, g.RGBA, g.UNSIGNED_BYTE, c);
+  const S = WG.size; return { l: a.l, x: a.x, y: a.y, w, h, u0: a.x / S, v0: a.y / S, u1: (a.x + w) / S, v1: (a.y + h) / S };
+}
+function wgCanvas(w, h) { const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; return c; }
+
+function wgEm(ch, px, shadow) {                           // an emoji of font size px (device pixels), as a picture of n x n
+  const key = 'e|' + ch + '|' + px + (shadow ? 's' : ''); let e = WGS.get(key); if (e) return e;
+  const n = Math.ceil(px * 1.5), c = wgCanvas(n, n), x = c.getContext('2d');
+  x.font = `${px}px ${EMOJI_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (shadow) { x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowOffsetY = Math.max(1, px / 20); x.shadowBlur = 0; }
+  x.fillText(ch, 1 + n / 2, 1 + n / 2 + px * .04);
+  e = wgUpload(c, n, n); if (e) { e.n = n; WGS.set(key, e); }
+  return e;
+}
+function wgArtUp(key, im, b) { const c = wgCanvas(b, b); c.getContext('2d').drawImage(im, 1, 1, b, b); const e = wgUpload(c, b, b); if (e) WGS.set(key, e); return e; }
+function wgArt(id, px) {                                  // the sharpest picture of a building that is ready (a sharper one is made in the background and takes over when it is ready)
+  const want = ART_STEPS.find(b => b >= px) || 512; let best = null;
+  for (const b of ART_STEPS) {
+    if (b > want) break;
+    const key = 'a|' + id + '|' + b; let e = WGS.get(key);
+    if (!e) {
+      const ik = id + '|' + b; let im = WG.img.get(ik);
+      if (!im) {
+        im = new Image(); WG.img.set(ik, im);
+        im.onload = () => { im._ok = true; if (!WGS.get(key)) wgArtUp(key, im, b); MAP.ver++; mapSoon(); };
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${b}" height="${b}">${svgOf(id)}</svg>`);
+      } else if (im._ok) e = wgArtUp(key, im, b);
+    }
+    if (e) best = e;
+  }
+  return best;
+}
+
+/* ---- the drawings made of shapes and text (soil, bars, badges ...): the box each one stays inside, in css pixels from the tile's corner ---- */
+const WG_BOX = {
+  soil: s => [0, 0, s, s], wl: s => [0, 0, s, s], rd: s => [0, 0, s, s], lp: s => [-8, -8, s + 16, s + 16], bush: s => [-4, 0, s + 8, s + 6],
+  pb: s => [0, s * .6, s, s * .4 + 1], lv: s => [0, 0, s + 20, 30], pips: s => [0, 0, s + 20, s * .5 + 8], pipn: s => [0, 6, s + 20, s * .45 + 12],
+  tb: s => [s * .4, s * .4, s * .6 + 2, s * .6 + 2], rb: s => [-6, -10, s + 16, 30],
+};
+const wgFl = v => Math.floor(v + 1e-6), wgCl = v => Math.ceil(v - 1e-6);
+function wgVec(o, rw, rh) {                               // the picture of one shape-drawing, made at rw x rh pixels per tile
+  const name = o[0], cs = MAP.cs, key = 'v|' + (o._k || (o._k = o.join('|'))) + '|' + rw + 'x' + rh + (name === 'soil' ? '|' + MAP.soil : '');
+  let e = WGS.get(key); if (e) return e;
+  const sx = rw / cs, sy = rh / cs, b = WG_BOX[name](cs), ix = wgFl(b[0] * sx), iy = wgFl(b[1] * sy), W = Math.max(1, wgCl((b[0] + b[2]) * sx) - ix), H = Math.max(1, wgCl((b[1] + b[3]) * sy) - iy);
+  const c = wgCanvas(W, H), g = c.getContext('2d'); g.setTransform(sx, 0, 0, sy, 1 - ix, 1 - iy); MAP.noShadow = !PREFS.sh; DRAW[name](g, o, 0, 0, cs);
+  e = wgUpload(c, W, H); if (e) { e.ix = ix; e.iy = iy; e.sx = sx; e.sy = sy; WGS.set(key, e); }
+  return e;
+}
+
+/* ---- the list of rectangles ---- */
+function wgPush(x, y, w, h, e, a, inset) {
+  if (!e) return;
+  if (wgN + 10 > WG.buf.length) { const nb = new Float32Array(WG.buf.length * 2); nb.set(WG.buf); WG.buf = nb; }
+  const b = WG.buf, i = wgN, d = inset ? .5 / WG.size : 0;          // (a picture that is stretched takes its colours from inside its edge, so neighbouring soil tiles still meet)
+  b[i] = x; b[i + 1] = y; b[i + 2] = w; b[i + 3] = h; b[i + 4] = e.u0 + d; b[i + 5] = e.v0 + d; b[i + 6] = e.u1 - d; b[i + 7] = e.v1 - d; b[i + 8] = e.l; b[i + 9] = a;
+  wgN = i + 10;
+}
+function wgEmQ(ch, cx, cy, fpx, shadow, a, p) {           // an emoji of font size fpx (css px) centred on (cx, cy) in the tile
+  const px = q4(fpx * MAP.k), e = wgEm(ch, px, shadow); if (!e) return;
+  const w = e.n / px * fpx; wgPush(p[2] + (cx - w / 2) * p[0], p[3] + (cy - w / 2) * p[1], w * p[0], w * p[1], e, a, false);
+}
+function wgArtQ(id, cx, cy, size, a, p) { const e = wgArt(id, size * MAP.k); if (e) wgPush(p[2] + (cx - size / 2) * p[0], p[3] + (cy - size / 2) * p[1], size * p[0], size * p[1], e, a, false); }
+function wgVecQ(o, a, p, gest) {
+  const name = o[0], rw = gest ? q4(p[4]) : p[4], rh = gest ? q4(p[5]) : p[5];
+  let e = o._e;
+  if (!(e && o._g === WG.gen && o._w === rw && o._h === rh && (name !== 'soil' || o._s === WG.sv))) { e = wgVec(o, rw, rh); o._e = e; o._g = WG.gen; o._w = rw; o._h = rh; o._s = WG.sv; }
+  if (!e) return;
+  const rx = p[0] / e.sx, ry = p[1] / e.sy;                // 1 when the picture was made at exactly this size
+  wgPush(p[2] + e.ix * rx, p[3] + e.iy * ry, e.w * rx, e.h * ry, e, a, Math.abs(rx - 1) > 1e-6 || Math.abs(ry - 1) > 1e-6);
+}
+function wgOp(o, a, ns, p, gest) {                        // one drawing step of a tile (p: scale x, scale y, corner x, corner y, size in device pixels)
+  const s = MAP.cs;
+  switch (o[0]) {
+    case 'e': wgEmQ(o[1], s / 2 + (o[3] || 0) * s, s / 2 + (o[4] || 0) * s, s * .6 * o[2], !ns, a, p); break;
+    case 'art': wgArtQ(o[1], s / 2, s / 2 + (o[3] || 0) * s, s * o[2], a, p); break;
+    case 'tarp': wgArtQ('__tarp', s / 2, s / 2, s * .92, a, p); break;
+    case 'spark': { const f = s * .6 * .32; wgEmQ('✨', s - 3 - f / 2, 2 + f / 2, f, false, a * .75, p); break; }
+    case 'dc': { const f = s * .6 * o[4]; wgEmQ(o[1], o[2] / 100 * s + f / 2, o[3] / 100 * s + f / 2, f, false, a * .75, p); break; }
+    case 'hb': { const f = clampN(8, 17, s * .28); wgEmQ(o[1], 3 + f / 2, s - 3 - f / 2, f, false, a, p); break; }
+    case 'zz': { const f = s * .6 * .36; wgEmQ('💤', s * .06 + f / 2, -s * .02 + f / 2, f, false, a, p); break; }
+    default: if (WG_BOX[o[0]]) wgVecQ(o, a, p, gest);
+  }
+}
+
+/* ---- a frame ---- */
+function glPaint(fast) {
+  MAP.raf = 0; const cv = MAP.cv, g = WG.g; if (!cv || !g || !(zoom.fw > 0)) return;
+  if (WG.lost || g.isContextLost()) return;                  // (the card has the context for the moment: nothing to draw with)
+  try {
+    if (!fast || !MAP.sw) { MAP.sw = stage.clientWidth; MAP.sh = stage.clientHeight; }
+    const sw = MAP.sw, sh = MAP.sh; if (!sw || !sh) return;
+    const z = zoom.z, sl = fast && zoom.sl >= 0 ? zoom.sl : scrollX(), st = fast && zoom.st >= 0 ? zoom.st : scrollY(), dpr = Math.min([3, 1.5, 1][PREFS.res | 0] || 3, window.devicePixelRatio || 1);
+    const cs = baseCs(), fw = zoom.fw * z, fh = zoom.fh * z;
+    const oxd = Math.round(((fw < sw ? (sw - fw) / 2 : 0) - sl) * dpr), oyd = Math.round(((fh < sh ? (sh - fh) / 2 : 0) - st) * dpr);
+    const same = `${sw}|${sh}|${z}|${MAP.ver}|${dpr}`, P = MAP.prev, W_ = Math.round(sw * dpr), H_ = Math.round(sh * dpr);
+    if (P && P.same === same && P.oxd === oxd && P.oyd === oyd) return;
+    if (cv.width !== W_ || cv.height !== H_) { cv.width = W_; cv.height = H_; cv.style.width = sw + 'px'; cv.style.height = sh + 'px'; }
+    MAP.prev = { same, oxd, oyd };
+    MAP.k = dpr * z; MAP.cs = cs; MAP.tiny = cs * z < 30;
+    if (!MAP.soilAt || performance.now() - MAP.soilAt > 2000) { MAP.soilAt = performance.now(); try { MAP.soil = getComputedStyle(farm).getPropertyValue('--soil').trim() || '#99683f'; } catch (e) { } }
+    if (MAP.soil !== WG.soil) { WG.soil = MAP.soil; WG.sv++; }
+    const gest = bk.classList.contains('zg');                // while a pinch goes on the shape pictures come in steps (a new size does not need a new picture at every step); when it stops they are made at the exact size
+    const pad = cs * z * dpr * .6, vis = [], ring = [];
+    const place = (R, C) => {                                // the tile's place in the window, in whole device pixels (so neighbours meet exactly)
+      const x0 = oxd + Math.round((16 + C * cs) * z * dpr), x1 = oxd + Math.round((16 + (C + 1) * cs) * z * dpr), y0 = oyd + Math.round((16 + R * cs) * z * dpr), y1 = oyd + Math.round((16 + (R + 1) * cs) * z * dpr);
+      if (x1 < -pad || x0 > W_ + pad || y1 < -pad || y0 > H_ + pad) return null;
+      return [(x1 - x0) / cs, (y1 - y0) / cs, x0, y0, x1 - x0, y1 - y0];
+    };
+    for (const [R, C, ops] of MAP.ring) { const p = place(R, C); if (p) ring.push([ops, p]); }
+    for (let i = 0; i < W * H + EDGE_N; i++) { const el = cellEls[i], rc = cellRC(i); if (!el || !el._m || !rc) continue; const p = place(rc[0], rc[1]); if (p) vis.push([el._m, p]); }
+    for (let tries = 0; tries < 2; tries++) {                // (if the atlas fills up in the middle of a frame it is emptied, and the frame is made again)
+      const gen = WG.gen; wgN = 0;
+      for (const [ops, p] of ring) for (const o of ops) if (PREFS.det || !NODET[o[0]]) wgOp(o, 1, !PREFS.sh, p, gest);
+      for (let L = 0; L < 5; L++) for (const [m, p] of vis) {
+        if (!m.L) { m.L = [[], [], [], [], []]; for (const o of m.o) { const l = LAYER[o[0]]; if (l != null) m.L[l].push(o); } }
+        const ops = m.L[L]; if (!ops.length) continue;
+        const ns = m.ns || !PREFS.sh;
+        for (const o of ops) { if ((MAP.tiny && TINY_SKIP[o[0]]) || (!PREFS.det && NODET[o[0]])) continue; wgOp(o, m.a, ns, p, gest); }
+      }
+      if (gen === WG.gen) break;
+    }
+    g.viewport(0, 0, W_, H_); g.uniform2f(WG.u, W_, H_); g.clear(g.COLOR_BUFFER_BIT);
+    if (wgN) {
+      g.bindBuffer(g.ARRAY_BUFFER, WG.vb);
+      if (WG.buf.length > WG.vcap) { g.bufferData(g.ARRAY_BUFFER, WG.buf.byteLength, g.DYNAMIC_DRAW); WG.vcap = WG.buf.length; }
+      g.bufferSubData(g.ARRAY_BUFFER, 0, WG.buf, 0, wgN);
+      g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, wgN / 10);
+    }
+    MAP.quads = wgN / 10;
+  } catch (e) {                                              // something the card or the browser does not like: carry on with the canvas drawing
+    try { console.warn('WebGL map failed, using the canvas:', e && e.message); } catch (e2) { }
+    MAP.glBad = true; setTimeout(() => { if (typeof mapRecreate === 'function') mapRecreate(); }, 0);
+  }
 }
 
 /* ================= UI ================= */
@@ -5995,6 +6217,7 @@ function gfxHtml() {              // the graphics options: presets first, then e
 <div class="mrow"><div class="seg gpre" role="group" aria-label="Graphics preset">${pre.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-act="gfxPre" data-k="${k}" aria-pressed="${cur === k}">${t}</button>`).join('')}</div></div>
 <div class="gfx">
 ${MAP.on ? row('cv', '🖼️', 'Canvas map', 'The whole map is one picture: smoother to zoom') : ''}
+${MAP.on && PREFS.cv ? row('gl', '🎮', 'WebGL map', MAP.gl ? 'On: the graphics card draws the map' : PREFS.gl ? 'Not available on this device: the canvas is used' : 'The graphics card draws the map: much lighter on the phone') : ''}
 ${MAP.on ? `<div class="gopt gsel"><span class="gi">🔍</span><span><b>Sharpness</b><small>Lower is lighter on the phone</small></span><div class="seg">${['High', 'Medium', 'Low'].map((t, v) => `<button class="${(PREFS.res | 0) === v ? 'on' : ''}" data-act="gfxN" data-k="res" data-v="${v}" aria-pressed="${(PREFS.res | 0) === v}">${t}</button>`).join('')}</div></div>` : ''}
 ${row('lite', '🍃', 'Still map', 'Nothing loops on the map (crops, water, smoke, cars)')}
 ${row('det', '🌼', 'Scenery details', 'Small plants on the grass and ripples on the river')}
