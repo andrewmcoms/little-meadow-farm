@@ -1212,8 +1212,8 @@ const TRUCK_START = 1, TRUCK_MAX = 8;                // the truck starts with on
 const truckCost = k => (k % 2 ? 1 : 5) * Math.pow(10, 2 + Math.floor((k - 1) / 2));      // the upgrade from k slots to k+1: 100, 500, 1000, 5000, 10000, 50000, 100000 ...
 const BOAT_CRATES = 6;
 const BOAT_FULL = 6, BOAT_BONUS_MATS = 3;                    // fill every crate: 6 x the base prices of everything the six crates ask for, on top of the crates' own pay, and 3 glass (always glass, not random); paid with the rest when the boat sails
-const BLD_SLOT_START = 1, BLD_SLOT_MAX = 10;                 // a production building starts with one queue slot and the player buys more, up to ten; upgrades only unlock recipes
-const bldSlotCost = n => 1000 * n;                           // the next slot costs 1000 x the slots the building has now (1000, 2000 ... 9000: 45,000 in all)
+const BLD_SLOT_START = 2, BLD_SLOT_MAX = 10;                 // a production building starts with two queue slots (the user asked for 2, 2026-11-27 00:26) and the player buys more, up to ten; upgrades only unlock recipes
+const bldSlotCost = n => 1000 * n;                           // the next slot costs 1000 x the slots the building has now (2000 for the third slot ... 9000 for the tenth: 44,000 in all)
 const BOAT_STAY = () => ms(180), BOAT_AWAY = () => ms(60);
 const CAP0 = 50, CAPSTEP = 25, CAPMAXLVL = 8;
 const TRUCK_MULT = 3, BOAT_MULT = 2, SELL_MULT = 1, BUY_MULT = 10;
@@ -1499,7 +1499,7 @@ function adoptState(json) {
     if (c && c.t === 'pen') c.lvl = Math.min(PEN_MAX, Math.max(1, Math.round(+c.lvl) || 1, (c.q || []).length));
     if (c && c.t === 'bld') {
       c.lvl = Math.max(1, Math.min(BLD[c.id].rec.length, Math.round(+c.lvl) || 1));
-      c.sn = Number.isFinite(+c.sn) && +c.sn >= 1 ? Math.min(BLD_SLOT_MAX, Math.round(+c.sn)) : Math.min(BLD_SLOT_MAX, 1 + c.lvl);      // a building from before the slots were bought keeps the slots its upgrades had given it (1 + level)
+      c.sn = Number.isFinite(+c.sn) && +c.sn >= 1 ? Math.max(BLD_SLOT_START, Math.min(BLD_SLOT_MAX, Math.round(+c.sn))) : Math.min(BLD_SLOT_MAX, 1 + c.lvl);      // a building from before the slots were bought keeps the slots its upgrades had given it (1 + level)
     }
   });
   // anything standing on an obstacle moves to the nearest free tile
@@ -1642,7 +1642,7 @@ function actHarvestAll() {
 }
 
 /* ---------- production (buildings and pens) ---------- */
-const qMax = c => c.t === 'bld' ? Math.max(1, Math.min(BLD_SLOT_MAX, Math.round(+c.sn) || BLD_SLOT_START)) : c.lvl;   // a building has the slots that were bought (c.sn); a pen starts with one animal space and every upgrade adds one
+const qMax = c => c.t === 'bld' ? Math.max(BLD_SLOT_START, Math.min(BLD_SLOT_MAX, Math.round(+c.sn) || BLD_SLOT_START)) : c.lvl;   // a building has the slots that were bought (c.sn); a pen starts with one animal space and every upgrade adds one
 function readyOf(c) {
   const n = now(); let cnt = 0, first = null;
   for (const j of c.q) if (j.d <= n) { cnt++; if (!first) first = j.item; }
@@ -4796,7 +4796,7 @@ stage.addEventListener('click', e => { if (Date.now() < noClickUntil) { e.stopPr
 const HINTS = {
   crops: 'Pick a seed or the sickle ✂️ here, then tap, hold or slide a finger across the fields. The pick works for that one touch and is put away when you let go, so pick again for the next one. A seed plants the empty fields you touch (seeds cost 1 coin per minute of growth and are bought as you plant) and picks ripe crops on the way; the sickle only harvests the ripe ones (no seed needed). Without a pick, tapping or holding a ripe crop harvests it too, and sliding on keeps harvesting. 🌱×N plants every empty field with the seed you picked, ✂️×N harvests all ripe crops. Tap any field to bring this window up. Hold a crop that is still growing, or an empty field, to pick it up and move it. A tree seed turns its field into a tree that bears fruit again and again, until you cut it down with a saw 🪚. New seeds come from upgrading the 🌰 Agricultural center, which can also hire a helper that plants and harvests for you.',
   build: 'Pick something, then tap an empty tile. Only things you can build or upgrade right now are shown. Doing so can open up more.',
-  bld: 'Tap a recipe to queue it. Finished items wait in their slots until you collect them: tap a slot, 📥, or the 📥 button on the map for every building at once. The building works on one item at a time. Each upgrade unlocks the next recipe (it adds no slot) and is shown once you can make every ingredient for it. A building starts with one queue slot: buy more with ➕, up to ten. Each costs 1,000 coins times the slots the building has now.',
+  bld: 'Tap a recipe to queue it. Finished items wait in their slots until you collect them: tap a slot, 📥, or the 📥 button on the map for every building at once. The building works on one item at a time. Each upgrade unlocks the next recipe (it adds no slot) and is shown once you can make every ingredient for it. A building starts with two queue slots: buy more with ➕, up to ten. Each costs 1,000 coins times the slots the building has now.',
   seed: 'Each upgrade unlocks the next seed, tree seeds included. Seeds cost 1 coin per minute of growth and are planted as you buy them. A tree seed grows a tree in a field.',
   pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like.',
   obst: 'Clear it to build here. Trees need a saw 🪚, bushes an axe 🪓 and rocks a bomb 💣, nothing else will do. A tree gives 2 🪵 wood and a bush 1 (to the barn). The saws, axes and bombs come from truck and boat orders. Only land you have unlocked can be cleared.',
@@ -4815,7 +4815,7 @@ const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>💰</b><span>Item value = the value of its ingredients + 1 coin for every 5 minutes it takes to make (rounded up). A crop or fruit counts its seed, 1 coin per growth minute, as its ingredient, so it is worth its growth minutes + 1 ÷ 5 of them. The mine and lumber goods have values of their own.</span></div>
 <div class="hl"><b>🌰</b><span>Seeds cost 1 coin per minute of growth. Upgrade the Agricultural center to unlock new seeds, tree seeds included.</span></div>
 <div class="hl"><b>⬆️</b><span>Upgrading a building unlocks its next item, once you can make every ingredient. It adds no queue slot. Items unlock from the cheapest to the most expensive.</span></div>
-<div class="hl"><b>➕</b><span>A factory starts with one queue slot. Buy more in its window, up to ten: the next slot costs 1,000 coins times the slots it has now (1,000 for the second, 2,000 for the third ... 9,000 for the tenth).</span></div>
+<div class="hl"><b>➕</b><span>A factory starts with two queue slots. Buy more in its window, up to ten: the next slot costs 1,000 coins times the slots it has now (2,000 for the third, 3,000 for the fourth ... 9,000 for the tenth).</span></div>
 <div class="hl"><b>🐔</b><span>An animal pen starts with one space. Every upgrade adds one more space, as many as you like.</span></div>
 <div class="hl"><b>🪙</b><span>A building costs ${COST_X}x the value of its cheapest item. An upgrade costs ${COST_X}x the value of what it unlocks. Pens and their upgrades cost ${COST_X}x their product.</span></div>
 <div class="hl"><b>🏗️</b><span>Only things you can build or upgrade right now are shown. A new building needs you to make its first item.</span></div>
