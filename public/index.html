@@ -712,7 +712,8 @@ html[data-lite] #farm .cell, html[data-lite] #farm .cell *, html[data-lite] #far
 
 /* ---------- the map's pictures are on a canvas (map.js): the tiles stay as invisible targets (and keep their own hover, selection and outline) ---------- */
 #mapcv { pointer-events: none; }
-#farm.cv .cell > *:not(.cost), #farm.cv .rg > * { visibility: hidden; animation: none !important; }
+#farm.cv .cell > *:not(.cost), #farm.cv .rg > * { display: none; }          /* (not even laid out: the canvas shows them) */
+#bk.zg i { background-image: none !important; }          /* while a zoom lasts the backdrop is flat colour (no pattern to draw again at every step) */
 #farm.cv .cell::before, #farm.cv .cell::after { display: none; }
 #farm.cv .cell.field { background: none; box-shadow: none; }
 #farm.cv .cell.field.sel { box-shadow: inset 0 0 0 3px var(--sun), 0 0 0 2px #fff6; }
@@ -4251,7 +4252,7 @@ function mapInit() {
     MAP.wrap = w; MAP.cv = cv; MAP.ctx = cv.getContext('2d');
   }
   if (!MAP.scrollHook) { MAP.scrollHook = 1; stage.addEventListener('scroll', () => mapSoon(), { passive: true }); }          // (scrolling the page's own way: a wheel, the keys, a scroll bar; the pan and zoom code paints at once in mapNow)
-  farm.classList.add('cv'); MAP.ver++; MAP.last = '';
+  farm.classList.add('cv'); MAP.ver++; MAP.prev = null;
 }
 function mapOff() { if (MAP.wrap) MAP.wrap.remove(); MAP.cv = MAP.wrap = null; farm.classList.remove('cv'); MAP.on = false; }
 
@@ -4365,23 +4366,40 @@ const DRAW = {
 };
 
 /* ---- painting: only what is in the window is drawn, and the whole window is drawn again whenever the map moves, zooms or changes (a few hundred small stamps) ---- */
-function mapPaint() {
+function mapPaint(fast) {
   MAP.raf = 0; const cv = MAP.cv; if (!cv || !(zoom.fw > 0)) return;
-  const sw = stage.clientWidth, sh = stage.clientHeight; if (!sw || !sh) return;
-  const z = zoom.z, sl = scrollX(), st = scrollY(), key = [sw, sh, z, sl, st, MAP.ver, window.devicePixelRatio].join('|');
-  if (key === MAP.last) return;
-  MAP.last = key;
-  const dpr = Math.min(3, window.devicePixelRatio || 1), g = MAP.ctx;
-  if (cv.width !== Math.round(sw * dpr) || cv.height !== Math.round(sh * dpr)) { cv.width = Math.round(sw * dpr); cv.height = Math.round(sh * dpr); cv.style.width = sw + 'px'; cv.style.height = sh + 'px'; }
-  else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
-  const cs = baseCs(), fw = zoom.fw * z, fh = zoom.fh * z;
-  const ox = (fw < sw ? (sw - fw) / 2 : 0) - sl, oy = (fh < sh ? (sh - fh) / 2 : 0) - st;             // where the map's corner is in the window (css px)
+  if (!fast || !MAP.sw) { MAP.sw = stage.clientWidth; MAP.sh = stage.clientHeight; }          // (reading the size forces a layout: only when it may have changed)
+  const sw = MAP.sw, sh = MAP.sh; if (!sw || !sh) return;
+  const z = zoom.z, sl = fast && zoom.sl >= 0 ? zoom.sl : scrollX(), st = fast && zoom.st >= 0 ? zoom.st : scrollY(), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const cs = baseCs(), fw = zoom.fw * z, fh = zoom.fh * z, g = MAP.ctx;
+  // where the map's corner is in the window, in whole device pixels: a pan then moves every tile by the same whole number of pixels
+  const oxd = Math.round(((fw < sw ? (sw - fw) / 2 : 0) - sl) * dpr), oyd = Math.round(((fh < sh ? (sh - fh) / 2 : 0) - st) * dpr);
+  const same = `${sw}|${sh}|${z}|${MAP.ver}|${dpr}`, P = MAP.prev, W_ = Math.round(sw * dpr), H_ = Math.round(sh * dpr);
+  if (P && P.same === same && P.oxd === oxd && P.oyd === oyd) return;
+  const resized = cv.width !== W_ || cv.height !== H_;
+  if (resized) { cv.width = W_; cv.height = H_; cv.style.width = sw + 'px'; cv.style.height = sh + 'px'; }
+  let clip = null;                                          // a pan only: the picture is moved and just the strips that came into view are drawn
+  if (!resized && P && P.same === same) {
+    const dx = oxd - P.oxd, dy = oyd - P.oyd;
+    if (Math.abs(dx) < W_ * .8 && Math.abs(dy) < H_ * .8) {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(cv, dx, dy); g.globalCompositeOperation = 'source-over';
+      clip = [];
+      if (dx > 0) clip.push([0, 0, dx, H_]); else if (dx < 0) clip.push([W_ + dx, 0, -dx, H_]);
+      if (dy > 0) clip.push([0, 0, W_, dy]); else if (dy < 0) clip.push([0, H_ + dy, W_, -dy]);
+    }
+  }
+  MAP.prev = { same, oxd, oyd };
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (clip) { g.save(); g.beginPath(); clip.forEach(r => g.rect(r[0], r[1], r[2], r[3])); g.clip(); g.clearRect(0, 0, W_, H_); }
+  else g.clearRect(0, 0, W_, H_);
   MAP.k = dpr * z; MAP.cs = cs; MAP.tiny = cs * z < 30;
-  try { MAP.soil = getComputedStyle(farm).getPropertyValue('--soil').trim() || '#99683f'; } catch (e) { }
-  const pad = cs * z * .6, vis = [], ring = [];
+  if (!MAP.soilAt || performance.now() - MAP.soilAt > 2000) { MAP.soilAt = performance.now(); try { MAP.soil = getComputedStyle(farm).getPropertyValue('--soil').trim() || '#99683f'; } catch (e) { } }          // (a style read: not on every frame)
+  const pad = cs * z * dpr * .6, vis = [], ring = [];
   const place = (R, C) => {                                // the tile's place in the window, in whole device pixels (so neighbours meet exactly)
-    const x0 = Math.round((ox + (16 + C * cs) * z) * dpr), x1 = Math.round((ox + (16 + (C + 1) * cs) * z) * dpr), y0 = Math.round((oy + (16 + R * cs) * z) * dpr), y1 = Math.round((oy + (16 + (R + 1) * cs) * z) * dpr);
-    return (x1 < -pad * dpr || x0 > cv.width + pad * dpr || y1 < -pad * dpr || y0 > cv.height + pad * dpr) ? null : [(x1 - x0) / cs, (y1 - y0) / cs, x0, y0];
+    const x0 = oxd + Math.round((16 + C * cs) * z * dpr), x1 = oxd + Math.round((16 + (C + 1) * cs) * z * dpr), y0 = oyd + Math.round((16 + R * cs) * z * dpr), y1 = oyd + Math.round((16 + (R + 1) * cs) * z * dpr);
+    if (x1 < -pad || x0 > W_ + pad || y1 < -pad || y0 > H_ + pad) return null;
+    if (clip && !clip.some(r => x1 + pad > r[0] && x0 - pad < r[0] + r[2] && y1 + pad > r[1] && y0 - pad < r[1] + r[3])) return null;
+    return [(x1 - x0) / cs, (y1 - y0) / cs, x0, y0];
   };
   for (const [R, C, ops] of MAP.ring) { const p = place(R, C); if (p) ring.push([ops, p]); }
   for (let i = 0; i < W * H + EDGE_N; i++) { const el = cellEls[i], rc = cellRC(i); if (!el || !el._m || !rc) continue; const p = place(rc[0], rc[1]); if (p) vis.push([el._m, p]); }
@@ -4396,9 +4414,10 @@ function mapPaint() {
     }
     if (!first) g.globalAlpha = 1;
   }
+  if (clip) g.restore();
 }
-function mapSoon() { if (MAP.cv && !MAP.raf) MAP.raf = requestAnimationFrame(mapPaint); }
-function mapNow() { if (MAP.cv) { if (MAP.raf) { cancelAnimationFrame(MAP.raf); MAP.raf = 0; } mapPaint(); } }          // (right after the page's own code moved or zoomed the map: the same frame shows both)
+function mapSoon() { if (MAP.cv && !MAP.raf) MAP.raf = requestAnimationFrame(() => mapPaint()); }
+function mapNow() { if (MAP.cv) { if (MAP.raf) { cancelAnimationFrame(MAP.raf); MAP.raf = 0; } mapPaint(true); } }          // (right after the page's own code moved or zoomed the map: the same frame shows both)
 function mapDirty() { if (MAP.cv) { MAP.ver++; mapSoon(); } }
 function mapAll() { mapDirty(); }
 
@@ -4408,6 +4427,15 @@ function mapSwitch(on) {                                  // the menu's 🖼️:
   cellEls.forEach(e => { if (e) { e._sig = ''; e._m = null; } });
   if (typeof renderCells === 'function') renderCells();
   mapDirty();
+}
+
+/* ?fps in the address: a small readout of the frame times while the map moves (avg / 95th / worst of the last 90 frames, and which drawing is on), to compare the canvas map and the classic tiles on a real phone */
+if (/[?&]fps\b/.test(location.search)) {
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:6px;bottom:84px;z-index:99;background:rgba(0,0,0,.75);color:#fff;font:600 11px/1.3 monospace;padding:4px 7px;border-radius:8px;pointer-events:none;white-space:pre';
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(d)); if (document.body) document.body.appendChild(d);
+  const ds = []; let last = 0, idle = 0;
+  const f = t => { if (last) { const x = t - last; if (x < 250) { ds.push(x); if (ds.length > 90) ds.shift(); } } last = t; if (ds.length > 10) { const a = ds.slice().sort((p, q) => p - q), av = ds.reduce((p, q) => p + q, 0) / ds.length; d.textContent = `${MAP.cv ? 'canvas' : 'classic'}  avg ${av.toFixed(1)}  p95 ${a[Math.floor(a.length * .95)].toFixed(0)}  max ${a[a.length - 1].toFixed(0)} ms`; } requestAnimationFrame(f); };
+  requestAnimationFrame(f);
 }
 
 /* ================= UI ================= */
@@ -4846,7 +4874,7 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { readStageB
 function commitZoom() {                           // the zooming paused: sharpen the picture (the graphics card redraws it at the new size, the page is not laid out again)
   clearTimeout(zoom.t);
   if (typeof pinch !== 'undefined' && pinch) { zoom.t = setTimeout(commitZoom, 160); return; }       // fingers still down: wait for them to lift
-  farm.style.willChange = ''; farm.classList.remove('zm');
+  farm.style.willChange = ''; farm.classList.remove('zm'); bk.classList.remove('zg');
   farm.classList.toggle('tiny', baseCs() * zoom.z < 30); farm.classList.toggle('zlo', baseCs() * zoom.z < 48);
   mapSoon();
 }
@@ -4857,7 +4885,7 @@ function zoomAbout(p, z, ex, ey) {                // zoom to z with the map poin
   if (!isFinite(z) || !p || !isFinite(p.u) || !isFinite(p.v)) return;             // never let a bad number into the zoom: every later zoom would be bad too
   z = Math.max(zoom.min, Math.min(zoom.max, z));
   if (Math.abs(z - zoom.z) > 1e-4) {
-    zoom.z = z; applyZoom();
+    zoom.z = z; applyZoom(); if (MAP.cv) bk.classList.add('zg');
     if (!farm.style.willChange) { farm.style.willChange = 'transform'; farm.classList.add('zm'); }        // keep the picture as it is while the zoom goes on; it is redrawn sharp when it pauses
     clearTimeout(zoom.t); zoom.t = setTimeout(commitZoom, 150);
     clearTimeout(zoomAbout.t); zoomAbout.t = setTimeout(() => { try { localStorage.setItem(ZOOM_KEY, String(zoom.z)); } catch (e) { } }, 400);
