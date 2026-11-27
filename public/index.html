@@ -1203,7 +1203,8 @@ function setSpeed(k) {
   if (S) S.spd = k;
   return k;
 }
-const TRUCK_WAIT = 25000, TRUCK_SKIP = 60000;     // game-time ms
+const TRUCK_SKIP_MIN = 5, TRUCK_ITEMS = 2;           // a skipped order is replaced after TRUCK_SKIP_MIN minutes for every slot the truck has (5 x N); every truck order asks for TRUCK_ITEMS different items (a delivery brings the next order at once)
+const truckWait = n => ms(TRUCK_SKIP_MIN * Math.max(1, n));      // game-time ms
 const TRUCK_START = 1, TRUCK_MAX = 8;                // the truck starts with one order slot; each upgrade adds a slot (and an order for it) up to TRUCK_MAX
 const truckCost = k => (k % 2 ? 1 : 5) * Math.pow(10, 2 + Math.floor((k - 1) / 2));      // the upgrade from k slots to k+1: 100, 500, 1000, 5000, 10000, 50000, 100000 ...
 const BOAT_CRATES = 6;
@@ -1374,7 +1375,9 @@ function adoptState(json) {
   s.flat = true;                                                    // the plain ground is the only ground now (the choice between it and the varied, textured one is gone from the settings)
   // the truck keeps the slots a save already had (farms from before the upgrades had four); anything unusable starts over with one
   if (!Array.isArray(s.truck) || !s.truck.length) s.truck = g.truck;
-  s.truck = s.truck.slice(0, TRUCK_MAX).map(sl => ({ o: sl && sl.o || null, t: Math.max(0, +(sl && sl.t) || 0) }));
+  const nSl = Math.min(s.truck.length, TRUCK_MAX);
+  s.truck = s.truck.slice(0, TRUCK_MAX).map(sl => { const r = { o: sl && sl.o || null, t: Math.min(Math.max(0, +(sl && sl.t) || 0), now() + truckWait(nSl)) };         // (a wait is never longer than the rule's)
+    if (!r.o && sl && Array.isArray(sl.ex)) r.ex = sl.ex.filter(id => typeof id === 'string' && ITEMS[id]).slice(0, 6); return r; });
   // saves from before the boat dock existed: boat owned == dock cell was placed
   const hadBoat = s.cells.some(c => c && c.t === 'boat');
   if (o.boatOn == null) s.boatOn = hadBoat;
@@ -1874,13 +1877,15 @@ function actBuy(id, n) {
 
 /* ---------- orders: truck pays 3x, boat pays 5x ---------- */
 const producible = () => Object.keys(ITEMS).filter(id => ITEMS[id].src.t !== 'out' && !ITEMS[id].mat && canMake(id));       // what orders ask for and the market sells: not the mine's and the lumber outpost's goods, and not bolts (a material)
-function genOrder(kind) {
+function genOrder(kind, avoid) {          // avoid: the items of the order that was just skipped: the new one has none of them (only if nothing else can be asked for, they come back)
   const list = producible();
   if (!list.length) return null;
   const r = Math.random();
-  const nIt = kind === 'truck' ? (r < .45 ? 1 : r < .85 ? 2 : 3) : (r < .3 ? 1 : r < .8 ? 2 : 3);
+  let pool = list;
+  if (kind === 'truck' && avoid && avoid.length) { const rest = list.filter(id => !avoid.includes(id)); if (rest.length) pool = rest; }
+  const nIt = kind === 'truck' ? TRUCK_ITEMS : (r < .3 ? 1 : r < .8 ? 2 : 3);
   const items = {}; let total = 0;
-  shuffle(list).slice(0, nIt).forEach(id => {
+  shuffle(pool).slice(0, nIt).forEach(id => {
     const p = price(id), isCrop = ITEMS[id].src.t === 'field';
     let maxQ = Math.max(1, Math.min(isCrop ? 12 : 6, Math.floor(40 / Math.sqrt(p))));
     if (kind === 'boat') maxQ = Math.ceil(maxQ * 1.5);
@@ -1904,7 +1909,8 @@ function actDeliver(where, k) {
     const sl = S.truck[k]; if (!sl || !sl.o) return { ok: false, why: 'none' };
     if (!hasAll(sl.o.items)) return { ok: false, why: 'items' };
     spend(sl.o.items); S.coins += sl.o.coins; sl.o.mats.forEach(m => { S.mats[m]++; });
-    const o = sl.o; sl.o = null; sl.t = n + TRUCK_WAIT;
+    const o = sl.o; sl.o = null; sl.t = n; delete sl.ex;
+    const nx = genOrder('truck'); if (nx) sl.o = nx;            // the next order is there at once (nothing to wait for; if nothing can be asked for yet, the next tick fills it)
     return { ok: true, o, friend: befriend(o.f) };
   }
   if (dockOff()) return { ok: false, why: 'dormant' };
@@ -1931,6 +1937,7 @@ function actTruckUp() {           // one more order slot for the truck, with an 
   if (u.max) return { ok: false, why: 'max' };
   if (S.coins < u.cost) return { ok: false, why: 'coins' };
   S.coins -= u.cost;
+  const n0 = now(); S.truck.forEach(x => { if (!x.o && x.t > n0) x.t += ms(TRUCK_SKIP_MIN); });       // a slot that is still waiting waits for the new count: one more slot, five more minutes
   const sl = { o: null, t: 0 }; S.truck.push(sl);
   const o = genOrder('truck'); if (o) sl.o = o;           // (the next tick fills it if nothing can be asked for yet)
   dirty();
@@ -1939,7 +1946,7 @@ function actTruckUp() {           // one more order slot for the truck, with an 
 function actSkip(k) {
   if (truckOff()) return { ok: false, why: 'dormant' };
   const sl = S.truck[k]; if (!sl || !sl.o) return { ok: false };
-  sl.o = null; sl.t = now() + TRUCK_SKIP; return { ok: true };
+  sl.ex = Object.keys(sl.o.items); sl.o = null; sl.t = now() + truckWait(S.truck.length); return { ok: true };       // the replacement comes in 5 x (slots) minutes and asks for none of these items
 }
 const orderReady = o => !!o && hasAll(o.items);
 
@@ -2263,7 +2270,7 @@ function fixHelpers(s) {
 function tickGame() {
   const n = now();
   jobDemote(n);
-  S.truck.forEach(sl => { if (!sl.o && n >= sl.t) { const o = genOrder('truck'); if (o) sl.o = o; } });
+  S.truck.forEach(sl => { if (!sl.o && n >= sl.t) { const o = genOrder('truck', sl.ex); if (o) { sl.o = o; delete sl.ex; } } });
   unlockBoat();
   if (S.boatOn && !dockOff()) {          // (a dormant dock has no boat visiting: its clock waits)
     const b = S.boat;
@@ -4727,7 +4734,7 @@ const HINTS = {
   pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like.',
   obst: 'Clear it to build here. Trees need a saw 🪚, bushes an axe 🪓 and rocks a bomb 💣, nothing else will do. A tree gives 2 🪵 wood and a bush 1 (to the barn). The saws, axes and bombs come from truck and boat orders. Only land you have unlocked can be cleared.',
   tree: 'This tree keeps its field and bears fruit again and again. Tap it when it is ripe. Cut it down with a saw to get the field back and 2 🪵 wood.',
-  truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay 3x the base value of the items, plus the expansion item shown on the order; deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. The bin skips an order and a new one arrives after a short wait. The truck starts with one order. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 8.',
+  truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay 3x the base value of the items, plus the expansion item shown on the order; deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. Every order asks for two items. A delivery brings the next order at once. The bin skips an order: a new one arrives after 5 minutes for every slot the truck has, and it never asks for the items you skipped. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 8.',
   boat: 'The dock stands in the river and works once the field tile next to it is unlocked. It stays where it is. The boat arrives once you have 5 production buildings (factories and animal pens, not the agricultural center). It docks for a few hours. Load a crate with the items it asks for. When the boat sails, every loaded crate pays 5x plus the three expansion items shown on it. Load every crate and the 🎁 bonus is paid too.',
   deco: 'Hold a decoration to move it, or pack it up to keep it for later. Packed up and gifted ones wait in the Build menu under 🌻.',
   folk: 'Your neighbours send the truck orders. Every delivery earns that neighbour a heart-point, and each of the four hearts brings a gift of their own: coins, expansion items, a decoration, a pet or a title.',
@@ -4744,7 +4751,7 @@ const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>🐔</b><span>An animal pen starts with one space. Every upgrade adds one more space, as many as you like.</span></div>
 <div class="hl"><b>🪙</b><span>A building costs ${COST_X}x the value of its cheapest item. An upgrade costs ${COST_X}x the value of what it unlocks. Pens and their upgrades cost ${COST_X}x their product.</span></div>
 <div class="hl"><b>🏗️</b><span>Only things you can build or upgrade right now are shown. A new building needs you to make its first item.</span></div>
-<div class="hl"><b>🚚</b><span>The truck starts with one order; each upgrade adds another. Truck orders pay 3x and one expansion item. Boat crates pay 5x and three, but only when the boat sails, and loading all six adds a bonus. The items are shown on the order.</span></div>
+<div class="hl"><b>🚚</b><span>The truck starts with one order; each upgrade adds another. Truck orders ask for two items and pay 3x and one expansion item. Boat crates pay 5x and three, but only when the boat sails, and loading all six adds a bonus. The items are shown on the order.</span></div>
 <div class="hl"><b>⛏️</b><span>The mine (next to the mountains) and the lumber outpost (next to the forest) stand out in the mountains and the forest. The mine turns a 💣 into 3 ores or coal, the outpost turns 🔨📜📍🪓🪚 into 10 wood (a cut tree gives 2 and a bush 1). Sell them at the roadside shop, or build with them: the 🔥 Smelter makes ingots from ore and coal, and the Carpenter, Toy Maker, Smokehouse, Jeweler, Silversmith and Instrument Maker use wood and ingots.</span></div>
 <div class="hl"><b>🌳</b><span>A tree seed grows a tree in a field. It keeps bearing fruit until you cut it down with 🪚.</span></div>
 <div class="hl"><b>👥</b><span>Neighbours send the truck orders. Deliveries earn hearts, and hearts bring gifts: coins, expansion items, decorations 🌻, pets 🐾 and titles.</span></div>
