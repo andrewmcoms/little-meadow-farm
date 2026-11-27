@@ -88,11 +88,11 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 #farm.brushing .cell.field { touch-action: none; }
 .cell { position: relative; border-radius: 10px; display: grid; place-items: center; transition: transform .08s; cursor: pointer; font-size: calc(var(--cs) * .6); line-height: 1; }
 .cell:not(.lock):not(.grass):not(.ter):active { transform: scale(.94); }
-.cell .e { position: relative; z-index: 1; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .15)); }
+.cell .e { position: relative; z-index: 1; text-shadow: 0 2px 0 rgba(0, 0, 0, .15); }          /* (a text shadow instead of a drop-shadow filter: the same look, but a filter makes the phone draw every emoji on its own surface; hundreds of those slowed the map down) */
 .cell .dc { position: absolute; font-size: .42em; opacity: .75; right: 14%; bottom: 12%; pointer-events: none; }
 .cell .dc.p0 { left: 14%; top: 14%; right: auto; bottom: auto; } .cell .dc.p1 { right: 12%; top: 20%; bottom: auto; } .cell .dc.p2 { left: 20%; bottom: 14%; right: auto; } .cell .dc.q0 { left: 56%; top: 52%; right: auto; bottom: auto; font-size: .3em; } .cell .dc.q1 { left: 20%; top: 56%; right: auto; bottom: auto; font-size: .3em; } .cell .dc.q2 { right: 16%; top: 14%; bottom: auto; font-size: .3em; }
 .cell .dc.a { left: 10%; top: 12%; right: auto; bottom: auto; } .cell .dc.b { right: 10%; top: 30%; bottom: auto; } .cell .dc.c { left: 34%; bottom: 8%; right: auto; }
-.lk { font-size: .62em; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .25)); }
+.lk { font-size: .62em; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
 /* the price of an unlockable tile, written on it */
 .cell .cost { position: absolute; left: -45%; right: -45%; bottom: 2px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1px 3px; z-index: 3; pointer-events: none; font-family: var(--font-d); font-weight: 600; font-size: clamp(8px, calc(var(--cs) * .22), 18px); line-height: 1.15; }
 .cell .cost i { font-style: normal; display: inline-flex; align-items: center; background: rgba(255, 255, 255, .9); border-radius: 99px; padding: 0 .3em 0 .1em; color: var(--ink); box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
@@ -107,6 +107,8 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .cell.lock.rn { --sn: inset 0 2px 0 var(--o); } .cell.lock.rs { --ss: inset 0 -2px 0 var(--o); }
 .cell.lock.rw { --sw: inset 2px 0 0 var(--o); } .cell.lock.re { --se: inset -2px 0 0 var(--o); }
 #farm [data-off], #farm [data-off] *, #farm [data-off]::before, #farm [data-off]::after, #farm.tiny .cell, #farm.tiny .cell *, #farm.tiny .cell::after, #farm.tiny .wl { animation: none !important; }
+html[data-lite] #farm .cell, html[data-lite] #farm .cell *, html[data-lite] #farm .cell::before, html[data-lite] #farm .cell::after, html[data-lite] #farm .wl, html[data-lite] #farm .am, html[data-lite] #farm .am * { animation: none !important; }          /* light graphics (the menu's 🍃, or the page switches it on when the map moves slowly): nothing on the map loops */
+#farm.zm [data-off] > *, #farm.zm [data-off]::before, #farm.zm [data-off]::after { visibility: hidden; }          /* a tile out of view (watchView sets data-off) is not drawn at all: its picture stays in the page, but costs nothing while the map moves or zooms */
 #farm.tiny .cost, #farm.tiny .dc, #farm.tiny .lv, #farm.tiny .pips, #farm.tiny .tb, #farm.tiny .pb { display: none; }
 #farm.tiny .cell:not(.field) { border-radius: 4px; }
 #farm.tiny .rb { padding: 0; font-size: 7px; min-width: 7px; min-height: 7px; top: -2px; right: -2px; }
@@ -117,8 +119,8 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .rg { position: relative; border-radius: 0; display: grid; place-items: center; font-size: calc(var(--cs) * .6); line-height: 1; pointer-events: none; }
 .cell.ter { cursor: default; }
 .cell.lock .lk { position: relative; z-index: 2; }
-.tr { position: absolute; font-size: .66em; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)); }
-.mt { font-size: .9em; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .15)); }
+.tr { position: absolute; font-size: .66em; line-height: 1; text-shadow: 0 2px 0 rgba(0, 0, 0, .18); }
+.mt { font-size: .9em; text-shadow: 0 2px 0 rgba(0, 0, 0, .15); }
 .lp { position: absolute; width: 26%; height: 20%; border-radius: 50%; background: #5fb86a; box-shadow: inset -4px -2px 0 #4aa05a, 4px -4px 0 -2px #f7a8c4; }
 .rd { position: absolute; left: 0; right: 0; top: 47%; height: 6%; background: repeating-linear-gradient(90deg, #f4e9a8 0 28%, transparent 28% 50%); }
 /* ---------- the scenery runs on past the map: four strips under the margin around it (sizes set in applyBackdrop; the drawing is flat colour plus a repeating pattern) ---------- */
@@ -145,6 +147,7 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .cell.fog { --o: rgba(255, 255, 255, .08); pointer-events: none; }          /* (the dimming sits on what is in the tile and on the outline's own colour, not on the whole tile: hundreds of tiles that each fade as a group are hundreds of little layers, and where those meet at a fractional zoom a hairline of the ground shows between them) */
 .cell.fog > * { opacity: .6; }
 @media (hover: hover) { .cell.grass:hover, .cell.exp:hover { background: rgba(255, 255, 255, .16); } }
+.cell.lock .e { text-shadow: none; }
 .cell.lock .e, .cell.lock .bush, .cell.lock .dc { filter: brightness(.85) saturate(.85) drop-shadow(0 2px 0 rgba(0, 0, 0, .15)); }
 .cell .dc.r { right: auto; bottom: auto; }
 .rg.water { overflow: hidden; }
@@ -197,8 +200,8 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .cell.tree { --c1: #bfe3a0; --c2: #86c06a; }
 .cell.fx { --c1: #fff4dc; --c2: #ecd7ab; }
 .cell.fx.road { --c1: #e8e2d8; --c2: #c9c0b0; }
-.cell.fx.dim .e, .cell.fx.dim svg.art { opacity: .5; filter: grayscale(.55); }
-.cell svg.art { width: 92%; height: 92%; position: relative; z-index: 1; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .1)); }
+.cell.fx.dim .e, .cell.fx.dim svg.art { opacity: .5; filter: grayscale(.55); text-shadow: none; }
+.cell svg.art { width: 92%; height: 92%; position: relative; z-index: 1; }          /* (it had a 1 px, 10% drop-shadow filter: hardly visible, and a filter on every building and decoration is expensive) */
 .cell svg.art.bob { animation: bob 1.2s ease-in-out infinite; }
 .cell .lv { position: absolute; left: 3px; top: 3px; min-width: 1.5em; height: 1.5em; padding: 0 .3em; border-radius: 99px; background: rgba(255, 255, 255, .88); font: 600 clamp(7px, calc(var(--cs) * .21), 14px)/1.5em var(--font-d); text-align: center; z-index: 2; }
 .cell .pips { position: absolute; left: 4px; top: 4px; display: flex; gap: 1px; z-index: 2; background: rgba(255, 255, 255, .5); border-radius: 99px; padding: 2px 3px; }
@@ -217,7 +220,7 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .herdst small { font-size: 12px; opacity: .85; }
 .herdst u { text-decoration: none; font-variant-numeric: tabular-nums; }
 .pb { position: absolute; left: 12%; right: 12%; bottom: max(2px, calc(var(--cs) * .08)); height: max(3px, calc(var(--cs) * .1)); border-radius: 9px; background: rgba(0, 0, 0, .2); overflow: hidden; z-index: 2; }
-.pb b { display: block; height: 100%; width: 0; background: #fff; border-radius: 9px; }
+.pb b { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: #fff; border-radius: 9px; }          /* the bar is drawn by scaling a full-width bar (ui.js renderCell sets the scale): changing a width, with a transition, laid the map out again on every frame */
 .cell.full .pb b { background: var(--berry); }
 .rb { position: absolute; top: -7px; right: -6px; display: flex; align-items: center; gap: 1px; background: #fff; border-radius: 99px; padding: 1px 6px 1px 3px; font: 600 clamp(8px, calc(var(--cs) * .24), 16px)/1 var(--font-d); box-shadow: 0 2px 0 rgba(0, 0, 0, .18); animation: bob 1s ease-in-out infinite; z-index: 4; }
 .rb.ok { background: var(--leaf); color: #fff; padding: 2px 6px; }
@@ -511,7 +514,8 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .nin { width: 100%; padding: 10px 14px; border-radius: 14px; border: 0; background: var(--card); box-shadow: inset 0 0 0 2px var(--line); font: 600 18px var(--font-d); color: var(--ink); text-align: center; -webkit-user-select: text; user-select: text; }
 .nin:focus { outline: 3px solid var(--sun); outline-offset: 1px; }
 .mrow.nm { margin: 0 0 10px; }
-.seg.prefs button { font-size: 20px; min-width: 52px; opacity: .45; }
+.seg.prefs { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+.seg.prefs button { font-size: 20px; min-width: 44px; padding: 6px 8px; opacity: .45; }          /* (seven switches now: they must fit a narrow phone, and wrap if they still do not) */
 .seg.theme button { font-size: 14px; padding: 7px 11px; white-space: nowrap; }
 .seg.prefs button.on { opacity: 1; }
 .cell.deco { background: none; }
@@ -574,7 +578,7 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 @media (prefers-reduced-motion: reduce) { .cell.working svg.art, .am.pet, .am.pet b, #sky .rain, .trk span.now, .cell .rb.ok { animation: none; } }
 
 /* ---- helpers ---- */
-.cell .hb { position: absolute; left: 3px; bottom: 3px; font-size: clamp(8px, calc(var(--cs) * .28), 17px); line-height: 1; z-index: 3; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .9)); }
+.cell .hb { position: absolute; left: 3px; bottom: 3px; font-size: clamp(8px, calc(var(--cs) * .28), 17px); line-height: 1; z-index: 3; text-shadow: 0 1px 0 rgba(255, 255, 255, .9); }
 #farm.tiny .hb { display: none; }
 .hbar { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--card); border-radius: 16px; padding: 8px 12px; margin: 2px 0 8px; font-size: 24px; text-align: left; box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line); }
 .hbar > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -605,7 +609,7 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .slot.rdy.full { border-color: var(--warn-line); animation: none; }
 .slot.rdy.full .ck { background: var(--card); }
 .cell .hb.got { animation: hbob .6s ease-in-out 2; }
-.cell .hb.stuck { filter: none; }
+.cell .hb.stuck { text-shadow: none; }
 @keyframes hbob { 50% { transform: translateY(-3px) scale(1.25); } }
 .pill.sm { font-size: 15px; padding: 4px 12px 4px 9px; }
 
@@ -644,13 +648,13 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 @keyframes sway { 0%, 100% { transform: rotate(-3.5deg) translateY(0); } 50% { transform: rotate(3.5deg) translateY(-2px); } }
 @keyframes swaytree { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg) translateY(-1px); } }
 /* a sleeping truck, dock, mine or lumber outpost: under a tarp, a 💤 floating up */
-.cell.dim.off svg.art, .cell.dim.off .e { opacity: .62; filter: none; }
+.cell.dim.off svg.art, .cell.dim.off .e { opacity: .62; filter: none; text-shadow: none; }
 .cell .tarp { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; z-index: 2; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .2)); }
 .cell .zz { position: absolute; left: 6%; top: -2%; font-style: normal; font-size: .36em; z-index: 4; pointer-events: none; animation: zz 2.6s ease-in-out infinite; }
 @keyframes zz { 0% { transform: translate(0, 5px) scale(.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(6px, -12px) scale(1.1); opacity: 0; } }
 /* depth: what you tap lifts a little and its shadow grows */
 .cell svg.art, .cell .e { transition: transform .16s cubic-bezier(.3, 1.6, .5, 1), filter .16s; }
-.cell.sel svg.art, .cell.sel .e { transform: translateY(-3px) scale(1.05); filter: drop-shadow(0 6px 3px rgba(40, 30, 10, .26)); }
+.cell.sel svg.art, .cell.sel .e { transform: translateY(-3px) scale(1.05); filter: drop-shadow(0 6px 3px rgba(40, 30, 10, .26)); text-shadow: none; }
 /* the light of the night: buildings glow warm from inside (the page sets --night from the clock) */
 .cell.bld::after, .cell.fx:not(.road):not(.out)::after { content: ''; position: absolute; left: 22%; right: 22%; top: 42%; bottom: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 120, .85), rgba(255, 200, 100, 0)); opacity: calc(var(--night, 0) * .8); pointer-events: none; z-index: 2; }
 /* feel: let go of a building and it springs back, a silo or barn bounces when something lands in it, a panel's content pops in */
@@ -659,7 +663,6 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 .cell[data-catch] svg.art { animation: catchb .38s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 92%; }
 @keyframes catchb { 0% { transform: none; } 30% { transform: scale(1.1, .92); } 60% { transform: scale(.96, 1.06); } 100% { transform: none; } }
 .fxp.itemfly { font-size: 22px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
-.pb b { transition: width .35s ease-out; }
 #panel.fresh .body > * { animation: bin .42s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 #panel.fresh .body > *:nth-child(2) { animation-delay: 30ms; } #panel.fresh .body > *:nth-child(3) { animation-delay: 60ms; } #panel.fresh .body > *:nth-child(4) { animation-delay: 90ms; }
 #panel.fresh .body > *:nth-child(5) { animation-delay: 120ms; } #panel.fresh .body > *:nth-child(n+6) { animation-delay: 150ms; }
@@ -3620,8 +3623,12 @@ function setTheme(v) { PREFS.theme = THEMES.includes(v) ? v : 'auto'; savePrefs(
 if (!THEMES.includes(PREFS.theme)) PREFS.theme = 'auto';
 if (darkMQ) try { darkMQ.addEventListener('change', applyTheme); } catch (e) { try { darkMQ.addListener(applyTheme); } catch (e2) { } }
 applyTheme();
+/* light graphics: no looping animation on the map (crops that sway, bobbing badges, water, cars, clouds, smoke...). Switched on from the menu, or by the page itself (ui.js, perfWatch) when the frames of a moving map take too long; once the menu switch has been used (liteSet) it is never changed by the page again. */
+const applyLite = () => { try { document.documentElement.toggleAttribute('data-lite', !!PREFS.lite); } catch (e) { /* no attribute: the animations stay */ } };
+applyLite();
 function setPref(k, v) {
   PREFS[k] = v ? 1 : 0;
+  if (k === 'lite') { PREFS.liteSet = 1; applyLite(); }
   savePrefs();
   if (k === 'music') { if (v) musicOn(); else musicOff(); }
   if (k === 'tint') renderTint(true);
@@ -4434,11 +4441,19 @@ function buildGrid() {
 }
 // Only what is on screen animates: a ready crop bobbing or a wave drifting somewhere off screen still costs a compositor layer and a redraw on every frame.
 // (a data attribute, because renderCell rewrites the class of a tile)
-let seen = null;
+let seen = null, zoomT = -1e9; const seenQ = new Map();
+/* While the map is panned nothing is switched on or off: every tile that comes into view or leaves it would start or stop animations and restyle its pictures on the very frame the map is being drawn (that made a pan stutter:
+   frames over 33 ms went from 8 to 35 in a test with a slow CPU). The changes wait in seenQ and are made together when the map has stopped (the animations are paused while it moves anyway, #stage.moving).
+   Zooming is different: there the changes are made at once, and the style sheet also stops drawing what is inside a tile out of view while the zoom lasts (#farm.zm), which halves the cost of a pinch. */
+function flushSeen() { seenQ.forEach((on, el) => { if (on) delete el.dataset.off; else el.dataset.off = '1'; }); seenQ.clear(); }
 function watchView() {
   if (seen) seen.disconnect();
   if (typeof IntersectionObserver === 'undefined') return;
-  seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) delete e.target.dataset.off; else e.target.dataset.off = '1'; }), { root: stage, rootMargin: '60px' });
+  seen = new IntersectionObserver(es => {
+    const defer = stage.classList.contains('moving') && performance.now() - zoomT > 400;          // (a zoom is different: zooming in takes most tiles out of view at once, and stopping their animations is what makes the next frames cheap)
+    es.forEach(e => seenQ.set(e.target, e.isIntersecting));
+    if (!defer) flushSeen();
+  }, { root: stage, rootMargin: '60px' });
   for (const el of farm.children) if (el.tagName === 'DIV' && !el.id) seen.observe(el);
 }
 let petSpot = {};
@@ -4547,7 +4562,7 @@ function renderCell(i) {
   if (ui.sel === i) cls += ' sel';
   const sig = cls + '|' + st + '|' + html;
   if (el._sig !== sig) { el._sig = sig; el.className = cls; el.style.cssText = st; el.innerHTML = html; }
-  if (pr != null) { const b = el.querySelector('.pb b'); if (b) b.style.width = Math.round(Math.max(0, Math.min(1, pr)) * 100) + '%'; }
+  if (pr != null) { const b = el.querySelector('.pb b'); if (b) { const w = 'scaleX(' + (Math.round(Math.max(0, Math.min(1, pr)) * 100) / 100) + ')'; if (b.style.transform !== w) b.style.transform = w; } }
 }
 function renderCells() {
   ui.wk = wakeMap();
@@ -4601,18 +4616,18 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { readStageB
 function commitZoom() {                           // the zooming paused: sharpen the picture (the graphics card redraws it at the new size, the page is not laid out again)
   clearTimeout(zoom.t);
   if (typeof pinch !== 'undefined' && pinch) { zoom.t = setTimeout(commitZoom, 160); return; }       // fingers still down: wait for them to lift
-  farm.style.willChange = '';
+  farm.style.willChange = ''; farm.classList.remove('zm');
   farm.classList.toggle('tiny', baseCs() * zoom.z < 30); farm.classList.toggle('zlo', baseCs() * zoom.z < 48);
 }
 function zoomAbout(p, z, ex, ey) {                // zoom to z with the map point p (fractions of the map) at (ex, ey), in stage coordinates
-  inMotion();
+  zoomT = performance.now(); inMotion();
   if (!(zoom.fw > 0 && zoom.fh > 0)) { readStageBox(); farmBox(); }               // the size of the map was never read, or read while it was hidden: read it again rather than zoom by nothing for ever
   const fz = fitZoom(); zoom.min = isFinite(fz) ? Math.max(.12, Math.min(1, fz)) : .12;
   if (!isFinite(z) || !p || !isFinite(p.u) || !isFinite(p.v)) return;             // never let a bad number into the zoom: every later zoom would be bad too
   z = Math.max(zoom.min, Math.min(zoom.max, z));
   if (Math.abs(z - zoom.z) > 1e-4) {
     zoom.z = z; applyZoom();
-    if (!farm.style.willChange) farm.style.willChange = 'transform';        // keep the picture as it is while the zoom goes on; it is redrawn sharp when it pauses
+    if (!farm.style.willChange) { farm.style.willChange = 'transform'; farm.classList.add('zm'); }        // keep the picture as it is while the zoom goes on; it is redrawn sharp when it pauses
     clearTimeout(zoom.t); zoom.t = setTimeout(commitZoom, 150);
     clearTimeout(zoomAbout.t); zoomAbout.t = setTimeout(() => { try { localStorage.setItem(ZOOM_KEY, String(zoom.z)); } catch (e) { } }, 400);
   }
@@ -4646,8 +4661,29 @@ addEventListener('keydown', e => {
 // Moves are collected and applied once per frame: a phone can send twice as many touch events as it draws frames.
 const touches = new Map();
 let pan = null, pinch = null, noClickUntil = 0, glide = 0, motionRaf = 0, holdCloseT = 0;
+/* A slow phone: while the map moves, the time between frames is collected. After 120 frames (a couple of seconds of moving) the middle one decides: slower than 28 ms (under 36 frames a second) switches the light
+   graphics on, once, with a note (the menu's 🍃 switches them off again and the page leaves it alone from then on). A fast device is checked three times and then left alone. Test pages (?quiet) do not do this, unless they ask (?perfwatch). */
+const PW = { ds: [], last: 0, raf: 0, until: 0, rounds: 0, off: new URLSearchParams(location.search).has('quiet') && !new URLSearchParams(location.search).has('perfwatch') };
+function perfWatch() {
+  if (PW.off || PREFS.liteSet || PREFS.lite) return;
+  PW.until = performance.now() + 350;
+  if (PW.raf) return;
+  PW.last = 0;
+  const f = t => {
+    PW.raf = 0;
+    if (PW.last && t - PW.last < 250) { PW.ds.push(t - PW.last); if (PW.ds.length >= 120 || (PW.ds.length >= 45 && PW.ds.length % 15 === 0)) perfJudge(); }
+    PW.last = t;
+    if (!PW.off && !PREFS.lite && t < PW.until) PW.raf = requestAnimationFrame(f); else PW.last = 0;
+  };
+  PW.raf = requestAnimationFrame(f);
+}
+function perfJudge() {          // 120 frames: slower than 28 ms in the middle is too slow; 45 frames are enough when it is much slower (over 45 ms, under 22 frames a second)
+  const full = PW.ds.length >= 120, a = PW.ds.slice().sort((x, y) => x - y), med = a[a.length >> 1]; PW.med = med;
+  if (med > (full ? 28 : 45)) { PREFS.lite = 1; savePrefs(); applyLite(); PW.off = true; PW.ds = []; PW.noted = true; toast('<div>🍃 Light graphics are on, to keep the map smooth</div><div>⚙️ → 🍃 changes it</div>', 5200); }
+  else if (full) { PW.ds = []; if (++PW.rounds >= 3) PW.off = true; }
+}
 let movingT = 0;
-const inMotion = () => { if (!stage.classList.contains('moving')) stage.classList.add('moving'); clearTimeout(movingT); movingT = setTimeout(() => stage.classList.remove('moving'), 280); };     // while the map is being panned or zoomed the decorative animations are paused: each of them costs style work on every frame the page produces
+const inMotion = () => { perfWatch(); if (!stage.classList.contains('moving')) stage.classList.add('moving'); clearTimeout(movingT); movingT = setTimeout(() => { stage.classList.remove('moving'); flushSeen(); }, 280); };     // while the map is being panned or zoomed the decorative animations are paused: each of them costs style work on every frame the page produces
 const mid = () => { const [a, b] = [...touches.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
 function motion() {
   motionRaf = 0;
@@ -5575,7 +5611,7 @@ function menuHtml() {
   const pf = (k, e, t) => `<button class="${PREFS[k] ? 'on' : ''}" data-act="pref" data-k="${k}" title="${t}" aria-label="${t}" aria-pressed="${!!PREFS[k]}">${e}</button>`;
   return `<div class="mbox"><div class="mt">⚙️</div>
 <div class="mrow nm"><input id="nameIn" class="nin" maxlength="${NAME_MAX}" value="${escH(S.name)}" autocomplete="off" aria-label="Farm name" placeholder="${NAME0}"></div>
-<div class="mrow"><div class="seg prefs">${pf('sfx', '🔊', 'Sounds')}${pf('music', '🎵', 'Music')}${pf('haptic', '📳', 'Vibration')}${pf('tint', '🌙', 'Day and night')}${pf('weather', '🌦️', 'Weather')}${remindCan() ? pf('remind', '🔔', 'Reminders: tell me when a building stops working or the crops are all grown') : ''}</div></div>
+<div class="mrow"><div class="seg prefs">${pf('sfx', '🔊', 'Sounds')}${pf('music', '🎵', 'Music')}${pf('haptic', '📳', 'Vibration')}${pf('tint', '🌙', 'Day and night')}${pf('weather', '🌦️', 'Weather')}${pf('lite', '🍃', 'Light graphics: nothing moves on the map, which is smoother on a slower phone')}${remindCan() ? pf('remind', '🔔', 'Reminders: tell me when a building stops working or the crops are all grown') : ''}</div></div>
 <div class="mrow"><div class="seg theme" role="group" aria-label="Colour theme">${[['auto', '🌓', 'Auto'], ['light', '☀️', 'Light'], ['dark', '🌑', 'Dark']].map(([k, e, t]) => `<button class="${PREFS.theme === k ? 'on' : ''}" data-act="theme" data-k="${k}" aria-pressed="${PREFS.theme === k}">${e} ${t}</button>`).join('')}</div></div>
 ${saveBoxHtml()}
 <div class="spdbox"><div class="spdh"><span>⏩</span><b id="spdV">×${k}</b></div>
@@ -5798,7 +5834,7 @@ function boot() {
     tick(); cloudPull('pull');
   });
   initDownloads(); cloudInit(); linkFromHash();
-  if (new URLSearchParams(location.search).has('debug')) window.G = { get S() { return S; }, ui, cloud, cloudPull, cloudPush, cloudInit, makeCode, readCode, loadFarm, summarize, act, commit, renderAll, tick, now, clock, setSpeed, zoom, setZoom, commitZoom, zoomFit, showWelcome, showWeather, showTier, setPref, PREFS, sfx, fx, burst, flyCoins, welcomeHtml, renderPets };
+  if (new URLSearchParams(location.search).has('debug')) window.G = { get S() { return S; }, ui, cloud, cloudPull, cloudPush, cloudInit, makeCode, readCode, loadFarm, summarize, act, commit, renderAll, tick, now, clock, setSpeed, zoom, setZoom, commitZoom, zoomFit, showWelcome, showWeather, showTier, setPref, PREFS, PW, sfx, fx, burst, flyCoins, welcomeHtml, renderPets };
 }
 boot();
 
