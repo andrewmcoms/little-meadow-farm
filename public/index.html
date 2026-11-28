@@ -545,7 +545,7 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 #coins.bump { animation: bump .2s; }
 @keyframes bump { 50% { transform: scale(1.1); } }
 /* the farm's sign */
-#sign { --u: var(--cs0); transform-origin: 0 0; position: absolute; left: calc(16px + var(--u) * (var(--sc, 0) + 4.2)); top: calc(16px + var(--u) * .1); height: calc(var(--u) * .8); max-width: calc(var(--u) * 12); padding: 0 calc(var(--u) * .3); display: flex; flex-direction: column; justify-content: center; border-radius: calc(var(--u) * .14); background: linear-gradient(#e7bb83, #cf9a62); box-shadow: inset 0 calc(var(--u) * .04) 0 rgba(255, 255, 255, .45), inset 0 calc(var(--u) * -.05) 0 rgba(0, 0, 0, .14), 0 calc(var(--u) * .06) calc(var(--u) * .1) rgba(0, 0, 0, .3); z-index: 3; cursor: pointer; font-family: var(--font-d); color: #4a2f1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+#sign { --u: var(--cs0); transform-origin: 0 0; position: absolute; left: calc(var(--z, 1) * (16px + var(--u) * .12)); top: calc(var(--z, 1) * (16px + var(--u) * .1)); height: calc(var(--u) * .8); max-width: calc(var(--u) * 7.2); padding: 0 calc(var(--u) * .3); display: flex; flex-direction: column; justify-content: center; border-radius: calc(var(--u) * .14); background: linear-gradient(#e7bb83, #cf9a62); box-shadow: inset 0 calc(var(--u) * .04) 0 rgba(255, 255, 255, .45), inset 0 calc(var(--u) * -.05) 0 rgba(0, 0, 0, .14), 0 calc(var(--u) * .06) calc(var(--u) * .1) rgba(0, 0, 0, .3); z-index: 3; cursor: pointer; font-family: var(--font-d); color: #4a2f1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
 #sign b { font-weight: 600; font-size: calc(var(--u) * .34); line-height: 1.05; overflow: hidden; text-overflow: ellipsis; }
 #sign small { font-size: calc(var(--u) * .2); font-weight: 600; opacity: .8; line-height: 1.1; }
 #sign::before, #sign::after { content: ''; position: absolute; top: 50%; width: calc(var(--u) * .08); height: calc(var(--u) * .08); margin-top: calc(var(--u) * -.04); border-radius: 50%; background: rgba(60, 35, 15, .5); }
@@ -1242,9 +1242,10 @@ function setSpeed(k) {
 }
 const TRUCK_SKIP_MIN = 5, TRUCK_MATS = 2, TRUCK_BASE = 50, TRUCK_KINDS = 3;            // a skipped order is replaced after TRUCK_SKIP_MIN minutes for every slot the truck has (5 x N); the order in slot N (1-based) pays N expansion items of up to TRUCK_KINDS kinds and about TRUCK_BASE x 2^(N-1) coins (TRUCK_MATS: what an old order without any gets); a delivery brings the next order at once
 const truckWait = n => ms(TRUCK_SKIP_MIN * Math.max(1, n));      // game-time ms
-const TRUCK_START = 1, TRUCK_MAX = 8;                // the truck starts with one order slot; each upgrade adds a slot (and an order for it) up to TRUCK_MAX
-const truckTarget = slot => TRUCK_BASE * Math.pow(2, slot);       // the coins an order in slot 0, 1, 2 ... aims for: 50, 100, 200 ... 6400 (it only lands near it)
-const truckCost = k => (k % 2 ? 1 : 5) * Math.pow(10, 2 + Math.floor((k - 1) / 2));      // the upgrade from k slots to k+1: 100, 500, 1000, 5000, 10000, 50000, 100000 ...
+const TRUCK_START = 1, TRUCK_MAX = 9;                // the truck starts with one order slot; each upgrade adds a slot (and an order for it) up to TRUCK_MAX
+const truckTarget = slot => TRUCK_BASE * Math.pow(2, slot);       // the coins an order in slot 0, 1, 2 ... aims for: 50, 100, 200 ... 12,800 (it only lands near it)
+const truckNeed = k => Math.min(k < 2 ? 2 : 2 * (k + 1), ORDERABLE_N);       // the upgrade from k slots to k+1 needs this many different products you can make right now: 2 for the second slot, 6 for the third, 8 for the fourth, then 2 x the slot's number: 10, 12, 14, 16, 18 (the user, 2026-11-27 20:47; never more than there are: 94)
+const truckCost = k => (k % 2 ? 1 : 5) * Math.pow(10, 2 + Math.floor((k - 1) / 2));      // the upgrade from k slots to k+1: 100, 500, 1000, 5000, 10000, 50000, 100000, 500000
 const BOAT_CRATES = 6;
 const BOAT_FULL = 6, BOAT_BONUS_MATS = 3;                    // fill every crate: 6 x the base prices of everything the six crates ask for, on top of the crates' own pay, and 3 glass (always glass, not random); paid with the rest when the boat sails
 const BLD_SLOT_START = 2, BLD_SLOT_MAX = 10;                 // a production building starts with two queue slots (the user asked for 2, 2026-11-27 00:26) and the player buys more, up to ten; upgrades only unlock recipes
@@ -1952,8 +1953,9 @@ function actBuy(id, n) {
 
 /* ---------- orders: truck pays 3x, a boat crate 2x (all six crates loaded: 6x the base prices of all of them on top) ---------- */
 const baseOf = items => Object.keys(items || {}).reduce((a, id) => a + price(id) * items[id], 0);          // what an order's items are worth at their base prices
-const producible = () => Object.keys(ITEMS).filter(id => ITEMS[id].src.t !== 'out' && !ITEMS[id].mat && canMake(id));       // what orders ask for and the market sells: not the mine's and the lumber outpost's goods, and not bolts (a material)
-const lineCap = id => Math.max(1, Math.floor(capOf(storeOf(id)) / 3));        // one item line asks for at most a third of what its store holds (the silo for crops, the barn for the rest), rounded down
+const orderable = id => ITEMS[id].src.t !== 'out' && !ITEMS[id].mat;
+const ORDERABLE_N = Object.keys(ITEMS).filter(orderable).length;          // how many different things there are to ask for
+const producible = () => Object.keys(ITEMS).filter(id => orderable(id) && canMake(id));       // what orders ask for and the market sells: not the mine's and the lumber outpost's goods, and not bolts (a material)
 function truckItems(pool, T) {          // 1 to 3 different items with quantities worth about T at their base prices. pool: what may be asked for (never the items of a skipped order unless nothing else is left)
   const r = Math.random(), nIt = Math.min(pool.length, r < .45 ? 1 : r < .85 ? 2 : 3);
   const ids = [], byP = pool.slice().sort((a, b) => price(a) - price(b));
@@ -1971,40 +1973,29 @@ function truckItems(pool, T) {          // 1 to 3 different items with quantitie
     return pricier ? pick(c.sort((a, b) => price(a) - price(b)).slice(0, 3)) : pick(c);
   };
   for (let g = 0; g < 500; g++) {
-    const pr = ids.map(price), cp = ids.map(lineCap), tot = q => q.reduce((a, n, i) => a + n * pr[i], 0), one = tot(ids.map(() => 1));
+    const pr = ids.map(price), tot = q => q.reduce((a, n, i) => a + n * pr[i], 0), one = tot(ids.map(() => 1));
     if (one > T) {                     // one of each is already worth more than the target: the priciest line gets a cheaper item that fits, or goes when none does (an order keeps at least one line)
       const i = pr.indexOf(Math.max(...pr)), nx = swap(i, false, T - (one - pr[i]));
       if (nx) { ids[i] = nx; continue; }
       if (ids.length > 1) { ids.splice(i, 1); continue; }
       return { [byP[0]]: 1 };           // (even the cheapest item is worth more than the target)
     }
-    if (tot(cp) < T) {                 // even with every line full the order falls short: the cheapest line gets another, pricier item and we try again
-      const i = pr.indexOf(Math.min(...pr)), nx = swap(i, true, T - (one - pr[i]));
-      if (nx) { ids[i] = nx; continue; }
-      return Object.fromEntries(ids.map((id, i) => [id, cp[i]]));            // nothing pricier is left: the fullest order there is
-    }
     const w = ids.map(() => .5 + Math.random()), W = w.reduce((a, b) => a + b, 0);       // the target is split across the lines at random
     const q = ids.map((id, i) => Math.max(1, Math.round(T * w[i] / W / pr[i])));
-    const over = ids.map((id, i) => i).filter(i => q[i] > cp[i]);
-    if (over.length) {                 // a line would ask for more than its cap: that item gets a pricier one and we try again (when none is left it is filled to the cap and the other lines make up for it)
-      const i = pick(over), nx = swap(i, true, T - (one - pr[i]));
-      if (nx) { ids[i] = nx; continue; }
-      over.forEach(j => { q[j] = cp[j]; });
-    }
     let best = Math.abs(tot(q) - T);
     for (let it = 0; it < 400; it++) {          // nudge the quantities by one (or one up, one down) while the total gets closer to T
       let mv = null;
       for (let i = 0; i < q.length; i++) for (const d of [-1, 1]) {
-        const a = q.slice(); a[i] += d; if (a[i] < 1 || a[i] > cp[i]) continue;
+        const a = q.slice(); a[i] += d; if (a[i] < 1) continue;
         const e = Math.abs(tot(a) - T); if (e < best - 1e-9) { best = e; mv = a; }
-        for (let j = 0; j < q.length; j++) if (j !== i) { const b = a.slice(); b[j] -= d; if (b[j] < 1 || b[j] > cp[j]) continue; const e2 = Math.abs(tot(b) - T); if (e2 < best - 1e-9) { best = e2; mv = b; } }
+        for (let j = 0; j < q.length; j++) if (j !== i) { const b = a.slice(); b[j] -= d; if (b[j] < 1) continue; const e2 = Math.abs(tot(b) - T); if (e2 < best - 1e-9) { best = e2; mv = b; } }
       }
       if (!mv) break;
       mv.forEach((n, i) => { q[i] = n; });
     }
     return Object.fromEntries(ids.map((id, i) => [id, q[i]]));
   }
-  return Object.fromEntries(ids.map((id, i) => [id, lineCap(id)]));            // (not reached: every retry changes the price level in one direction, so there are only so many)
+  return Object.fromEntries(ids.map(id => [id, 1]));            // (not reached: every retry changes the price level in one direction, so there are only so many)
 }
 function genOrder(kind, avoid, slot) {          // avoid: { i: the items the order that was just skipped asked for, m: the expansion items it paid }: the new truck order has none of them (only when nothing else is left do they come back). slot: the truck slot (0-based) the order is for
   const list = producible();
@@ -2063,11 +2054,12 @@ function boatSail(n) {            // the dock timer ran out: pay every crate tha
   if (rep.loaded) S.boatReport = rep;
   S.boat = { st: 'away', t: n + BOAT_AWAY(), crates: [] };
 }
-const truckInfo = () => { const n = S.truck.length; return n >= TRUCK_MAX ? { max: true, n } : { max: false, n, cost: truckCost(n) }; };
+const truckInfo = () => { const n = S.truck.length; if (n >= TRUCK_MAX) return { max: true, n }; const need = truckNeed(n), have = producible().length; return { max: false, n, cost: truckCost(n), need, have, locked: have < need }; };
 function actTruckUp() {           // one more order slot for the truck, with an order in it straight away
   if (truckOff()) return { ok: false, why: 'dormant' };
   const u = truckInfo();
   if (u.max) return { ok: false, why: 'max' };
+  if (u.locked) return { ok: false, why: 'variety', need: u.need, have: u.have };
   if (S.coins < u.cost) return { ok: false, why: 'coins' };
   S.coins -= u.cost;
   const n0 = now(); S.truck.forEach(x => { if (!x.o && x.t > n0) x.t += ms(TRUCK_SKIP_MIN); });       // a slot that is still waiting waits for the new count: one more slot, five more minutes
@@ -2243,9 +2235,10 @@ function actWork() {                                                     // one 
    While you are away nothing is skipped: helpersRun replays every moment something finished, in order, and each one is decided with the
    stores and coins you had at that moment, so one helper's output can feed another's recipe. */
 const canHelp = c => !!c && (c.t === 'bld' || c.t === 'pen' || c.t === 'seed');
-const HELPER_STEP = 50000;
+const HELPER_BLD = 10000, HELPER_PEN = 50000;                 // what a helper costs, for every building on its own however many helpers there already are (the user, 2026-11-27 20:26)
 const helperCount = () => S.cells.reduce((a, c) => a + (c && c.hp ? 1 : 0), 0);
-const helperCost = () => HELPER_STEP * (helperCount() + 1);   // 50,000 for the first, 100,000 for the second ... (the same for every building)
+const helperCost = c => c && c.t === 'bld' ? HELPER_BLD : HELPER_PEN;             // a production building 10,000 (on top of its ten slots); a pen, and the agricultural center, 50,000
+const helperLocked = c => !!c && c.t === 'bld' && qMax(c) < BLD_SLOT_MAX;         // a production building can have a helper only once all of its slots are bought
 const isHelperField = c => !!c && c.t === 'field' && !isTree(c);
 const helperSlots = c => c.t === 'seed' ? cellsOf('field').filter(i => !isTree(S.cells[i])).length : qMax(c);
 const helperRecipes = c => c.t === 'seed' ? SEEDS.filter(sd => sd.kind === 'crop' && seedOn(sd.id)).map(sd => sd.id) : recipesOf(c).filter(id => !ITEMS[id].mat);       // (a helper does not make bolts)
@@ -2258,6 +2251,7 @@ function helperStart(c, it) {                   // what one start of this recipe
 const planTotal = c => Object.keys(c.hp.al).reduce((a, k) => a + c.hp.al[k], 0);
 function actHire(i) {
   const c = S.cells[i]; if (!canHelp(c) || c.hp) return { ok: false, why: 'bad' };
+  if (helperLocked(c)) return { ok: false, why: 'slots' };
   const cost = helperCost(c); if (S.coins < cost) return { ok: false, why: 'coins' };
   S.coins -= cost; c.hp = { al: {}, n: 0 }; S.ht = Math.max(S.ht || 0, now()); dirty();
   return { ok: true, cost };
@@ -4949,6 +4943,7 @@ function fail(r) {
     case 'req': toast('🔒', 1000, 'f'); break;
     case 'dormant': toast('🔒 Unlock the land next to it first', 1800, 'f'); break;
     case 'have': toast('✔ You already have one: upgrade it for more space', 2200, 'f'); break;
+    case 'variety': toast(`🔒 Make ${r.need} different products first (you make ${r.have})`, 2400, 'f'); break;
   }
 }
 function info(id) {
@@ -5024,7 +5019,7 @@ function buildGrid() {
     farm.appendChild(el);
   }
   farm.appendChild(ambient());
-  const sg = document.createElement('div'); sg.id = 'sign'; sg.dataset.act = 'menu'; sg.setAttribute('role', 'button'); sg.title = 'Farm name'; sg.style.setProperty('--sc', SC); sg.style.transform = farm.style.transform; world.appendChild(sg);          // (beside the map, not in it: the map's canvas is drawn over everything inside it, and the road's dashes must not run across the name)
+  const sg = document.createElement('div'); sg.id = 'sign'; sg.dataset.act = 'menu'; sg.setAttribute('role', 'button'); sg.title = 'Farm name'; sg.style.transform = farm.style.transform; sg.style.setProperty('--z', (/scale\(([\d.]+)\)/.exec(farm.style.transform) || [0, 1])[1]); world.appendChild(sg);          // (beside the map, not in it: the map's canvas is drawn over everything inside it, and the road's dashes must not run across the name)
   petSpot = {};
   watchView();
 }
@@ -5261,7 +5256,7 @@ function applyBackdrop() {
 function applyZoom() {
   const z = zoom.z;
   world.style.width = (zoom.fw * z).toFixed(2) + 'px'; world.style.height = (zoom.fh * z).toFixed(2) + 'px';
-  farm.style.transform = `scale(${z.toFixed(4)})`; { const sg = $('#sign'); if (sg) sg.style.transform = farm.style.transform; }
+  farm.style.transform = `scale(${z.toFixed(4)})`; { const sg = $('#sign'); if (sg) { sg.style.transform = farm.style.transform; sg.style.setProperty('--z', z.toFixed(4)); } }          // (--z on the sign alone: on the world every cell would be restyled at each zoom step)
   applyBackdrop();
 }
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { readStageBox(); applyBackdrop(); mapSoon(); }).observe(stage);
@@ -5435,7 +5430,7 @@ const HINTS = {
   pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like.',
   obst: 'Clear it to build here. Trees need a saw 🪚, bushes an axe 🪓 and rocks a bomb 💣, nothing else will do. A tree gives 2 🪵 wood and a bush 1 (to the barn). The saws, axes and bombs come from truck and boat orders. Only land you have unlocked can be cleared.',
   tree: 'This tree keeps its field and bears fruit again and again. Tap it when it is ripe. Cut it down with a saw to get the field back and 2 🪵 wood.',
-  truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay 3x the base value of the items, plus the expansion items shown on the order: the first slot pays 1, the second 2, and so on up to 8 in the last one (never more than three kinds). Each slot aims for twice the coins of the one before, from about 🪙50 up to about 🪙6,400, so the later slots are worth the most. Deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. A delivery brings the next order at once. The bin skips an order: a new one arrives after 5 minutes for every slot the truck has, and it never asks for or pays any of the items of the order you skipped. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 8.',
+  truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay 3x the base value of the items, plus the expansion items shown on the order: the first slot pays 1, the second 2, and so on up to 9 in the last one (never more than three kinds). Each slot aims for twice the coins of the one before, from about 🪙50 up to about 🪙12,800, so the later slots are worth the most; an order may ask for any amount, however much your stores hold. Deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. A delivery brings the next order at once. The bin skips an order: a new one arrives after 5 minutes for every slot the truck has, and it never asks for or pays any of the items of the order you skipped. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 9. It also needs enough variety: you must be able to make at least 2 different products for the second slot, 6 for the third, 8 for the fourth, and then twice the number of the slot: 10 for the fifth, 12, 14, 16, and 18 for the ninth.',
   boat: 'The dock stands in the river and works once the field tile next to it is unlocked. It stays where it is. The boat arrives once you have 5 production buildings (factories and animal pens, not the agricultural center). It docks for a few hours. Load a crate with the items it asks for. When the boat sails, every loaded crate pays 2x its base price plus the three expansion items shown on it. Load every crate and the 🎁 bonus is paid too: 6x the base prices of everything the six crates ask for, and three glass.',
   deco: 'Hold a decoration to move it, or pack it up to keep it for later. Packed up and gifted ones wait in the Build menu under 🌻.',
   folk: 'Your neighbours send the truck orders. Every delivery earns that neighbour a heart-point, and each of the four hearts brings a gift of their own: coins, expansion items, a decoration, a pet or a title.',
@@ -5453,13 +5448,13 @@ const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>🐔</b><span>An animal pen starts with one space. Every upgrade adds one more space, as many as you like.</span></div>
 <div class="hl"><b>🪙</b><span>A building costs ${COST_X}x the value of its cheapest item. An upgrade costs ${COST_X}x the value of what it unlocks. Pens and their upgrades cost ${COST_X}x their product.</span></div>
 <div class="hl"><b>🏗️</b><span>Only things you can build or upgrade right now are shown. A new building needs you to make its first item.</span></div>
-<div class="hl"><b>🚚</b><span>The truck starts with one order; each upgrade adds another. Truck orders pay 3x, and the further down the truck the slot, the more coins and expansion items (1 in the first, 8 in the eighth). Boat crates pay 2x and three, but only when the boat sails, and loading all six adds a bonus of 6x the base prices of all six. The items are shown on the order.</span></div>
+<div class="hl"><b>🚚</b><span>The truck starts with one order; each upgrade adds another. Truck orders pay 3x, and the further down the truck the slot, the more coins and expansion items (1 in the first, 9 in the ninth). Boat crates pay 2x and three, but only when the boat sails, and loading all six adds a bonus of 6x the base prices of all six. The items are shown on the order.</span></div>
 <div class="hl"><b>⛏️</b><span>The mine (next to the mountains) and the lumber outpost (next to the forest) stand out in the mountains and the forest. The mine turns a 💣 into 3 ores or coal, the outpost turns 🔨📜📍🪓🪚 into 10 wood (a cut tree gives 2 and a bush 1). Sell them at the roadside shop, or build with them: the 🔥 Smelter makes ingots from ore and coal, and the Carpenter, Toy Maker, Smokehouse, Jeweler, Silversmith and Instrument Maker use wood and ingots.</span></div>
 <div class="hl"><b>🌳</b><span>A tree seed grows a tree in a field. It keeps bearing fruit until you cut it down with 🪚.</span></div>
 <div class="hl"><b>👥</b><span>Neighbours send the truck orders. Deliveries earn hearts, and hearts bring gifts: coins, expansion items, decorations 🌻, pets 🐾 and titles.</span></div>
 <div class="hl"><b>🌧️</b><span>The sky changes through the day. It is only for looks: rain changes nothing in the game. The ☀️ chip shows what is coming.</span></div>
 <div class="hl"><b>🎁</b><span>A gift every day, bigger when you come back day after day.</span></div>
-<div class="hl"><b>👷</b><span>Hire a helper at a building or the Agricultural center: 50,000 coins for the first, 100,000 for the second, 150,000 for the third and so on. It starts recipes for you, also while you are away, and takes half the coin gain of each one.</span></div>
+<div class="hl"><b>👷</b><span>Hire a helper at a building or the Agricultural center. A production building gets one once all ten of its slots are bought, for 🪙10,000; an animal pen or the Agricultural center for 🪙50,000. The price is the same for every one, however many helpers you have. It starts recipes for you, also while you are away, and takes half the coin gain of each one.</span></div>
 <div class="hl"><b>🏪</b><span>Roadside shop: sell at 1x, buy at 10x.</span></div>
 <div class="hl"><b>📦</b><span>Materials 🔩🪟📜🔨📍🪓🪚💣 come from truck and boat orders and from neighbours' gifts (nothing drops while you work). They upgrade storage (with some 🪵 wood), open new land and clear it. The smelter, fully upgraded, makes 3 🔩 from a silver ingot, and a full boat brings 3 🪟.</span></div>
 <div class="hl"><b>🔒</b><span>The boat dock (in the river), the mine (in the mountains) and the lumber outpost (in the forest) sit under a tarp until the one field tile next to each is unlocked. That tile is sold on its own for a few 📜🔨📍 once your land reaches it, so unlock your way out to each one. The truck stands on the road right above your market and works from the start. None of the four can be moved.</span></div>
@@ -5477,6 +5472,7 @@ function head(icon, title, sub, hk) {
 const STORE_E = { silo: '🌾', barn: '🧺' };
 const hgotSig = i => { const g = ui.hgot[i]; return g && g.until > Date.now() ? JSON.stringify(g.items) : ''; };
 const hireTile = (c, i) => {
+  if (!c.hp && helperLocked(c)) return `<button class="hbar" disabled>👷<span><b>Helper</b><small>Buy all ${BLD_SLOT_MAX} slots first (${qMax(c)}/${BLD_SLOT_MAX})</small></span><em>🔒</em></button>`;
   if (!c.hp) return `<button class="hbar" data-act="hire" data-i="${i}" ${S.coins >= helperCost(c) ? '' : 'disabled'}>👷<span><b>Hire a helper</b><small>${helperSlots(c)} ${helperSlots(c) === 1 ? 'slot' : 'slots'}</small></span><em>${coin(helperCost(c))}</em></button>`;
   const st = helperStuck(c);
   return `<button class="hbar on ${st ? 'stuck' : ''}" data-act="helper" data-i="${i}">👷<span><b>${planTotal(c)}/${helperSlots(c)}${c.hp.n ? `<u>✓ ${fmt(c.hp.n)}</u>` : ''}</b><small>${st ? `⚠️ ${STORE_E[st]} full: waiting` : helperPlanLine(c)}</small></span><em>⚙️</em></button>${st ? '' : gotNote(i)}`;
@@ -5666,9 +5662,9 @@ function vTruck() {
   const n = now();
   const cards = S.truck.map((sl, k) => sl.o ? ordCard(sl.o, 'truck', k) : `<div class="ord wait">⏳ <span data-cd="${sl.t}">${fmtV(sl.t - n)}</span></div>`).join('');
   const u = truckInfo();
-  const upg = u.max ? '<div class="upg max">★</div>' : `<div class="upg"><div class="un">${bico('truck', 38)}${u.n}/${TRUCK_MAX}</div>
-<div class="ur"><span class="sg" title="+1"><u></u>+1</span></div>
-<button class="btn" data-act="truckUp" ${S.coins >= u.cost ? '' : 'disabled'}>⬆️ ${coin(u.cost)}</button></div>`;
+  const upg = u.max ? '<div class="upg max">★</div>' : `<div class="upg ${u.locked ? 'vlk' : ''}"><div class="un">${bico('truck', 38)}${u.n}/${TRUCK_MAX}</div>
+<div class="ur"><span class="sg" title="+1"><u></u>+1</span><span class="req ${u.locked ? 'n' : ''}" title="Different products you can make: the next slot needs ${u.need}">${u.locked ? '🔒' : '✔'} ${u.have}/${u.need} products</span></div>
+<button class="btn" data-act="truckUp" ${!u.locked && S.coins >= u.cost ? '' : 'disabled'}>⬆️ ${coin(u.cost)}</button></div>`;
   return head(bico('truck', 38), 'Truck', `${u.n}/${TRUCK_MAX}`, 'truck') + `<div class="body">${cards}${upg}${moveRow(moveBtn(findCell('truck')))}</div>`;
 }
 function vBoat() {
@@ -5814,7 +5810,7 @@ function viewSig() {
     case 'crops': { const f = cellsOf('field'); return f.filter(i => fieldReady(S.cells[i])).length + ':' + f.filter(i => !S.cells[i].crop).length; }
     case 'cell': { const c = S.cells[ui.vp.i]; if (!c) return 'x'; return c.q.length + ':' + readyOf(c).n + ':' + c.q.filter(j => j.s > n).length + ':' + (c.hp ? planTotal(c) + ':' + (c.hp.n || 0) + ':' + helperStuck(c) + ':' + hgotSig(ui.vp.i) : '-') + (S.coins >= helperCost(c) ? 'y' : 'n'); }
     case 'seed': { const si = findCell('seed'), c = S.cells[si]; return c && c.hp ? planTotal(c) + 'h' + (c.hp.n || 0) + helperStuck(c) + hgotSig(si) : (c && S.coins >= helperCost(c) ? 'y' : 'n') + S.seedLvl; }
-    case 'truck': return S.truck.map(s => s.o ? (orderReady(s.o) ? 'r' : 'o') : (n >= s.t ? 'e' : 'w')).join('') + ':' + (truckInfo().max ? 'm' : S.coins >= truckInfo().cost ? 'y' : 'n');
+    case 'truck': return S.truck.map(s => s.o ? (orderReady(s.o) ? 'r' : 'o') : (n >= s.t ? 'e' : 'w')).join('') + ':' + (() => { const t = truckInfo(); return t.max ? 'm' : t.locked ? 'l' + t.have + '/' + t.need : S.coins >= t.cost ? 'y' : 'n'; })();
     case 'tree': { const c = S.cells[ui.vp.i]; return isTree(c) ? (n >= c.d ? 'r' : 'g') : 'x'; }
     case 'obst': return isBlocked(ui.vp.i) ? 'o' + (S.mats[OBST_TOOL[OBST[ui.vp.i]]] || 0) : 'x';
     case 'boat': return S.boat.st + S.boat.crates.filter(x => x.done).length + (n >= S.boat.t) + S.boatOn + ':' + (S.boatOn ? '' : prodCount());
@@ -6369,7 +6365,7 @@ function act(a, el) {
     case 'harvestAll': { const r = actHarvestAll(); if (!r.ok) return fail({ why: r.why, k: 'silo' }); harvestFx(r); toast(`✂️×${r.n}`, 1200, 'g'); if (r.why === 'full') fail({ why: 'full', k: 'silo' }); commit(); break; }
     case 'pick': pickEntry(d.key); break;
     case 'goto': closeModal(); gotoKey(d.key); break;
-    case 'hire': { const i = +d.i, r = actHire(i); if (!r.ok) return fail({ why: 'coins' }); fx('hire', i, 10); float(i, '👷'); helpersRun(now()); commit(); break; }
+    case 'hire': { const i = +d.i, r = actHire(i); if (!r.ok) return fail({ why: r.why === 'slots' ? 'req' : 'coins' }); fx('hire', i, 10); float(i, '👷'); helpersRun(now()); commit(); break; }
     case 'helper': { const i = +d.i; if (S.cells[i] && S.cells[i].hp) openView('helper', { i }); break; }
     case 'helperBack': { const i = ui.vp.i, c = S.cells[i]; if (c && c.t === 'seed') openView('seed'); else if (c) openView('cell', { i }); else closeView(); break; }
     case 'plan': { const i = ui.vp.i, c = S.cells[i]; if (!c || !c.hp) return; const r = actPlan(i, d.item, (c.hp.al[d.item] || 0) + (+d.d || 0)); if (!r.ok) return fail({ why: 'items' }); helpersRun(now()); commit(); break; }
