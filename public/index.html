@@ -1399,7 +1399,7 @@ const truckCost = k => (k % 2 ? 1 : 5) * Math.pow(10, 2 + Math.floor((k - 1) / 2
 const BOAT_CRATES = 6;
 const BOAT_FULL = 6, BOAT_BONUS_MATS = 3, BOAT_DIV = 10;                    // fill every crate: 6 x the base prices of everything the six crates ask for, on top of the crates' own pay, and 3 expansion items (random ones since 2026-11-27, they used to be glass); paid with the rest when the boat sails
 const BLD_SLOT_START = 2, BLD_SLOT_MAX = 10;                 // a production building starts with two queue slots (the user asked for 2, 2026-11-27 00:26) and the player buys more, up to ten; upgrades only unlock recipes
-const bldSlotCost = n => 1000 * n;                           // the next slot costs 1000 x the slots the building has now (2000 for the third slot ... 9000 for the tenth: 44,000 in all)
+const bldSlotCost = n => 1000 * (n - 1);                     // the next slot costs 1000 x (the slots the building has now - 1): 1000 for the third slot ... 8000 for the tenth, 36,000 in all (it was 1000 x the slots, 2000 to 9000, until 2026-11-28)
 const BOAT_STAY = () => ms(180), BOAT_AWAY = () => ms(60);
 const CAP0 = 50, CAPSTEP = 25, CAPMAXLVL = 8;
 const TRUCK_MULT = 3, BOAT_MULT = 2, SELL_MULT = 1, BUY_MULT = 10;
@@ -1579,7 +1579,7 @@ function adoptState(json) {
   const nSl = Math.min(s.truck.length, TRUCK_MAX);
   s.truck = s.truck.slice(0, TRUCK_MAX).map(sl => { const r = { o: sl && sl.o || null, t: Math.min(Math.max(0, +(sl && sl.t) || 0), now() + truckWait(nSl)) };         // (a wait is never longer than the rule's)
     if (!r.o && sl && Array.isArray(sl.ex)) r.ex = sl.ex.filter(id => typeof id === 'string' && ITEMS[id]).slice(0, 6);
-    if (!r.o && sl && Array.isArray(sl.exm)) r.exm = sl.exm.filter(id => typeof id === 'string' && MAT[id]).slice(0, 6); return r; });
+    if (!r.o && sl && Array.isArray(sl.exm)) r.exm = sl.exm.filter(id => typeof id === 'string' && isReward(id)).slice(0, 6); return r; });
   // saves from before the boat dock existed: boat owned == dock cell was placed
   const hadBoat = s.cells.some(c => c && c.t === 'boat');
   if (o.boatOn == null) s.boatOn = hadBoat;
@@ -1642,7 +1642,7 @@ function adoptState(json) {
   });
   Object.keys(s.inv).forEach(id => { if (!ITEMS[id]) { refund += (OLD_FEED[id] || 0) * s.inv[id]; delete s.inv[id]; } });
   const known = it => Object.keys(it || {}).every(id => ITEMS[id]);
-  const fixMat = m => m === 'tnt' ? 'bomb' : m === 'tape' ? 'glass' : MAT[m] ? m : pick(MAT_IDS);       // TNT is gone: it counts as a bomb now; duct tape is gone: it counts as glass
+  const fixMat = m => m === 'tnt' ? 'bomb' : m === 'tape' ? 'glass' : isReward(m) ? m : pick(MAT_IDS);       // TNT is gone: it counts as a bomb now; duct tape is gone: it counts as glass
   const withMats = (o, n) => { if (!Array.isArray(o.mats)) o.mats = (o.mat ? [o.mat] : []).concat(Array.from({ length: n }, () => pick(MAT_IDS))).slice(0, n); delete o.mat; o.mats = o.mats.map(fixMat); };
   if (s.mats.tnt) s.mats.bomb = (s.mats.bomb || 0) + s.mats.tnt;
   if (s.mats.tape > 0) s.mats.glass = (s.mats.glass || 0) + Math.floor(s.mats.tape);        // the duct tape material is gone: glass takes its place in the storage upgrade, one for one
@@ -1654,7 +1654,7 @@ function adoptState(json) {
   if (s.boat.st === 'docked' && s.boat.crates.length) {
     if (!(s.boat.v >= 2)) s.boat.crates.forEach(cr => { if (cr.done) cr.p = 1; });
     if (s.boat.v !== 3) { s.boat.crates.forEach(cr => { cr.coins = Math.ceil(baseOf(cr.items) * BOAT_MULT); }); s.boat.bonus = null; s.boat.v = 3; }        // a boat that is already docked is paid by the new rules too: 2x per crate, 6x the base prices of all six for a full boat (a crate already paid under the old ones, p, stays paid)
-    if (!s.boat.bonus || !Array.isArray(s.boat.bonus.mats)) s.boat.bonus = boatBonus(s.boat.crates); else s.boat.bonus.mats = s.boat.bonus.mats.filter(m => MAT[m]).slice(0, 6);        // (a boat that is docked keeps the bonus it was given)
+    if (!s.boat.bonus || !Array.isArray(s.boat.bonus.mats)) s.boat.bonus = boatBonus(s.boat.crates); else s.boat.bonus.mats = s.boat.bonus.mats.filter(isReward).slice(0, 6);        // (a boat that is docked keeps the bonus it was given)
   }
   // ---- neighbours, gifts, decorations, farm name, daily gift, weather clock ----
   s.name = cleanName(s.name) || NAME0; s.named = !!s.named;
@@ -1765,7 +1765,10 @@ function stCost(k) { const l = S.st[k] + 1; return { bolt: l, wood: l, glass: l 
 const stOk = need => Object.keys(need).every(m => m === 'wood' ? have('wood') >= need.wood : (S.mats[m] || 0) >= need[m]);
 const stHave = m => m === 'wood' ? have('wood') : (S.mats[m] || 0);
 const hasMats = need => Object.keys(need).every(m => S.mats[m] >= need[m]);
-const MAT_BAG = []; MAT_IDS.forEach(m => { for (let k = 0; k < (LAND.includes(m) ? 2 : 1); k++) MAT_BAG.push(m); });     // land materials turn up twice as often
+// What an order pays besides coins: the expansion items of the toolbox, and wood (it goes to the barn: one wood each, and it never gets lost when the barn is full)
+const REWARD_IDS = MAT_IDS.concat('wood'), isReward = m => m === 'wood' || !!MAT[m];
+function payMat(m, n = 1) { if (m === 'wood') give('wood', n); else S.mats[m] = (S.mats[m] || 0) + n; }
+const MAT_BAG = []; REWARD_IDS.forEach(m => { for (let k = 0; k < (LAND.includes(m) ? 2 : 1); k++) MAT_BAG.push(m); });     // land materials turn up twice as often
 const pickMat = () => pick(MAT_BAG);
 function pickMats(n, avoid) {            // n different expansion items (land ones turn up more often), none of 'avoid' as long as there are enough others
   const out = [], no = avoid || [];
@@ -2214,7 +2217,7 @@ function actDeliver(where, k) {
     if (truckOff()) return { ok: false, why: 'dormant' };
     const sl = S.truck[k]; if (!sl || !sl.o) return { ok: false, why: 'none' };
     if (!hasAll(sl.o.items)) return { ok: false, why: 'items' };
-    spend(sl.o.items); S.coins += sl.o.coins; sl.o.mats.forEach(m => { S.mats[m]++; });
+    spend(sl.o.items); S.coins += sl.o.coins; sl.o.mats.forEach(m => payMat(m));
     const o = sl.o; sl.o = null; sl.t = n; delete sl.ex; delete sl.exm;
     const nx = genOrder('truck', null, k); if (nx) sl.o = nx;            // the next order is there at once (nothing to wait for; if nothing can be asked for yet, the next tick fills it)
     return { ok: true, o, friend: befriend(o.f) };
@@ -2232,7 +2235,7 @@ function boatSail(n) {            // the dock timer ran out: pay every crate tha
   const rep = { coins: 0, mats: [], loaded: loaded.length, of: b.crates.length, full, bonus: null };
   loaded.forEach(c => { if (c.p) return; rep.coins += c.coins; (c.mats || []).forEach(m => rep.mats.push(m)); });
   if (full && b.bonus) { rep.bonus = { coins: b.bonus.coins, mats: b.bonus.mats.slice() }; rep.coins += b.bonus.coins; b.bonus.mats.forEach(m => rep.mats.push(m)); }
-  S.coins += rep.coins; rep.mats.forEach(m => { S.mats[m] = (S.mats[m] || 0) + 1; });
+  S.coins += rep.coins; rep.mats.forEach(m => payMat(m));
   if (rep.loaded) S.boatReport = rep;
   S.boat = { st: 'away', t: n + BOAT_AWAY(), crates: [] };
 }
@@ -2296,7 +2299,7 @@ const folkOf = id => S.folk[id] || (S.folk[id] = { n: 0, t: 0 });
 function grant(rw) {                // hand over one reward; returns what it became (so it can be shown)
   switch (rw.k) {
     case 'coins': { const n = Math.round(rw.n || (rw.x || 100) * (1 + countType('bld') + countType('pen'))); S.coins += n; return { k: 'coins', n }; }
-    case 'mats': { const list = Array.from({ length: rw.n }, () => pickMat()); list.forEach(m => { S.mats[m]++; }); return { k: 'mats', list }; }
+    case 'mats': { const list = Array.from({ length: rw.n }, () => pickMat()); list.forEach(m => payMat(m)); return { k: 'mats', list }; }
     case 'decor': S.decorInv[rw.id] = (S.decorInv[rw.id] || 0) + 1; return { k: 'decor', id: rw.id };
     case 'pet': if (!S.pets.includes(rw.id)) S.pets.push(rw.id); return { k: 'pet', id: rw.id };
     case 'title': if (!S.titles.includes(rw.s)) S.titles.push(rw.s); return { k: 'title', s: rw.s };
@@ -4965,7 +4968,7 @@ function fmtMs(t) {
 const fmtV = t => fmtMs(t / clock.k);      // remaining game-time -> real time at the current speed
 const icoR = (e, b, s) => `<span class="ico"${s ? ` style="--fs:${s}px"` : ''}>${e}${b ? `<small>${b}</small>` : ''}</span>`;
 const ico = (id, s) => icoR(ITEMS[id].e, ITEMS[id].b, s);
-const mico = (m, s) => icoR(MAT[m].e, null, s);
+const mico = (m, s) => icoR(m === 'wood' ? ITEMS.wood.e : MAT[m].e, null, s);          // (an order can also pay wood)
 // the shovel is a newer emoji (2024): a phone that cannot draw it shows the pick instead
 try { const cx = document.createElement('canvas').getContext('2d'); cx.font = '32px sans-serif'; if (Math.abs(cx.measureText('🪏').width - cx.measureText('🪓').width) > 1.5) MAT.shovel.e = '⛏️'; } catch (e) { }
 const matsRow = (list, s) => { const c = new Map(); (list || []).forEach(m => c.set(m, (c.get(m) || 0) + 1)); return [...c].map(([m, q]) => q > 1 ? `<i class="mq">${mico(m, s)}<b>×${q}</b></i>` : mico(m, s)).join(''); };       // the same item shown once with its count
@@ -5599,8 +5602,8 @@ const HINTS = {
   pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like.',
   obst: 'Clear it to build here. Trees need a saw 🪚, bushes an axe 🪓, rocks a bomb 💣 and treasure chests a shovel 🪏, nothing else will do. A tree gives 2 🪵 wood and a bush 1 (to the barn). A chest holds coins, two expansion items or a decoration. Chests turn up now and then on free land you have unlocked (at most three at a time). The tools come from truck and boat orders. Only land you have unlocked can be cleared.',
   tree: 'This tree keeps its field and bears fruit again and again. Tap it when it is ripe. Cut it down with a saw to get the field back and 2 🪵 wood.',
-  truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay 3x the base value of the items, plus the expansion items shown on the order: the first slot pays 1, the second 2, and so on up to 9 in the last one (never more than three kinds). Each slot aims for twice the coins of the one before, from about 🪙50 up to about 🪙12,800, so the later slots are worth the most; an order may ask for any amount, however much your stores hold. Deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. A delivery brings the next order at once. The bin skips an order: a new one arrives after 5 minutes for every slot the truck has, and it never asks for or pays any of the items of the order you skipped. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 9. It also needs enough variety: you must be able to make at least 2 different products for the second slot, 6 for the third, 8 for the fourth, and then twice the number of the slot: 10 for the fifth, 12, 14, 16, and 18 for the ninth.',
-  boat: 'The dock stands in the river and works once the field tile next to it is unlocked. It stays where it is. The boat arrives once you have 5 production buildings (factories and animal pens, not the agricultural center). It docks for a few hours. Load a crate with the items it asks for. When the boat sails, every loaded crate pays 2x its base price plus the three expansion items shown on it. Each crate asks for just one kind of item, a tenth of what the silo (crops) or the barn (everything else) holds, so the crates grow as you upgrade your storage. Load every crate and the 🎁 bonus is paid too: 6x the base prices of everything the six crates ask for, and three random expansion items.',
+  truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay 3x the base value of the items, plus the expansion items shown on the order (one of them can be 🪵 wood, which goes to the barn): the first slot pays 1, the second 2, and so on up to 9 in the last one (never more than three kinds). Each slot aims for twice the coins of the one before, from about 🪙50 up to about 🪙12,800, so the later slots are worth the most; an order may ask for any amount, however much your stores hold. Deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. A delivery brings the next order at once. The bin skips an order: a new one arrives after 5 minutes for every slot the truck has, and it never asks for or pays any of the items of the order you skipped. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 9. It also needs enough variety: you must be able to make at least 2 different products for the second slot, 6 for the third, 8 for the fourth, and then twice the number of the slot: 10 for the fifth, 12, 14, 16, and 18 for the ninth.',
+  boat: 'The dock stands in the river and works once the field tile next to it is unlocked. It stays where it is. The boat arrives once you have 5 production buildings (factories and animal pens, not the agricultural center). It docks for a few hours. Load a crate with the items it asks for. When the boat sails, every loaded crate pays 2x its base price plus the three expansion items shown on it (🪵 wood is one of the things they can be). Each crate asks for just one kind of item, a tenth of what the silo (crops) or the barn (everything else) holds, so the crates grow as you upgrade your storage. Load every crate and the 🎁 bonus is paid too: 6x the base prices of everything the six crates ask for, and three random expansion items.',
   deco: 'Hold a decoration to move it, or store it to keep it for later: stored and gifted ones wait in the Build menu under 📦 Decoration storage, and you can put them down again for free. Roads, boardwalks, fences and bridges can be turned with ⟳. Some decorations stand on plots of land that are still locked: unlock the plot and the decoration is yours.',
   folk: 'Your neighbours send the truck orders. Every delivery earns that neighbour a heart-point, and each of the four hearts brings a gift of their own: coins, expansion items, a decoration, a pet or a title.',
   helper: 'A helper keeps this place busy, also while you are away. Set how many slots each recipe may fill (the total can stay below the slots). Whenever a slot is free and the ingredients are in your stores, the helper starts that recipe and pays half the coin gain of it: (item value − ingredient values) ÷ 2, rounded up. It also puts every finished item of the place (yours too) into the barn or silo. If that store is full the item stays ready in its slot and the helper tries again later; you see ⚠️ then. Lowering a plan never cancels what is already under way. Crops: the seed counts as the ingredient.',
@@ -5613,7 +5616,7 @@ const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>💰</b><span>Item value = the value of its ingredients + 1 coin for every 5 minutes it takes to make (rounded up). A crop or fruit counts its seed, 1 coin per growth minute, as its ingredient, so it is worth its growth minutes + 1 ÷ 5 of them. The mine and lumber goods have values of their own.</span></div>
 <div class="hl"><b>🌰</b><span>Seeds cost 1 coin per minute of growth. Upgrade the Agricultural center to unlock new seeds, tree seeds included.</span></div>
 <div class="hl"><b>⬆️</b><span>Upgrading a building unlocks its next item, once you can make every ingredient. It adds no queue slot. Items unlock from the cheapest to the most expensive.</span></div>
-<div class="hl"><b>➕</b><span>A factory starts with two queue slots. Buy more in its window, up to ten: the next slot costs 1,000 coins times the slots it has now (2,000 for the third, 3,000 for the fourth ... 9,000 for the tenth).</span></div>
+<div class="hl"><b>➕</b><span>A factory starts with two queue slots. Buy more in its window, up to ten: the third slot costs 1,000 coins, the fourth 2,000 ... the tenth 8,000.</span></div>
 <div class="hl"><b>🐔</b><span>An animal pen starts with one space. Every upgrade adds one more space, as many as you like.</span></div>
 <div class="hl"><b>🪙</b><span>A building costs ${COST_X}x the value of its cheapest item. An upgrade costs ${COST_X}x the value of what it unlocks. Pens and their upgrades cost ${COST_X}x their product.</span></div>
 <div class="hl"><b>🏗️</b><span>Only things you can build or upgrade right now are shown. A new building needs you to make its first item.</span></div>
