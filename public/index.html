@@ -31,6 +31,7 @@
   --dock: calc(62px + env(safe-area-inset-bottom, 0px));
   --sheet: min(52vh, 470px);
   --panel-w: 0px;
+  --sar: env(safe-area-inset-right, 0px);          /* a camera cut-out on the right (a phone on its side, full screen): the buttons that sit against the right edge move in */
 }
 /* ---------- dark theme: only the chrome changes (the meadow keeps its own colours, and the night tint is the map's business) ---------- */
 :root[data-theme="dark"] {
@@ -112,7 +113,7 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 #farm.tiny .cost, #farm.tiny .dc, #farm.tiny .lv, #farm.tiny .pips, #farm.tiny .tb, #farm.tiny .pb { display: none; }
 #farm.tiny .cell:not(.field) { border-radius: 4px; }
 #farm.tiny .rb { padding: 0; font-size: 7px; min-width: 7px; min-height: 7px; top: -2px; right: -2px; }
-#zm { position: fixed; right: calc(var(--panel-w) + 12px); bottom: calc(var(--dock) + 62px); z-index: 8; display: flex; flex-direction: column; gap: 8px; }
+#zm { position: fixed; right: calc(var(--panel-w) + var(--sar) + 12px); bottom: calc(var(--dock) + 62px); z-index: 8; display: flex; flex-direction: column; gap: 8px; }
 #zm .ib { font-size: 22px; font-weight: 600; }
 
 /* ---------- landscape: scenery tiles, paths, ring, ambient life ---------- */
@@ -229,11 +230,11 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 .rb .ico { --fs: clamp(9px, calc(var(--cs) * .28), 19px); }
 .cell .e.bob { animation: bob 1.2s ease-in-out infinite; }
 .float { position: absolute; transform: translate(-50%, 0); pointer-events: none; font: 600 14px/1 var(--font-d); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); animation: rise 1.1s ease-out forwards; z-index: 30; white-space: nowrap; display: flex; gap: 2px; align-items: center; }
-#ctr, #mvBtn, #colAll { position: fixed; right: calc(var(--panel-w) + 12px); bottom: calc(var(--dock) + 12px); z-index: 8; }
-#colAll { right: calc(var(--panel-w) + 112px); }
+#ctr, #mvBtn, #colAll { position: fixed; right: calc(var(--panel-w) + var(--sar) + 12px); bottom: calc(var(--dock) + 12px); z-index: 8; }
+#colAll { right: calc(var(--panel-w) + var(--sar) + 112px); }
 #colAll[hidden] { display: none; }
 #colAll b { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--leaf); color: #fff; font: 600 12px/20px var(--font-d); text-align: center; box-shadow: 0 2px 0 rgba(0, 0, 0, .18); }
-#mvBtn { right: calc(var(--panel-w) + 62px); }
+#mvBtn { right: calc(var(--panel-w) + var(--sar) + 62px); }
 .ib { position: relative; }
 .spdb { position: absolute; right: -6px; top: -6px; display: flex; align-items: center; gap: 1px; font: 700 10px/1 var(--font-d); font-style: normal; color: var(--ink); background: var(--hi); border-radius: 99px; padding: 3px 5px 3px 3px; box-shadow: inset 0 0 0 1.5px var(--hi-line); pointer-events: none; }
 .cell.mvable { cursor: grab; animation: wob .9s ease-in-out infinite; }
@@ -390,7 +391,7 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 .toast.sm span { display: inline-flex; align-items: center; gap: 3px; }
 .toast.sm.out { transition-duration: .15s; }
 .toast div { display: flex; align-items: center; gap: 6px; }
-#modal { position: fixed; inset: 0; background: rgba(60, 44, 30, .45); display: grid; place-items: center; z-index: 50; padding: 18px; animation: fade .18s; }
+#modal { position: fixed; inset: 0; background: rgba(60, 44, 30, .45); display: grid; place-items: center; z-index: 50; padding: 18px max(18px, env(safe-area-inset-right, 0px)) 18px max(18px, env(safe-area-inset-left, 0px)); animation: fade .18s; }
 #modal[hidden] { display: none; }
 .mbox { background: var(--cream); border-radius: 26px; padding: 18px; width: min(92vw, 430px); max-height: 82vh; overflow: auto; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); animation: pop .25s; }
 .mbox .tiles { display: flex; flex-wrap: wrap; justify-content: center; }
@@ -456,7 +457,7 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
   #app.noside #panel { display: none; }
 }
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 540px) {
-  #app.noside { grid-template-columns: calc(70px + env(safe-area-inset-left, 0px)) minmax(0, 1fr) 0; }
+  #app.noside { grid-template-columns: calc(70px + env(safe-area-inset-left, 0px)) minmax(0, 1fr) env(safe-area-inset-right, 0px); }          /* (the empty right column keeps the map and its buttons clear of a camera cut-out on that side) */
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
@@ -524,6 +525,8 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 .seg.prefs button.on { opacity: 1; }
 .cell.deco { background: none; }
 .cell.deco svg.art { width: 96%; height: 96%; }
+.cell.dpath svg.art { width: 100%; height: 100%; }          /* paths and roads run edge to edge, so the pieces join up */
+.cell.pd svg.art { opacity: .72; }          /* a decoration on a plot that is still locked */
 .cell[data-pop] svg.art, .cell[data-pop] .e { animation: popin .5s cubic-bezier(.3, 1.5, .5, 1); transform-origin: 50% 90%; }
 @keyframes popin { from { transform: scale(.35); opacity: .3; } to { transform: scale(1); opacity: 1; } }
 .cell.working svg.art { animation: work 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
@@ -808,19 +811,20 @@ const ER = 3;                                                             // the
 const inOldStart = i => Math.floor(i / W) < 6 && i % W < 6;
 // where a new farm's fixed buildings stand: the shop, barn, silo and agricultural center in the starting grid; the truck, boat, mine and lumber outpost on the scenery around the world.
 // Those four are not on a tile of the field: they have a place of their own in the list of things (EDGE_N spots after the W x H tiles), and the picture is drawn on the road, river, mountains and forest.
-const EDGE_N = 4;
+const EDGE_N = 5, EDGE_N4 = 4;                                           // (saves from before the sand pit have 4 of them)
 const isEdge = i => i >= W * H;
 const DEF = {
   market: idx(SR, SC + 2), barn: idx(SR + 1, SC + 1), silo: idx(SR + 1, SC + 2), seed: idx(SR + 1, SC + 3), house: idx(SR + 1, SC),
   fields: [idx(SR + 3, SC + 2), idx(SR + 3, SC + 3), idx(SR + 3, SC + 4), idx(SR + 3, SC + 5)],
-  truck: W * H, boat: W * H + 1, mine: W * H + 2, lumber: W * H + 3       // road (top left), river (left), mountains (top, the mine on the 3rd tile), forest (top right: the lumber outpost on its 3rd tile)
+  truck: W * H, boat: W * H + 1, mine: W * H + 2, lumber: W * H + 3, sand: W * H + 4       // (the sand pit: on the sandy shore of the river) // road (top left), river (left), mountains (top, the mine on the 3rd tile), forest (top right: the lumber outpost on its 3rd tile)
 };
 // the field tile each of them stands next to (its gate), in the order truck, boat, mine, lumber. A building is awake once its gate is unlocked.
 // The truck's gate is open from the start (the market stands right under it); the other three are small regions of their own, bought like any other land once you have reached them.
-const GATE = [idx(0, SC + 2), idx(ER + 2, 0), idx(0, MINE_C - 1), idx(0, LUMBER_C - 1)];
+const SAND_R = RIVER_N + 1;                                               // the sand pit stands on the middle tile of the sandy shore (field row SAND_R, ring row SAND_R + 1)
+const GATE = [idx(0, SC + 2), idx(ER + 2, 0), idx(0, MINE_C - 1), idx(0, LUMBER_C - 1), idx(SAND_R, 0)];
 const gateOf = i => GATE[i - W * H];
 // where each one is drawn: its tile on the 36x26 map, which is the ring of scenery around the 34x24 field (the truck on the road, the dock on the river, the mine on the 3rd mountain tile, the lumber outpost on the 3rd forest tile)
-const EDGE_AT = [[0, SC + 3], [ER + 3, 0], [0, MINE_C], [0, LUMBER_C]];
+const EDGE_AT = [[0, SC + 3], [ER + 3, 0], [0, MINE_C], [0, LUMBER_C], [SAND_R + 1, 0]];
 const isHome = i => inStart(i) || i === GATE[0];
 
 // ---- the farmhouse: a remote freelancing job (a clicking game for the waiting time) ----
@@ -937,7 +941,8 @@ bld('loom', 'Loom', '🧵', '#e0d9fe', '#b3a4f2', [
 const MAT = {
   bolt: { name: 'Bolt', e: '🔩' }, glass: { name: 'Glass', e: '🪟' },        // (there used to be a plank and a duct tape here: storage upgrades take wood and glass now, see stCost in logic.js)
   deed: { name: 'Land Deed', e: '📜' }, mallet: { name: 'Mallet', e: '🔨' }, stake: { name: 'Marker Stake', e: '📍' },
-  axe: { name: 'Axe', e: '🪓' }, saw: { name: 'Saw', e: '🪚' }, bomb: { name: 'Bomb', e: '💣' }
+  axe: { name: 'Axe', e: '🪓' }, saw: { name: 'Saw', e: '🪚' }, bomb: { name: 'Bomb', e: '💣' },
+  shovel: { name: 'Shovel', e: '🪏' }          // (a phone that cannot draw this newer emoji gets the pick instead, see ui.js)
 };
 const MAT_IDS = Object.keys(MAT);
 
@@ -946,18 +951,21 @@ const MAT_IDS = Object.keys(MAT);
 // A material is worth MAT_COIN coins: a neighbour's small thank-you is either 60 coins or one material, so that is the game's own exchange rate.
 const MAT_COIN = 60;
 const ORE_TABLE = [['coal', 40], ['gold', 30], ['silver', 20], ['platinum', 10]];       // the mine: the chance, in percent, of what each of the 3 rolls brings up
-Object.assign(RAW_BASE, { coal: 15, gold: 75, silver: 40, platinum: 150, wood: 70 });
+Object.assign(RAW_BASE, { coal: 15, gold: 75, silver: 40, platinum: 150, wood: 70, sand: 120 });
 // Mine: 1 bomb -> 3 rolls. Average per roll = .4 x 15 + .3 x 75 + .2 x 40 + .1 x 150 = 51.5 coins, so a bomb (60) brings in 154.5 on average: 2.6 times its value.
 // Lumber outpost: a hammer, a deed, a stake, an axe and a saw (5 x 60 = 300) -> 10 wood at 70 = 700: 2.3 times their value.
+// Sand pit: a hammer, a deed, a stake and a shovel (4 x 60 = 240) -> 4 sand at 120 = 480: 2 times their value. Sand is only for the smelter's glass (sand + coal), which is how glass is made now.
 const OUTPOSTS = {
   mine: { id: 'mine', name: 'Mine', e: '⛏️', min: 20, need: { bomb: 1 }, rolls: 3, table: ORE_TABLE, c1: '#ecebe6', c2: '#cdc8bd' },
-  lumber: { id: 'lumber', name: 'Lumber Outpost', e: '🪵', min: 30, need: { mallet: 1, deed: 1, stake: 1, axe: 1, saw: 1 }, give: { wood: 10 }, c1: '#e8f1d6', c2: '#c8dca6' }
+  lumber: { id: 'lumber', name: 'Lumber Outpost', e: '🪵', min: 30, need: { mallet: 1, deed: 1, stake: 1, axe: 1, saw: 1 }, give: { wood: 10 }, c1: '#e8f1d6', c2: '#c8dca6' },
+  sand: { id: 'sand', name: 'Sand Pit', e: '🏖️', min: 20, need: { mallet: 1, deed: 1, stake: 1, shovel: 1 }, give: { sand: 4 }, c1: '#f6ecc8', c2: '#e4d19a' }
 };
 item('coal', 'Coal', '⚫', OUTPOSTS.mine.min, {}, { t: 'out', id: 'mine' });
 item('gold', 'Gold ore', '🥇', OUTPOSTS.mine.min, {}, { t: 'out', id: 'mine' });
 item('silver', 'Silver ore', '🥈', OUTPOSTS.mine.min, {}, { t: 'out', id: 'mine' });
 item('platinum', 'Platinum ore', '💠', OUTPOSTS.mine.min, {}, { t: 'out', id: 'mine' });
 item('wood', 'Wood', '🪵', OUTPOSTS.lumber.min, {}, { t: 'out', id: 'lumber' });
+item('sand', 'Sand', '🏖️', OUTPOSTS.sand.min, {}, { t: 'out', id: 'sand' });
 const WOOD_FROM = { t: 2, b: 1 };        // clearing a tree (or cutting down a fruit tree) gives 2 wood, a bush gives 1, a rock nothing
 
 // ---- Workshops that use the wood, coal and ores (and the goods of the other buildings) ----
@@ -966,11 +974,14 @@ bld('smelter', 'Smelter', '🔥', '#f8d9c6', '#e39b72', [
   ['silver_ingot', 'Silver Ingot', '🧱', '🥈', 60, { silver: 1, coal: 1 }],
   ['gold_ingot', 'Gold Ingot', '🧱', '🥇', 120, { gold: 1, coal: 1 }],
   ['platinum_ingot', 'Platinum Ingot', '🧱', '💠', 180, { platinum: 1, coal: 1 }],
-  ['bolts', 'Bolts', '🔩', null, 60, { silver_ingot: 1 }]
+  ['bolts', 'Bolts', '🔩', null, 60, { silver_ingot: 1 }],
+  ['glass', 'Glass', '🪟', null, 45, { sand: 2, coal: 1 }]
 ]);
 // Bolts: the smelter's last upgrade (level 4, `last` keeps it after the others whatever it is worth): 1 silver ingot -> 3 bolts in an hour. The 3 bolts go to the toolbox (a material, not an item for the barn),
 // see payJob in logic.js. Its price (ingredient x time, like every recipe) is only used for what the upgrade costs; orders, the shop and helpers never touch bolts.
 ITEMS.bolts.mat = 'bolt'; ITEMS.bolts.n = 3; ITEMS.bolts.last = true;
+// Glass: the smelter's fifth upgrade: 2 sand + 1 coal -> 2 glass in 45 minutes, into the toolbox too (it is what the storage upgrades take besides bolts and wood).
+ITEMS.glass.mat = 'glass'; ITEMS.glass.n = 2; ITEMS.glass.last = true;
 bld('carpenter', 'Carpenter', '🪚', '#f3dfc4', '#d1a06a', [
   ['bucket', 'Bucket', '🪣', null, 10, { wood: 1 }],
   ['crate', 'Crate', '📦', null, 15, { wood: 2 }],
@@ -1222,11 +1233,13 @@ Object.keys(LEG.OBST).forEach(k => { OBST[idx(Math.floor(k / W0), k % W0)] = LEG
 // the new starting grid, the streets and the buildings on the edge of the world are kept clear
 Object.keys(OBST).forEach(k => { if (isHome(+k) || GATE.includes(+k) || TMAP[Math.floor(k / W) + 1][k % W + 1] === 'p') delete OBST[k]; });
 [[SR + 4, SC + 1, 't'], [SR + 2, SC + 5, 'b'], [SR + 5, SC + 3, 'o']].forEach(([r, c, k]) => { OBST[idx(r, c)] = k; });          // (the starting grid has a tree, a bush and a rock of its own)
-const OBST_TOOL = { t: 'saw', b: 'axe', o: 'bomb' };     // the one tool that clears each kind
-const OBST_NAME = { t: 'Tree', b: 'Bush', o: 'Rock' };
+const OBST_TOOL = { t: 'saw', b: 'axe', o: 'bomb', c: 'shovel' };     // the one tool that clears each kind
+const OBST_NAME = { t: 'Tree', b: 'Bush', o: 'Rock', c: 'Treasure chest' };
 const terrainAt = (R, C) => (R < 0 || C < 0 || R >= TWR || C >= TWC) ? null : TMAP[R][C];
 const terrainOf = i => TMAP[Math.floor(i / W) + 1][(i % W) + 1];
-const isBlocked = (i, st) => { st = st || S; return !!OBST[i] && !(st.clear && st.clear[i]); };     // an obstacle that has not been cleared yet
+// the obstacle on a tile: the land's own trees, bushes and rocks (until cleared), or a treasure chest that turned up on it later (only a shovel clears it)
+const obstOf = (i, st) => { st = st || S; return (st.chests && st.chests[i]) ? 'c' : (OBST[i] && !(st.clear && st.clear[i])) ? OBST[i] : null; };
+const isBlocked = (i, st) => !!obstOf(i, st);     // an obstacle that has not been cleared yet
 
 const TILE_COST = [];
 for (let i = 0; i < W * H; i++) {
@@ -1254,7 +1267,7 @@ const REGIONS = [];
   };
   const addGate = g => { const k = REGIONS.length, q = TILE_COST[g]; REGION_OF[g] = k; REGIONS.push({ id: k, tiles: [g], cost: { deed: q.deed, mallet: q.mallet, stake: q.stake }, chip: g }); };
   // the regions of the first 24 columns, cut as before (so the price of every one stays what it was); but the mine's gate, a tile of one of them, is a region of its own, bought alone, like the other gates: the region it was in keeps the other 2 tiles
-  LEG.groups.forEach(grp => addGroup(grp.map(to).filter(i => i !== GATE[2])));
+  LEG.groups.forEach(grp => addGroup(grp.map(to).filter(i => i !== GATE[2] && i !== GATE[4])));
   // the gate of the dock and the two tiles that used to be the gates of the mine and the lumber outpost (ordinary one-tile regions now, as they were; the dock's gate is still a gate)
   addGate(GATE[1]); addGate(to(LEG.GATE[2])); addGate(to(LEG.GATE[3]));
   // the regions of the 10 new columns
@@ -1262,7 +1275,7 @@ const REGIONS = [];
   const nbs = i => { const r = Math.floor(i / W), c = i % W, o = []; if (r > 0) o.push(i - W); if (r < H - 1) o.push(i + W); if (c > W0) o.push(i - 1); if (c < W - 1) o.push(i + 1); return o; };
   cutRegions(locked, nbs, mulberry(31339), i => 1.75 + Math.min(tileDist(i), 24) * .04, i => [Math.floor(i / W), i % W]).forEach(addGroup);
   // the gates of the mine and of the lumber outpost: one tile each, at the price the tile has on its own
-  addGate(GATE[2]); addGate(GATE[3]);
+  addGate(GATE[2]); addGate(GATE[3]); addGate(GATE[4]);
 })();
 
 /* ================= the neighbours, decorations, gifts, weather, daily gift ================= */
@@ -1298,23 +1311,61 @@ const FOLK_BY = {}; FOLK.forEach(f => { FOLK_BY[f.id] = f; });
 const THANK_CHANCE = .1;       // a neighbour sometimes adds a small thank-you (coins or an expansion item) to a delivery
 const PETS = { frog: { e: '🐸', name: 'Frog' }, puppy: { e: '🐕', name: 'Puppy' }, bunny: { e: '🐇', name: 'Bunny' }, cat: { e: '🐈', name: 'Cat' }, owl: { e: '🦉', name: 'Owl' }, chick: { e: '🐥', name: 'Chick' }, piglet: { e: '🐖', name: 'Piglet' }, hedgehog: { e: '🦔', name: 'Hedgehog' } };
 
-// decorations: one tile each. The ones with a price are for sale in the build menu, the others are gifts (neighbours, daily gift).
+// decorations: one tile each. The ones with a price are for sale in the build menu, the others are gifts (neighbours, daily gift, treasure chests) or finds (`plot`: each one stands on a plot of land that is still locked, see PLOT_DECO).
+// cat: path (paths and roads), garden, build (buildings, things and fun), gift. rot: the piece can be turned a quarter at a time (roads, fences, bridges...).
+const mkDeco = (id, name, cost, cat, extra) => Object.assign({ id, name, cost, cat }, extra || {});
 const DECO = [
-  { id: 'fence_wood', name: 'Wooden fence', cost: 40 }, { id: 'fence_white', name: 'Picket fence', cost: 60 },
-  { id: 'flower_bed', name: 'Flower bed', cost: 90 }, { id: 'sunflowers', name: 'Sunflowers', cost: 120 },
-  { id: 'barrel', name: 'Barrel', cost: 120 }, { id: 'hay', name: 'Haystack', cost: 150 },
-  { id: 'mailbox', name: 'Mailbox', cost: 200 }, { id: 'bench', name: 'Bench', cost: 250 },
-  { id: 'lamp', name: 'Lamp post', cost: 350 }, { id: 'birdhouse', name: 'Birdhouse', cost: 400 },
-  { id: 'scarecrow', name: 'Scarecrow', cost: 600 }, { id: 'well', name: 'Stone well', cost: 900 },
-  { id: 'picnic', name: 'Picnic table', cost: 1500 }, { id: 'pond', name: 'Pond', cost: 2500 },
-  { id: 'fountain', name: 'Fountain', cost: 8000 },
-  { id: 'cake_stand', name: 'Cake stand', cost: 0, from: 'Mara' }, { id: 'ship_wheel', name: 'Ship\'s wheel', cost: 0, from: 'Old Fenn' },
-  { id: 'pinwheel', name: 'Pinwheel', cost: 0, from: 'Pip' }, { id: 'rose_arch', name: 'Rose arch', cost: 0, from: 'Dr. Bloom' },
-  { id: 'brick_oven', name: 'Brick oven', cost: 0, from: 'Chef Rossi' }, { id: 'rocker', name: 'Rocking chair', cost: 0, from: 'Granny Oats' },
-  { id: 'weather_vane', name: 'Weather vane', cost: 0, from: 'Juno' }, { id: 'telescope', name: 'Telescope', cost: 0, from: 'Prof. Quill' },
-  { id: 'golden_hen', name: 'Golden hen', cost: 0, from: 'the daily gift' },
+  mkDeco('fence_wood', 'Wooden fence', 40, 'build', { rot: 1 }), mkDeco('fence_white', 'Picket fence', 60, 'build', { rot: 1 }),
+  mkDeco('flower_bed', 'Flower bed', 90, 'garden'), mkDeco('sunflowers', 'Sunflowers', 120, 'garden'),
+  mkDeco('barrel', 'Barrel', 120, 'build'), mkDeco('hay', 'Haystack', 150, 'build'),
+  mkDeco('mailbox', 'Mailbox', 200, 'build'), mkDeco('bench', 'Bench', 250, 'build'),
+  mkDeco('lamp', 'Lamp post', 350, 'build'), mkDeco('birdhouse', 'Birdhouse', 400, 'garden'),
+  mkDeco('scarecrow', 'Scarecrow', 600, 'garden'), mkDeco('well', 'Stone well', 900, 'build'),
+  mkDeco('picnic', 'Picnic table', 1500, 'build'), mkDeco('pond', 'Pond', 2500, 'garden'),
+  mkDeco('fountain', 'Fountain', 8000, 'build'),
+  // paths and roads
+  mkDeco('dirt_path', 'Dirt path', 20, 'path'), mkDeco('gravel_path', 'Gravel path', 30, 'path'), mkDeco('sand_path', 'Sand path', 30, 'path'),
+  mkDeco('stepping_stones', 'Stepping stones', 40, 'path'), mkDeco('moss_path', 'Mossy stones', 50, 'path'), mkDeco('flagstone', 'Flagstone path', 60, 'path'),
+  mkDeco('boardwalk', 'Boardwalk', 70, 'path', { rot: 1 }), mkDeco('cobblestone', 'Cobblestone path', 80, 'path'), mkDeco('brick_path', 'Brick path', 90, 'path'), mkDeco('tile_path', 'Garden tiles', 100, 'path'),
+  mkDeco('dirt_road', 'Dirt road', 40, 'path', { rot: 1 }), mkDeco('road_straight', 'Road', 50, 'path', { rot: 1 }), mkDeco('road_corner', 'Road corner', 50, 'path', { rot: 1 }),
+  mkDeco('road_t', 'Road junction', 60, 'path', { rot: 1 }), mkDeco('road_cross', 'Crossroads', 70, 'path'), mkDeco('crosswalk', 'Crosswalk', 60, 'path', { rot: 1 }), mkDeco('road_end', 'Road end', 40, 'path', { rot: 1 }),
+  // the garden
+  mkDeco('pine', 'Pine tree', 250, 'garden'), mkDeco('oak', 'Oak tree', 300, 'garden'), mkDeco('hedge', 'Hedge', 100, 'garden'), mkDeco('topiary', 'Topiary', 450, 'garden'),
+  mkDeco('rose_bush', 'Rose bush', 160, 'garden'), mkDeco('tulips', 'Tulip bed', 110, 'garden'), mkDeco('lavender', 'Lavender', 130, 'garden'), mkDeco('pumpkins', 'Pumpkin patch', 220, 'garden'),
+  mkDeco('rock_garden', 'Rock garden', 180, 'garden'), mkDeco('beehive', 'Beehive', 350, 'garden'), mkDeco('campfire', 'Campfire', 200, 'garden'),
+  // buildings, things and fun
+  mkDeco('stone_wall', 'Stone wall', 90, 'build', { rot: 1 }), mkDeco('signpost', 'Signpost', 80, 'build'), mkDeco('lantern', 'Stone lantern', 110, 'build'), mkDeco('flagpole', 'Flagpole', 260, 'build'),
+  mkDeco('woodpile', 'Wood pile', 90, 'build'), mkDeco('gnome', 'Garden gnome', 120, 'build'), mkDeco('trough', 'Water trough', 130, 'build', { rot: 1 }), mkDeco('wheelbarrow', 'Wheelbarrow', 160, 'build'),
+  mkDeco('jack_o_lantern', 'Jack-o\'-lantern', 180, 'build'), mkDeco('snowman', 'Snowman', 280, 'build'), mkDeco('sandbox', 'Sandbox', 300, 'build'), mkDeco('arch_gate', 'Garden gate', 300, 'build'),
+  mkDeco('doghouse', 'Doghouse', 350, 'build'), mkDeco('hay_cart', 'Hay cart', 450, 'build'), mkDeco('tent', 'Tent', 500, 'build'), mkDeco('xmas_tree', 'Festive tree', 900, 'build'), mkDeco('swing', 'Swing set', 1100, 'build'),
+  // gifts
+  mkDeco('cake_stand', 'Cake stand', 0, 'gift', { from: 'Mara' }), mkDeco('ship_wheel', 'Ship\'s wheel', 0, 'gift', { from: 'Old Fenn' }),
+  mkDeco('pinwheel', 'Pinwheel', 0, 'gift', { from: 'Pip' }), mkDeco('rose_arch', 'Rose arch', 0, 'gift', { from: 'Dr. Bloom' }),
+  mkDeco('brick_oven', 'Brick oven', 0, 'gift', { from: 'Chef Rossi' }), mkDeco('rocker', 'Rocking chair', 0, 'gift', { from: 'Granny Oats' }),
+  mkDeco('weather_vane', 'Weather vane', 0, 'gift', { from: 'Juno' }), mkDeco('telescope', 'Telescope', 0, 'gift', { from: 'Prof. Quill' }),
+  mkDeco('golden_hen', 'Golden hen', 0, 'gift', { from: 'the daily gift' }),
+  // finds: each stands on its own plot of land that is still locked (the nearer plots hold the plainer ones); the plot's owner can move it, or put it into storage
+  mkDeco('flamingo', 'Pink flamingo', 0, 'find', { from: 'a plot of land', plot: 1 }), mkDeco('mushrooms', 'Mushroom ring', 0, 'find', { from: 'a plot of land', plot: 1 }),
+  mkDeco('hammock', 'Hammock', 0, 'find', { from: 'a plot of land', plot: 1 }), mkDeco('mosaic', 'Mosaic', 0, 'find', { from: 'a plot of land', plot: 1 }),
+  mkDeco('bird_bath', 'Bird bath', 0, 'find', { from: 'a plot of land', plot: 1 }), mkDeco('stone_bridge', 'Wooden bridge', 0, 'find', { from: 'a plot of land', plot: 1, rot: 1 }),
+  mkDeco('windmill_small', 'Garden windmill', 0, 'find', { from: 'a plot of land', plot: 1 }), mkDeco('bonsai', 'Bonsai', 0, 'find', { from: 'a plot of land', plot: 1 }),
+  mkDeco('cherry', 'Cherry tree', 0, 'find', { from: 'a plot of land', plot: 1 }), mkDeco('gazebo', 'Gazebo', 0, 'find', { from: 'a plot of land', plot: 1 }),
+  mkDeco('clock', 'Garden clock', 0, 'find', { from: 'a plot of land', plot: 1 }), mkDeco('statue', 'Stone statue', 0, 'find', { from: 'a plot of land', plot: 1 }),
 ];
+// decorations that stand on plots of land that are still locked: { tile: decoration id }, one plot each, spread from the nearest to the farthest. The tile is the one furthest from the price tag of its region, without an obstacle.
+// When the plot is unlocked the decoration is yours (claimPlots in logic.js): it stands where it was and can be moved or put into storage.
+const PLOT_DECO = {};
+(function () {
+  const ids = DECO.filter(d => d.plot).map(d => d.id);
+  const cand = REGIONS.filter(g => g.tiles.length >= 3).sort((a, b) => tileDist(a.chip) - tileDist(b.chip) || a.id - b.id);
+  ids.forEach((id, k) => {
+    const g = cand[Math.floor((k + .5) * cand.length / ids.length)], c = g.chip; let best = -1, bd = -1;
+    g.tiles.forEach(i => { if (OBST[i] || TMAP[Math.floor(i / W) + 1][i % W + 1] === 'p') return; const dd = Math.abs(Math.floor(i / W) - Math.floor(c / W)) + Math.abs(i % W - c % W); if (dd > bd) { bd = dd; best = i; } });
+    PLOT_DECO[best < 0 ? c : best] = id;
+  });
+})();
 const DECO_BY = {}; DECO.forEach(d => { DECO_BY[d.id] = d; });
+const DECO_CATS = [['path', '🛤️', 'Paths & roads'], ['garden', '🌷', 'Garden'], ['build', '🏡', 'Things & fun']];
 
 // weather: only for looks (it changes nothing in the game). The sky is decided by the clock, in blocks of 90 minutes, so it is the same however long you were away
 const WX = { sun: { e: '☀️', name: 'Sunny' }, cloud: { e: '⛅', name: 'Cloudy' }, rain: { e: '🌧️', name: 'Rain' } };
@@ -1346,7 +1397,7 @@ const truckTarget = slot => TRUCK_BASE * Math.pow(2, slot);       // the coins a
 const truckNeed = k => Math.min(k < 2 ? 2 : 2 * (k + 1), ORDERABLE_N);       // the upgrade from k slots to k+1 needs this many different products you can make right now: 2 for the second slot, 6 for the third, 8 for the fourth, then 2 x the slot's number: 10, 12, 14, 16, 18 (the user, 2026-11-27 20:47; never more than there are: 94)
 const truckCost = k => (k % 2 ? 1 : 5) * Math.pow(10, 2 + Math.floor((k - 1) / 2));      // the upgrade from k slots to k+1: 100, 500, 1000, 5000, 10000, 50000, 100000, 500000
 const BOAT_CRATES = 6;
-const BOAT_FULL = 6, BOAT_BONUS_MATS = 3;                    // fill every crate: 6 x the base prices of everything the six crates ask for, on top of the crates' own pay, and 3 glass (always glass, not random); paid with the rest when the boat sails
+const BOAT_FULL = 6, BOAT_BONUS_MATS = 3, BOAT_DIV = 10;                    // fill every crate: 6 x the base prices of everything the six crates ask for, on top of the crates' own pay, and 3 expansion items (random ones since 2026-11-27, they used to be glass); paid with the rest when the boat sails
 const BLD_SLOT_START = 2, BLD_SLOT_MAX = 10;                 // a production building starts with two queue slots (the user asked for 2, 2026-11-27 00:26) and the player buys more, up to ten; upgrades only unlock recipes
 const bldSlotCost = n => 1000 * n;                           // the next slot costs 1000 x the slots the building has now (2000 for the third slot ... 9000 for the tenth: 44,000 in all)
 const BOAT_STAY = () => ms(180), BOAT_AWAY = () => ms(60);
@@ -1452,11 +1503,11 @@ function newGame() {
   for (let i = 0; i < W * H; i++) if (isHome(i)) open[i] = true;          // the starting grid and the truck's gate
   cells[DEF.barn] = { t: 'barn' }; cells[DEF.silo] = { t: 'silo' }; cells[DEF.seed] = { t: 'seed' };
   cells[DEF.house] = { t: 'house' }; cells[DEF.market] = { t: 'market' }; cells[DEF.truck] = { t: 'truck' }; cells[DEF.boat] = { t: 'boat' };
-  cells[DEF.mine] = { t: 'out', id: 'mine', job: null }; cells[DEF.lumber] = { t: 'out', id: 'lumber', job: null };
+  cells[DEF.mine] = { t: 'out', id: 'mine', job: null }; cells[DEF.lumber] = { t: 'out', id: 'lumber', job: null }; cells[DEF.sand] = { t: 'out', id: 'sand', job: null };
   DEF.fields.forEach(i => { cells[i] = { t: 'field', crop: null, s: 0, d: 0 }; });
   const mats = {}; MAT_IDS.forEach(m => mats[m] = 0);
   return {
-    v: 7, lv: 3, pv: 4, t: now(), rt: Date.now(), spd: clock.k, flat: true, boatOn: false, clear: {}, coins: 150, mats, inv: {}, st: { silo: 0, barn: 0 }, seedLvl: 1,
+    v: 7, lv: 3, pv: 4, t: now(), rt: Date.now(), spd: clock.k, flat: true, boatOn: false, clear: {}, chests: {}, chestT: now() + ms(120), plotGot: {}, coins: 150, mats, inv: {}, st: { silo: 0, barn: 0 }, seedLvl: 1,
     open, cells, truck: Array.from({ length: TRUCK_START }, () => ({ o: null, t: 0 })),
     boat: { st: 'away', t: 0, crates: [] }, boatReport: null, seen: 0,
     name: NAME0, named: false, title: '', titles: [], folk: {}, pets: [], decorInv: {}, daily: { d: '', streak: 0, best: 0 }, ht: now(),
@@ -1498,13 +1549,14 @@ function adoptState(json) {
   }
   // saves from when the land was 24 columns wide (before 2026-11-27 21:30): every tile moves to its place in the 34-wide map (a row of 24 tiles becomes the start of a row of 34); the truck, dock, mine and lumber outpost keep their four spots after the tiles.
   // The mine and the lumber outpost now stand on the top edge: one that was awake (the tile that used to be its gate was unlocked) stays awake, because its new gate is opened too.
-  if (!Array.isArray(o.zones) && Array.isArray(s.cells) && (s.cells.length === W0 * H || s.cells.length === W0 * H + EDGE_N) && Array.isArray(s.open) && s.open.length === W0 * H) {
-    const nw = i => Math.floor(i / W0) * W + i % W0, cells = new Array(W * H + (s.cells.length > W0 * H ? EDGE_N : 0)).fill(null), open = new Array(W * H).fill(false);
+  if (!Array.isArray(o.zones) && Array.isArray(s.cells) && (s.cells.length === W0 * H || s.cells.length === W0 * H + EDGE_N4) && Array.isArray(s.open) && s.open.length === W0 * H) {
+    const nw = i => Math.floor(i / W0) * W + i % W0, cells = new Array(W * H + (s.cells.length > W0 * H ? EDGE_N4 : 0)).fill(null), open = new Array(W * H).fill(false);
     s.cells.forEach((c, i) => { if (c) cells[i < W0 * H ? nw(i) : W * H + (i - W0 * H)] = c; });
     s.open.forEach((v, i) => { if (v) open[nw(i)] = true; });
     [[2, 2], [3, 3]].forEach(([q, k]) => { if (s.open[LEG.GATE[q]]) open[GATE[k]] = true; });
     s.cells = cells; s.open = open; oldTile = k => nw(+k);          // (the cleared obstacles are numbered the old way too)
   }
+  if (Array.isArray(s.cells) && s.cells.length === W * H + EDGE_N4) s.cells.push(null);          // (a save from before the sand pit has four edge spots, the new one is added empty and filled below)
   if (!Array.isArray(s.cells) || (s.cells.length !== W * H && s.cells.length !== W * H + EDGE_N)) s.cells = g.cells;
   if (!Array.isArray(s.open) || s.open.length !== W * H) s.open = g.open;
   s.open = s.open.map((v, i) => !!v || (lv >= 2 ? isHome(i) : inOldStart(i)));          // (a layout-2 farm gets the new starting grid too: that opens the tile under the truck, so its truck wakes up. What it built in its own grid stays)
@@ -1537,6 +1589,11 @@ function adoptState(json) {
   if (lv < 3) s.cells.forEach((c, i) => { if (c && OBST[i]) clr[i] = 1; });      // farms from before a move: whatever stands on a tile that now has an obstacle is not in its way
   if (lv === 2) for (let i = 0; i < W * H; i++) if (inStart2(i) && OBST[i]) clr[i] = 1;      // and the old starting grid stays as clear as it was (rows 7-8 of it are ordinary land now, with the trees and rocks of ordinary land)
   s.clear = clr; if (lv === 2) s.lv = 3;        // (a layout-2 farm has been moved over now: from here on it is a layout-3 save. A layout-1 farm stays as it is)
+  // treasure chests that turned up on unlocked land (tile -> 1), and when the next one may come
+  const chests = {}; if (o.chests && typeof o.chests === 'object') Object.keys(o.chests).forEach(k => { const t = +k; if (o.chests[k] && t >= 0 && t < W * H && s.open[t] && !s.cells[t] && !OBST[t]) chests[t] = 1; });
+  s.chests = chests; s.chestT = +o.chestT > 0 ? +o.chestT : now() + ms(120);
+  s.plotGot = {}; if (o.plotGot && typeof o.plotGot === 'object') Object.keys(o.plotGot).forEach(k => { if (o.plotGot[k] && PLOT_DECO[+k]) s.plotGot[+k] = 1; });
+  claimPlots(s);          // a plot that was unlocked before the decorations were put on the plots (or by an older build) gives its decoration now, once
   if (!s.boat || !Array.isArray(s.boat.crates)) s.boat = g.boat;
   const ensureCell = (t, pref) => {      // things that always exist on a farm: add them where there is room
     if (s.cells.some(c => c && c.t === t)) return;
@@ -1563,7 +1620,7 @@ function adoptState(json) {
     }
     if (at >= 0) { s.cells[at] = { t: 'out', id, job: null }; s.open[at] = true; }
   };
-  ensureOut('mine', DEF.mine); ensureOut('lumber', DEF.lumber);
+  ensureOut('mine', DEF.mine); ensureOut('lumber', DEF.lumber); ensureOut('sand', DEF.sand);
   // rebuild the game clock: time away counts at normal speed, then the saved speed resumes
   const rn = Date.now(), a = o.clk || { v: o.t || rn, r: o.t || rn };
   clock.v0 = a.v + Math.max(0, rn - a.r); clock.r0 = rn;
@@ -1597,7 +1654,7 @@ function adoptState(json) {
   if (s.boat.st === 'docked' && s.boat.crates.length) {
     if (!(s.boat.v >= 2)) s.boat.crates.forEach(cr => { if (cr.done) cr.p = 1; });
     if (s.boat.v !== 3) { s.boat.crates.forEach(cr => { cr.coins = Math.ceil(baseOf(cr.items) * BOAT_MULT); }); s.boat.bonus = null; s.boat.v = 3; }        // a boat that is already docked is paid by the new rules too: 2x per crate, 6x the base prices of all six for a full boat (a crate already paid under the old ones, p, stays paid)
-    if (!s.boat.bonus || !Array.isArray(s.boat.bonus.mats)) s.boat.bonus = boatBonus(s.boat.crates); else s.boat.bonus.mats = boatBonus([]).mats;        // the full-boat bonus is 3 glass
+    if (!s.boat.bonus || !Array.isArray(s.boat.bonus.mats)) s.boat.bonus = boatBonus(s.boat.crates); else s.boat.bonus.mats = s.boat.bonus.mats.filter(m => MAT[m]).slice(0, 6);        // (a boat that is docked keeps the bonus it was given)
   }
   // ---- neighbours, gifts, decorations, farm name, daily gift, weather clock ----
   s.name = cleanName(s.name) || NAME0; s.named = !!s.named;
@@ -1612,7 +1669,7 @@ function adoptState(json) {
   s.pets = Array.isArray(s.pets) ? [...new Set(s.pets.filter(p => PETS[p]))] : [];
   s.decorInv = s.decorInv && typeof s.decorInv === 'object' ? s.decorInv : {};
   Object.keys(s.decorInv).forEach(k => { if (!DECO_BY[k] || !num(s.decorInv[k])) delete s.decorInv[k]; else s.decorInv[k] = num(s.decorInv[k]); });
-  s.cells.forEach((c, i) => { if (c && c.t === 'deco' && !DECO_BY[c.id]) s.cells[i] = null; });
+  s.cells.forEach((c, i) => { if (c && c.t === 'deco') { if (!DECO_BY[c.id]) s.cells[i] = null; else if (c.r && DECO_BY[c.id].rot) c.r = ((Math.round(+c.r) % 4) + 4) % 4; else delete c.r; } });          // (r: how many quarter turns a piece that can be turned has been given)
   s.daily = s.daily && typeof s.daily === 'object' ? { d: typeof s.daily.d === 'string' ? s.daily.d.slice(0, 10) : '', streak: num(s.daily.streak), best: num(s.daily.best) } : { d: '', streak: 0, best: 0 };
   { const jb = o.job && typeof o.job === 'object' ? o.job : {}, nw = now();            // the farmhouse job: whatever a save holds is made sane (a farm from before it starts at rank 1 and hears about the house once)
     let jr = Math.max(1, Math.min(JOB.max, num(jb.r, 1))), jn = num(jb.n);
@@ -1704,7 +1761,7 @@ function payJob(id) {              // one finished job is put away: an item goes
   give(id, 1); return 1;
 }
 function spend(ing, m = 1) { Object.keys(ing).forEach(k => { S.inv[k] = (S.inv[k] || 0) - ing[k] * m; if (S.inv[k] <= 0) delete S.inv[k]; }); }
-function stCost(k) { const l = S.st[k] + 1; return { bolt: 1 + l, wood: 1 + l, glass: l }; }          // bolts and glass are materials; wood is the barn's wood (it used to be a 'plank' material, and glass was duct tape: same amounts)
+function stCost(k) { const l = S.st[k] + 1; return { bolt: l, wood: l, glass: l }; }          // level l takes l bolts, l glass and l wood (bolts used to be l + 1, wood too, until 2026-11-27). Bolts and glass are materials; wood is the barn's wood
 const stOk = need => Object.keys(need).every(m => m === 'wood' ? have('wood') >= need.wood : (S.mats[m] || 0) >= need[m]);
 const stHave = m => m === 'wood' ? have('wood') : (S.mats[m] || 0);
 const hasMats = need => Object.keys(need).every(m => S.mats[m] >= need[m]);
@@ -2007,16 +2064,37 @@ function actMove(from, to) {
   return { ok: true, swap };
 }
 
-// each obstacle has exactly one tool: trees need a saw, bushes an axe, rocks a bomb. Only land you have unlocked can be cleared.
+// each obstacle has exactly one tool: trees need a saw, bushes an axe, rocks a bomb, treasure chests a shovel. Only land you have unlocked can be cleared.
 function actClear(i, tool) {
-  const k = OBST[i];
-  if (!k || !isBlocked(i)) return { ok: false, why: 'bad' };
+  const k = obstOf(i);
+  if (!k) return { ok: false, why: 'bad' };
   if (!S.open[i] || S.cells[i]) return { ok: false, why: 'bad' };
   if (OBST_TOOL[k] !== tool) return { ok: false, why: 'tool' };
   if ((S.mats[tool] || 0) < 1) return { ok: false, why: 'mats' };
-  S.mats[tool]--; S.clear[i] = 1;
+  S.mats[tool]--;
+  if (k === 'c') { delete S.chests[i]; const loot = openChest(); dirty(); return { ok: true, kind: k, loot }; }
+  S.clear[i] = 1;
   const w = woodFor(k); dirty();
   return { ok: true, kind: k, ...w };
+}
+/* ---------- treasure chests: now and then one turns up on a free tile of land you have unlocked; only a shovel clears it, and it holds a prize ---------- */
+const CHEST_MAX = 3, CHEST_MIN_LAND = 12;
+const chestGap = () => ms(180 + rnd(300));          // 3 to 8 hours between two of them (never more than CHEST_MAX waiting)
+const chestTiles = () => Object.keys(S.chests).map(Number);
+function openChest() {          // the prize: coins (half the time), two expansion items, or a decoration
+  const r = Math.random();
+  if (r < .5) return grant({ k: 'coins', x: 150 });
+  if (r < .85) return grant({ k: 'mats', n: 2 });
+  const pool = DECO.filter(d => d.chest !== false); return grant({ k: 'decor', id: pick(pool).id });
+}
+function chestTick(n) {
+  if (!(n >= S.chestT)) return;
+  S.chestT = n + chestGap();
+  if (chestTiles().length >= CHEST_MAX) return;
+  const free = []; let land = 0;
+  for (let i = 0; i < W * H; i++) if (S.open[i] && !isHome(i)) { land++; if (!S.cells[i] && !isBlocked(i)) free.push(i); }
+  if (land < CHEST_MIN_LAND || !free.length) return;
+  S.chests[pick(free)] = 1; dirty();
 }
 
 /* ---------- storage upgrades & land ---------- */
@@ -2035,8 +2113,9 @@ function actUnlock(i) {           // open the whole region around a tile, for th
   if (!hasMats(c)) return { ok: false, why: 'mats', need: c };
   LAND.forEach(m => { S.mats[m] -= c[m]; });
   rg.tiles.forEach(j => { S.open[j] = true; });
+  const found = claimPlots();                                 // (a decoration that stood on one of the plots is yours now)
   dirty();                                                    // (an outpost next to it wakes: what it makes can be made now)
-  return { ok: true, cost: c, region: rg.id, tiles: rg.tiles };
+  return { ok: true, cost: c, region: rg.id, tiles: rg.tiles, found };
 }
 
 /* ---------- market: sell at 1x, buy at 10x base price ---------- */
@@ -2116,14 +2195,9 @@ function genOrder(kind, avoid, slot) {          // avoid: { i: the items the ord
     items = truckItems(pool, truckTarget(sl) / TRUCK_MULT);
     mats = truckMats(sl + 1, avoid && avoid.m); m = TRUCK_MULT;
   } else {
-    const r = Math.random(), nIt = r < .3 ? 1 : r < .8 ? 2 : 3;
-    shuffle(pool).slice(0, nIt).forEach(id => {
-      const p = price(id), isCrop = ITEMS[id].src.t === 'field';
-      let maxQ = Math.max(1, Math.min(isCrop ? 12 : 6, Math.floor(40 / Math.sqrt(p))));
-      maxQ = Math.ceil(maxQ * 1.5);
-      maxQ = Math.min(maxQ, Math.floor(capOf(storeOf(id)) / 2));
-      items[id] = Math.max(1, Math.ceil(maxQ / 3) + rnd(maxQ - Math.ceil(maxQ / 3) + 1));
-    });
+    // a boat crate asks for ONE kind of item: a tenth of what the store that holds it can take (the silo for crops, the barn for the rest), at least 1. So the crates grow with your storage
+    const rest = avoid && avoid.i ? list.filter(id => !avoid.i.includes(id)) : list, id = pick(rest.length ? rest : list);
+    items[id] = Math.max(1, Math.floor(capOf(storeOf(id)) / BOAT_DIV));
     mats = Array.from({ length: 3 }, () => pickMat()); m = BOAT_MULT;       // boat: 3 (each shown on the order)
   }
   total = baseOf(items);
@@ -2152,7 +2226,7 @@ function actDeliver(where, k) {
   spend(cr.items); cr.done = true;
   return { ok: true, o: cr, full: S.boat.crates.every(x => x.done) };
 }
-const boatBonus = crates => ({ coins: Math.ceil(crates.reduce((a, c) => a + baseOf(c.items), 0) * BOAT_FULL), mats: Array.from({ length: BOAT_BONUS_MATS }, () => 'glass') });
+const boatBonus = crates => ({ coins: Math.ceil(crates.reduce((a, c) => a + baseOf(c.items), 0) * BOAT_FULL), mats: Array.from({ length: BOAT_BONUS_MATS }, () => pickMat()) });
 function boatSail(n) {            // the dock timer ran out: pay every crate that was loaded, plus the bonus if all of them were, then the boat goes away
   const b = S.boat, loaded = b.crates.filter(c => c.done), full = b.crates.length > 0 && loaded.length === b.crates.length;
   const rep = { coins: 0, mats: [], loaded: loaded.length, of: b.crates.length, full, bonus: null };
@@ -2196,8 +2270,23 @@ function actPlaceDeco(key, i) {     // 'deco:id' buys one, 'own:id' puts down on
 }
 function actPack(i) {               // pick a decoration up for free: it goes to the ones you own
   const c = S.cells[i]; if (!c || c.t !== 'deco') return { ok: false };
-  S.cells[i] = null; S.decorInv[c.id] = (S.decorInv[c.id] || 0) + 1; dirty();
+  S.cells[i] = null; S.decorInv[c.id] = (S.decorInv[c.id] || 0) + 1; dirty();          // (into storage; a turned piece comes out straight again)
   return { ok: true, id: c.id };
+}
+function claimPlots(st) {          // an unlocked plot gives its decoration, once: it stands on its tile (or goes into storage if the tile is taken). Returns what was found: [{ i, id, stored }]
+  st = st || S; const got = [];
+  Object.keys(PLOT_DECO).forEach(k => {
+    const i = +k; if (!st.open[i] || st.plotGot[i]) return;
+    const id = PLOT_DECO[i], free = !st.cells[i] && !isBlocked(i, st);
+    st.plotGot[i] = 1;
+    if (free) st.cells[i] = { t: 'deco', id }; else st.decorInv[id] = (st.decorInv[id] || 0) + 1;
+    got.push({ i, id, stored: !free });
+  });
+  return got;
+}
+function actRotate(i) {            // turn a road, a boardwalk, a fence... a quarter turn
+  const c = S.cells[i]; if (!c || c.t !== 'deco' || !DECO_BY[c.id].rot) return { ok: false };
+  c.r = ((c.r | 0) + 1) % 4; if (!c.r) delete c.r; dirty(); return { ok: true, r: c.r | 0 };
 }
 function actName(v) { const n = cleanName(v); S.name = n || NAME0; S.named = true; return S.name; }
 function actTitle(t) { S.title = S.titles.includes(t) ? t : ''; return S.title; }
@@ -2506,11 +2595,11 @@ function tickGame() {
   const n = now();
   jobDemote(n);
   S.truck.forEach((sl, k) => { if (!sl.o && n >= sl.t) { const o = genOrder('truck', { i: sl.ex, m: sl.exm }, k); if (o) { sl.o = o; delete sl.ex; delete sl.exm; } } });
-  unlockBoat();
+  unlockBoat(); chestTick(n);
   if (S.boatOn && !dockOff()) {          // (a dormant dock has no boat visiting: its clock waits)
     const b = S.boat;
     if (b.st === 'away' && n >= b.t) {
-      const crates = []; for (let k = 0; k < BOAT_CRATES; k++) { const o = genOrder('boat'); if (o) { o.done = false; crates.push(o); } }
+      const crates = [], used = []; for (let k = 0; k < BOAT_CRATES; k++) { const o = genOrder('boat', { i: used }); if (o) { o.done = false; crates.push(o); used.push(...Object.keys(o.items)); } }          // (six different things, as far as there are enough of them)
       if (crates.length) S.boat = { st: 'docked', t: n + BOAT_STAY(), crates, bonus: boatBonus(crates), v: 3 };
     } else if (b.st === 'docked' && n >= b.t) boatSail(n);
   }
@@ -2923,6 +3012,85 @@ Object.assign(ART, {
     `<path d="M10 33l-5-6 8 1z" fill="#e8a622"/><path d="M26 54v4M36 54v4M22 58h8M32 58h8" stroke="#ff9d3a" stroke-width="2" stroke-linecap="round"/>` +
     `<path d="M14 14l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4L9 19l3.4-1.6zM54 36l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fff6c8"/>`,
 });
+
+/* ---------- more decorations (2026-11-27): paths and roads (edge to edge, so neighbours join up), garden pieces, buildings and fun things ---------- */
+const flat = (inner, base) => (base ? `<rect width="64" height="64" fill="${base}"/>` : '') + inner;
+const dots = (pts, r, c, o = 1) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`).join('');
+const scatter = (n, a, b, m = 62) => Array.from({ length: n }, (_, i) => [(i * a + 7) % m + 1, (i * b + 11) % m + 1]);
+// rows of stones: spec = [[y, height, [[x, width], ...]], ...]
+const stones = (spec, fills, rx = 3) => spec.map(([y, h, xs], r) => xs.map(([x, w], k) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fills[(r * 3 + k) % fills.length]}"/>`).join('')).join('');
+const lane = (paths, dash = true) => paths.map(p => `<path d="${p}" fill="none" stroke="#e8e8e2" stroke-width="40"/>`).join('') + paths.map(p => `<path d="${p}" fill="none" stroke="#5a5d66" stroke-width="35"/>`).join('') +
+  (dash ? paths.map(p => `<path d="${p}" fill="none" stroke="#f2c94c" stroke-width="2.4" stroke-dasharray="7 5"/>`).join('') : '');
+const ROAD_W = 'M0 32H64', ROAD_S = 'M32 32V64', ROAD_E = 'M32 32H64';
+const leaf = (x, y, r, c, c2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .55}" fill="${c2}" opacity=".5"/>`;
+Object.assign(ART, {
+  // ---- paths ----
+  dirt_path: flat(dots([[9, 12], [28, 8], [48, 15], [58, 40], [40, 52], [18, 56], [6, 38], [24, 30], [46, 32]], 3.4, '#b48a56', .55) + dots([[16, 22], [36, 20], [52, 26], [30, 44], [12, 48], [54, 56]], 1.6, '#8a6a42', .7), '#c9a26b'),
+  gravel_path: flat(dots(scatter(26, 23, 37), 2.4, '#8e8a82', .8) + dots(scatter(18, 31, 19), 2, '#d8d3c8', .9), '#b4afa5'),
+  sand_path: flat(`<path d="M0 14q16-6 32 0t32 0M0 32q16-6 32 0t32 0M0 50q16-6 32 0t32 0" fill="none" stroke="#d6bf86" stroke-width="2.2" opacity=".7"/>` + dots([[12, 22], [44, 40], [26, 58], [52, 10]], 1.4, '#c9ae6e'), '#ecd9a3'),
+  stepping_stones: [[16, 14, 11, 8], [44, 22, 10, 8], [22, 44, 11, 9], [50, 52, 9, 7]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y + 2}" rx="${rx}" ry="${ry}" fill="#000" opacity=".15"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#b9bcc2"/><ellipse cx="${x - 2}" cy="${y - 2}" rx="${rx * .6}" ry="${ry * .55}" fill="#fff" opacity=".28"/>`).join(''),
+  flagstone: flat(stones([[1, 20, [[1, 23], [28, 18], [50, 13]]], [24, 18, [[1, 15], [20, 24], [48, 15]]], [46, 17, [[1, 29], [34, 29]]]], ['#b3b7bd', '#a6aab1', '#bfc3c8']), '#8d9199'),
+  cobblestone: flat(stones([[1, 11, [[1, 14], [17, 14], [33, 14], [49, 14]]], [14, 11, [[1, 8], [11, 14], [27, 14], [43, 14], [59, 4]]], [27, 11, [[1, 14], [17, 14], [33, 14], [49, 14]]], [40, 11, [[1, 8], [11, 14], [27, 14], [43, 14], [59, 4]]], [53, 10, [[1, 14], [17, 14], [33, 14], [49, 14]]]], ['#a9a39a', '#b8b2a8', '#9d978e'], 4), '#7a756d'),
+  brick_path: flat(stones([[1, 13, [[1, 20], [23, 20], [45, 18]]], [16, 13, [[1, 10], [13, 20], [35, 20], [57, 6]]], [31, 13, [[1, 20], [23, 20], [45, 18]]], [46, 13, [[1, 10], [13, 20], [35, 20], [57, 6]]]], ['#c9674f', '#b85a45', '#d3765c'], 2), '#8a4a3a'),
+  tile_path: flat(`<rect x="1" y="1" width="30" height="30" rx="2" fill="#e8d9b8"/><rect x="33" y="1" width="30" height="30" rx="2" fill="#cdb98f"/><rect x="1" y="33" width="30" height="30" rx="2" fill="#cdb98f"/><rect x="33" y="33" width="30" height="30" rx="2" fill="#e8d9b8"/><path d="M5 5l8 0M37 37l8 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`, '#9c8a63'),
+  moss_path: flat(stones([[1, 20, [[1, 23], [28, 18], [50, 13]]], [24, 18, [[1, 15], [20, 24], [48, 15]]], [46, 17, [[1, 29], [34, 29]]]], ['#9fb08a', '#8fa27c', '#a8b894'], 4) + dots([[8, 10], [34, 8], [54, 12], [10, 34], [40, 32], [20, 54], [50, 52]], 4, '#5f9a4e', .7), '#6f8a5c'),
+  boardwalk: flat([1, 13, 25, 37, 49].map((y, k) => `<rect x="0" y="${y}" width="64" height="11" rx="1.6" fill="${k % 2 ? WOOD : WOOD_L}"/><path d="M${6 + (k * 17) % 20} ${y + 3}h1M${44 + (k * 7) % 14} ${y + 7}h1" stroke="${WOOD_D}" stroke-width="2" stroke-linecap="round"/>`).join(''), WOOD_D),
+  mosaic: flat(`<circle cx="32" cy="32" r="26" fill="#e8d9b8"/><circle cx="32" cy="32" r="20" fill="#5b8fc7"/><circle cx="32" cy="32" r="13" fill="#e8c35a"/><path d="M32 12l4 14 14-4-10 10 10 10-14-4-4 14-4-14-14 4 10-10-10-10 14 4z" fill="#e5534b"/><circle cx="32" cy="32" r="4" fill="#fff6e8"/>`, '#a8c58f'),
+  // ---- roads: a band 40 wide through the tile (the grass shows beside it) ----
+  road_straight: lane([ROAD_W]),
+  road_corner: lane(['M0 32H16A16 16 0 0 1 32 48V64']),
+  road_t: lane([ROAD_W, ROAD_S]),
+  road_cross: lane([ROAD_W, 'M32 0V64']),
+  crosswalk: lane([ROAD_W], false) + [6, 14, 22, 30, 38, 46, 54].map(x => `<rect x="${x - 3}" y="14" width="6" height="36" fill="#fff" opacity=".9"/>`).join('').replace(/y="14" width="6" height="36"/g, 'y="14" width="5" height="36"'),
+  road_end: lane(['M0 32H30'], false) + `<path d="M0 32H30" fill="none" stroke="#f2c94c" stroke-width="2.4" stroke-dasharray="7 5"/><path d="M30 12v40" stroke="#e8e8e2" stroke-width="3"/>`,
+  dirt_road: `<path d="M0 32H64" stroke="#a9825a" stroke-width="40"/><path d="M0 32H64" stroke="#c9a26b" stroke-width="35"/><path d="M0 24H64M0 40H64" stroke="#9a7449" stroke-width="3.4" opacity=".8"/>` + dots([[10, 30], [30, 34], [50, 29], [20, 38], [44, 36]], 2, '#b48a56'),
+  // ---- garden ----
+  oak: shadow(20) + `<rect x="28" y="34" width="8" height="22" rx="2.4" fill="${WOOD_D}"/><path d="M30 40l-8-6M34 44l8-6" stroke="${WOOD_D}" stroke-width="3" stroke-linecap="round"/>` + leaf(20, 28, 12, '#4fae5e', '#a8e08a') + leaf(44, 28, 12, '#4fae5e', '#a8e08a') + leaf(32, 16, 14, '#5cbc68', '#b8f09a') + leaf(32, 32, 12, '#43a156', '#a8e08a'),
+  pine: shadow(16) + `<rect x="29.5" y="46" width="5" height="10" rx="1.6" fill="${WOOD_D}"/><path d="M32 4L47 24H17z" fill="#3f9a52"/><path d="M32 14L51 36H13z" fill="#4fae5e"/><path d="M32 26l22 24H10z" fill="#3a8a4c"/><path d="M32 4L17 24h8z" fill="#fff" opacity=".2"/>`,
+  cherry: shadow(20) + `<path d="M29 56c1-10 1-16-2-24M35 56c-1-10 0-14 4-22M32 40l-10-8" stroke="#7a4f33" stroke-width="5" stroke-linecap="round" fill="none"/>` + leaf(18, 24, 11, '#ffb3c8', '#fff') + leaf(46, 24, 11, '#ffb3c8', '#fff') + leaf(32, 14, 13, '#ff9fba', '#ffe0ea') + leaf(32, 30, 10, '#ffc2d3', '#fff') + dots([[12, 44], [50, 46], [22, 52], [42, 54]], 2, '#ffb3c8'),
+  hedge: shadow(26) + `<rect x="5" y="22" width="54" height="32" rx="12" fill="#3f9a52"/><rect x="5" y="22" width="54" height="14" rx="9" fill="#58b865"/>` + dots([[14, 30], [26, 27], [40, 29], [52, 31], [20, 42], [34, 40], [46, 44]], 4.4, '#2f7d42', .55) + dots([[16, 27], [30, 26], [44, 27]], 2, '#a8e08a', .7),
+  topiary: shadow(14) + `<path d="M22 46h20l-3 11H25z" fill="#c9674f"/><rect x="21" y="43" width="22" height="5" rx="2" fill="#d3765c"/><rect x="30" y="34" width="4" height="10" fill="${WOOD_D}"/><circle cx="32" cy="24" r="14" fill="#3f9a52"/><circle cx="28" cy="19" r="6" fill="#58b865" opacity=".7"/><path d="M19 27c8 4 18 4 26 0M21 20c7 3 15 3 22 0" fill="none" stroke="#2f7d42" stroke-width="2"/>`,
+  rose_bush: grass(24) + `<ellipse cx="32" cy="42" rx="22" ry="14" fill="#3f9a52"/><ellipse cx="32" cy="38" rx="18" ry="10" fill="#58b865"/>` + [[20, 36, 5], [32, 30, 6], [44, 37, 5], [26, 44, 4.6], [39, 44, 4.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e5534b"/><circle cx="${x}" cy="${y}" r="${r * .55}" fill="#ff8a80"/><circle cx="${x}" cy="${y}" r="${r * .22}" fill="#b83a34"/>`).join(''),
+  tulips: grass(26) + `<rect x="7" y="42" width="50" height="13" rx="5" fill="#a56d46"/><rect x="9" y="42" width="46" height="6" rx="3" fill="#7a4f33"/>` + [[14, '#e5534b'], [24, '#ffd84d'], [34, '#ff8fb0'], [44, '#b79cff'], [53, '#ffffff']].map(([x, c], k) => `<path d="M${x} 44V${28 + k % 2 * 3}" stroke="#3f9a52" stroke-width="2.4" stroke-linecap="round"/><path d="M${x - 5} ${26 + k % 2 * 3}q0 9 5 10q5-1 5-10l-2.6 3-2.4-4-2.4 4z" fill="${c}"/>`).join(''),
+  lavender: grass(26) + [8, 17, 26, 35, 44, 53].map((x, k) => `<path d="M${x} 56V${22 + k % 3 * 3}" stroke="#4fae5e" stroke-width="2" stroke-linecap="round"/>` + [0, 4, 8, 12, 16].map(o => `<ellipse cx="${x + (o % 8 ? 1.6 : -1.6)}" cy="${24 + k % 3 * 3 + o}" rx="2.6" ry="3.4" fill="${k % 2 ? '#a78bfa' : '#8b6fe0'}"/>`).join('')).join(''),
+  pumpkins: grass(26) + [[18, 44, 13, 10], [38, 46, 14, 11], [28, 36, 9, 7]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#f08a2c"/><ellipse cx="${x - rx * .45}" cy="${y}" rx="${rx * .35}" ry="${ry * .92}" fill="#ffb15c" opacity=".6"/><ellipse cx="${x + rx * .45}" cy="${y}" rx="${rx * .35}" ry="${ry * .92}" fill="#d9731b" opacity=".5"/><rect x="${x - 1.6}" y="${y - ry - 4}" width="3.2" height="6" rx="1.4" fill="#5c8a3a"/>`).join('') + `<path d="M44 34q8-6 12 0" fill="none" stroke="#4fae5e" stroke-width="2"/>`,
+  bird_bath: shadow(16) + `<path d="M27 56h10l-2-22h-6z" fill="#b9bcc2"/><ellipse cx="32" cy="57" rx="11" ry="3" fill="#a3a7ae"/><path d="M12 28c2 10 10 13 20 13s18-3 20-13z" fill="#cfd3d8"/><ellipse cx="32" cy="28" rx="20" ry="6.4" fill="#e3e6ea"/><ellipse cx="32" cy="28.6" rx="16.6" ry="4.6" fill="#7cc4e8"/><path d="M24 28q3-2 6 0M36 29q3-2 6 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".7"/><ellipse cx="42" cy="20" rx="5" ry="4" fill="#6aa7e0"/><path d="M46 19l5 1.6-5 1.4z" fill="#ff9d3a"/><circle cx="43.6" cy="18.6" r="1" fill="${INK}"/>`,
+  rock_garden: shadow(24) + `<ellipse cx="32" cy="46" rx="27" ry="13" fill="#e8d9b8"/><path d="M10 44q22-8 44 0M13 50q19-7 38 0" fill="none" stroke="#cdb98f" stroke-width="1.8"/>` + [[22, 40, 10, 8, '#8f959c'], [38, 36, 9, 7, '#a4a9b0'], [44, 48, 7, 5, '#8f959c']].map(([x, y, rx, ry, c]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="${x - 2}" cy="${y - 2}" rx="${rx * .55}" ry="${ry * .5}" fill="#fff" opacity=".25"/>`).join('') + `<circle cx="14" cy="38" r="3.4" fill="#4fae5e"/><circle cx="17" cy="36" r="2.6" fill="#7acb7a"/>`,
+  mushrooms: grass(24) + [[20, 44, 9, '#e5534b'], [38, 46, 11, '#e5534b'], [30, 36, 7, '#f08a2c'], [48, 38, 6, '#e5534b']].map(([x, y, r, c]) => `<rect x="${x - r * .28}" y="${y}" width="${r * .56}" height="${r * .9}" rx="${r * .2}" fill="#f4ead2"/><path d="M${x - r} ${y + 1}a${r} ${r * .9} 0 0 1 ${r * 2} 0z" fill="${c}"/>` + dots([[x - r * .4, y - r * .35], [x + r * .35, y - r * .25], [x, y - r * .65]], r * .16, '#fff', .9)).join(''),
+  bonsai: shadow(16) + `<path d="M18 46h28l-3 11H21z" fill="#6aa7e0"/><rect x="16" y="43" width="32" height="5" rx="2" fill="#4f88c0"/><path d="M32 44c-2-8 4-10 1-16s-4-4-6-8M33 30c4-2 10-2 12-8" fill="none" stroke="${WOOD_D}" stroke-width="3.6" stroke-linecap="round"/>` + leaf(24, 17, 9, '#3f9a52', '#a8e08a') + leaf(45, 20, 9, '#4fae5e', '#a8e08a') + leaf(33, 24, 7, '#3a8a4c', '#a8e08a'),
+  beehive: shadow(18) + `<path d="M14 56c-2-12 2-24 10-28 2-8 14-8 16 0 8 4 12 16 10 28z" fill="#f0c04a"/><path d="M13 48h38M15 40h34M19 32h26" stroke="#c99a2e" stroke-width="2.6" fill="none"/><ellipse cx="32" cy="48" rx="6" ry="6.4" fill="#5c3a20"/><path d="M20 56l-2 3h28l-2-3" fill="${WOOD}"/>` + [[48, 22], [54, 30], [12, 28]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.8" fill="#ffd84d"/><path d="M${x - 1} ${y - 1}v2M${x + 1} ${y - 1}v2" stroke="${INK}" stroke-width=".8"/><ellipse cx="${x}" cy="${y - 3}" rx="2.4" ry="1.4" fill="#fff" opacity=".7"/>`).join(''),
+  campfire: shadow(20) + `<ellipse cx="32" cy="52" rx="18" ry="6" fill="#6f6862"/>` + [[16, 50], [24, 54], [36, 54], [46, 50], [22, 46], [42, 46]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.6" fill="#a8a29a"/>`).join('') + `<path d="M20 50l24-8M44 50L20 42" stroke="${WOOD_D}" stroke-width="5" stroke-linecap="round"/><path d="M32 46c-8-4-8-12-2-20 1 4 4 5 5 3 3 4 8 10-3 17z" fill="#ff8a2c"/><path d="M32 46c-4-3-4-8-1-12 2 3 5 5 1 12z" fill="#ffd84d"/>`,
+  // ---- buildings, structures, fun ----
+  gazebo: shadow(26) + `<path d="M6 30L32 6l26 24z" fill="#e8dcc8"/><path d="M6 30L32 6v24z" fill="#fff" opacity=".3"/><path d="M6 30h52v4H6z" fill="#b9a78a"/>` + [12, 24, 40, 52].map(x => `<rect x="${x - 1.6}" y="34" width="3.2" height="22" fill="#fffaf0"/>`).join('') + `<rect x="8" y="52" width="48" height="5" rx="2" fill="#c9bfae"/><path d="M12 44h40" stroke="#fffaf0" stroke-width="2.4"/><circle cx="32" cy="6" r="2.4" fill="#e8c35a"/>`,
+  stone_wall: shadow(26) + stones([[26, 11, [[3, 16], [21, 20], [43, 18]]], [38, 11, [[3, 10], [15, 20], [37, 24]]], [50, 7, [[3, 20], [25, 17], [44, 17]]]], ['#a9a39a', '#b8b2a8', '#9d978e'], 3) + `<path d="M3 26h58" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>`,
+  signpost: shadow(14) + post(29.6, 12, 44, 5, WOOD_D) + `<path d="M14 18h30l6 5-6 5H14z" fill="${WOOD_L}"/><path d="M50 34H22l-6 5 6 5h28z" fill="${WOOD}"/><path d="M19 23h20M26 39h20" stroke="${WOOD_D}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`,
+  lantern: shadow(14) + `<rect x="25" y="52" width="14" height="5" rx="2" fill="#8d9199"/><rect x="29" y="38" width="6" height="15" fill="#a9adb4"/><rect x="22" y="31" width="20" height="8" rx="2" fill="#8d9199"/><rect x="25" y="20" width="14" height="11" fill="#ffe9a0"/><circle cx="32" cy="25" r="9" fill="#ffe27a" opacity=".3"/><path d="M18 20h28l-5-9H23z" fill="#8d9199"/><circle cx="32" cy="9" r="3" fill="#a9adb4"/>`,
+  flagpole: shadow(12) + `<rect x="30" y="8" width="3.4" height="49" rx="1.6" fill="#d6dae0"/><circle cx="31.7" cy="7" r="3" fill="#e8c35a"/><path d="M34 10h22l-6 7 6 7H34z" fill="#e5534b"/><path d="M34 10h22l-3 3.5H34z" fill="#fff" opacity=".35"/><ellipse cx="32" cy="57" rx="7" ry="2.4" fill="#8d9199"/>`,
+  windmill_small: shadow(18) + `<path d="M20 56l5-28h14l5 28z" fill="#e8dcc8"/><path d="M25 28h14l-3-8H28z" fill="#c9674f"/><path d="M32 12l9 8H23z" fill="#a9503c"/><rect x="28" y="44" width="8" height="12" rx="3" fill="${WOOD_D}"/><g transform="rotate(30 32 22)"><rect x="30.6" y="2" width="2.8" height="40" rx="1.2" fill="${WOOD}"/><rect x="12" y="20.6" width="40" height="2.8" rx="1.2" fill="${WOOD}"/><path d="M33 3h8v10h-8zM31 41h-8V31h8zM11 23.6v8h10v-8zM53 20.4v-8H43v8z" fill="#fff" opacity=".85"/></g><circle cx="32" cy="22" r="2.6" fill="${WOOD_D}"/>`,
+  stone_bridge: `<rect x="0" y="12" width="64" height="40" fill="#7cc4e8"/><path d="M0 22q8-4 16 0t16 0 16 0 16 0M0 42q8-4 16 0t16 0 16 0 16 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55"/>` + [10, 18, 26, 34, 42, 50, 58].map((x, k) => `<rect x="${x - 4}" y="14" width="8" height="36" rx="1" fill="${k % 2 ? WOOD : WOOD_L}"/>`).join('') + `<rect x="0" y="9" width="64" height="5" rx="2" fill="${WOOD_D}"/><rect x="0" y="50" width="64" height="5" rx="2" fill="${WOOD_D}"/>` + [4, 20, 36, 52].map(x => `<rect x="${x}" y="5" width="4" height="12" rx="1.4" fill="${WOOD_D}"/><rect x="${x}" y="47" width="4" height="12" rx="1.4" fill="${WOOD_D}"/>`).join(''),
+  arch_gate: shadow(24) + `<rect x="7" y="22" width="7" height="35" rx="1.6" fill="${WOOD_D}"/><rect x="50" y="22" width="7" height="35" rx="1.6" fill="${WOOD_D}"/><path d="M7 26q25-26 50 0" fill="none" stroke="${WOOD}" stroke-width="6.4"/><path d="M16 56V36M24 56V32M32 56V30M40 56V32M48 56V36" stroke="#fffaf0" stroke-width="3.2" stroke-linecap="round" opacity=".9"/>` + dots([[14, 20], [22, 12], [32, 9], [42, 12], [50, 20]], 3, '#ff8fb0') + dots([[18, 15], [38, 10], [46, 16]], 2, '#ffd84d'),
+  doghouse: shadow(22) + `<rect x="10" y="30" width="44" height="26" rx="2" fill="#d98c5f"/><path d="M6 32L32 10l26 22z" fill="#a9503c"/><path d="M6 32L32 10v22z" fill="#fff" opacity=".18"/><path d="M24 56V42a8 8 0 0 1 16 0v14z" fill="#4a3a30"/><rect x="25" y="25" width="14" height="4" rx="1.6" fill="#fff6e8"/><path d="M18 40h2M44 40h2M18 46h2M44 46h2" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><ellipse cx="32" cy="50" rx="5" ry="4" fill="#f4d8b0"/><circle cx="30" cy="48.4" r=".9" fill="${INK}"/><circle cx="34" cy="48.4" r=".9" fill="${INK}"/>`,
+  wheelbarrow: shadow(22) + `<path d="M12 28h34l-6 18H20z" fill="#e5534b"/><path d="M12 28h34l-2 6H14z" fill="#fff" opacity=".2"/><path d="M44 30l14-4M40 46l14 2" stroke="${WOOD_D}" stroke-width="3.4" stroke-linecap="round"/><path d="M20 46l-5 10M38 46l4 10" stroke="${WOOD_D}" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="50" r="7" fill="#4a4247"/><circle cx="48" cy="50" r="3" fill="#a9adb4"/>` + leaf(20, 24, 6, '#4fae5e', '#a8e08a') + `<circle cx="28" cy="22" r="4" fill="#ff8fb0"/><circle cx="36" cy="22" r="4" fill="#ffd84d"/><circle cx="42" cy="25" r="3.4" fill="#b79cff"/><circle cx="28" cy="22" r="1.4" fill="#ffd84d"/>`,
+  hay_cart: shadow(26) + `<path d="M6 28h46l-4 20H10z" fill="${WOOD}"/><path d="M10 34h40M12 41h36" stroke="${WOOD_D}" stroke-width="2" opacity=".7"/><path d="M8 28c4-12 14-16 22-12 8-5 16-2 20 12z" fill="#e8c35a"/><path d="M16 24l3 4M28 20l-2 6M40 22l3 5" stroke="#c99a2e" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="52" r="9" fill="${WOOD_D}"/><circle cx="18" cy="52" r="4" fill="${WOOD_L}"/><circle cx="44" cy="52" r="9" fill="${WOOD_D}"/><circle cx="44" cy="52" r="4" fill="${WOOD_L}"/><path d="M52 40l10-4" stroke="${WOOD_D}" stroke-width="3.6" stroke-linecap="round"/>`,
+  trough: shadow(24) + `<path d="M6 30h52l-4 22H10z" fill="${WOOD}"/><path d="M6 30h52l-1 5H7z" fill="${WOOD_L}"/><rect x="10" y="30" width="44" height="6" fill="#7cc4e8"/><path d="M16 33q4-2 8 0M34 34q4-2 8 0" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M8 40h48M10 47h44" stroke="${WOOD_D}" stroke-width="1.8" opacity=".6"/><rect x="10" y="50" width="4" height="7" fill="${WOOD_D}"/><rect x="50" y="50" width="4" height="7" fill="${WOOD_D}"/>`,
+  clock: shadow(14) + `<rect x="24" y="36" width="16" height="21" rx="2" fill="#c9bfae"/><rect x="21" y="52" width="22" height="5" rx="2" fill="#a99f8e"/><circle cx="32" cy="24" r="17" fill="#e8c35a"/><circle cx="32" cy="24" r="14" fill="#fffaf0"/>` + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => `<path d="M32 12.4v2.4" stroke="${INK}" stroke-width="1.4" transform="rotate(${k * 30} 32 24)"/>`).join('') + `<path d="M32 24V14M32 24l7 4" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="24" r="1.8" fill="#e5534b"/><path d="M26 7l6-5 6 5z" fill="#a9503c"/>`,
+  statue: shadow(16) + `<rect x="18" y="46" width="28" height="11" rx="2" fill="#a9adb4"/><rect x="22" y="40" width="20" height="8" rx="2" fill="#c1c5cb"/><path d="M26 40c-2-8 0-14 4-17-3-1-4-4-3-7 1-4 7-5 10-2 2 3 1 6-1 8 4 3 6 9 4 18z" fill="#dfe2e6"/><path d="M26 40c-2-8 0-14 4-17-3-1-4-4-3-7 1-4 4-5 6-4-3 6-1 12-1 28z" fill="#fff" opacity=".45"/><path d="M36 28l8-8" stroke="#dfe2e6" stroke-width="3.6" stroke-linecap="round"/><path d="M26 52h12" stroke="#8d9199" stroke-width="1.8" stroke-linecap="round"/>`,
+  woodpile: shadow(24) + [[14, 50], [30, 50], [46, 50], [22, 38], [38, 38], [30, 26]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8.6" ry="8" fill="${WOOD_D}"/><ellipse cx="${x}" cy="${y}" rx="6.4" ry="6" fill="${WOOD_L}"/><ellipse cx="${x}" cy="${y}" rx="3.4" ry="3.2" fill="${WOOD}"/><ellipse cx="${x}" cy="${y}" rx="1.2" ry="1.1" fill="${WOOD_D}"/>`).join(''),
+  tent: shadow(26) + `<path d="M4 56L32 8l28 48z" fill="#e5534b"/><path d="M32 8L4 56h20z" fill="#fff" opacity=".2"/><path d="M32 8l-8 48h16z" fill="#fff6e8"/><path d="M32 56V30l-9 26z" fill="#6f4a3a"/><path d="M32 56V30l9 26z" fill="#4a3a30"/><path d="M4 56h56" stroke="#a9503c" stroke-width="3"/><circle cx="32" cy="8" r="2.6" fill="${WOOD_D}"/><path d="M60 56l4 3M4 56l-4 3" stroke="${WOOD_D}" stroke-width="2"/>`,
+  hammock: shadow(26) + `<rect x="6" y="14" width="5" height="43" rx="2" fill="${WOOD_D}"/><rect x="53" y="14" width="5" height="43" rx="2" fill="${WOOD_D}"/><path d="M10 22q22 34 44 0" fill="none" stroke="#fff6e8" stroke-width="2" stroke-dasharray="2 2"/><path d="M9 24q23 32 46 0v6q-23 32-46 0z" fill="#6aa7e0"/><path d="M12 28q20 26 40 0" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M14 34q18 14 36 0" fill="none" stroke="#4f88c0" stroke-width="2.4"/>`,
+  swing: shadow(26) + `<path d="M8 56L18 8h28L56 56" fill="none" stroke="${WOOD_D}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="6" width="36" height="5" rx="2.4" fill="${WOOD}"/><path d="M24 11v30M40 11v30" stroke="#8d9199" stroke-width="1.8"/><rect x="19" y="40" width="26" height="5" rx="2.2" fill="#e5534b"/><path d="M20 54h24" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>`,
+  sandbox: shadow(26) + `<path d="M6 36h52l-6 20H12z" fill="${WOOD}"/><rect x="6" y="30" width="52" height="7" rx="2" fill="${WOOD_L}"/><path d="M10 37h44l-3 12H13z" fill="#f3e2a9"/><path d="M14 42q18-5 36 0" fill="none" stroke="#d6bf86" stroke-width="1.6"/><path d="M40 33l3-8h8l-1 8z" fill="#e5534b"/><path d="M40 33h10" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M20 36c4-8 10-8 12-2z" fill="#e8c35a"/>`,
+  gnome: shadow(12) + `<path d="M21 56c-2-10 0-18 11-20s13 10 11 20z" fill="#4f88c0"/><circle cx="32" cy="34" r="8.6" fill="#f4d8b0"/><path d="M22 36c2 12 18 12 20 0-5 5-15 5-20 0z" fill="#fff"/><path d="M21 33C22 22 28 8 36 3c1 10 4 20 7 30z" fill="#e5534b"/><path d="M21 33h22" stroke="#c43e36" stroke-width="2.4"/><circle cx="32" cy="35" r="2.6" fill="#f0a98a"/><circle cx="28.6" cy="31" r="1" fill="${INK}"/><circle cx="35.4" cy="31" r="1" fill="${INK}"/>`,
+  flamingo: shadow(14) + `<path d="M30 58V38M30 58l4 0" stroke="#ff7ba0" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="32" cy="32" rx="12" ry="9" fill="#ff8fb0"/><path d="M26 28q-12-6-8-16 3-7 10-5" fill="none" stroke="#ff8fb0" stroke-width="5" stroke-linecap="round"/><circle cx="29" cy="8" r="4.4" fill="#ff8fb0"/><path d="M26 7l-6 3 6 2z" fill="#3d3a3f"/><circle cx="29" cy="7.4" r="1" fill="${INK}"/><path d="M38 30q8 2 10 8" fill="none" stroke="#ff6e97" stroke-width="3" stroke-linecap="round"/>`,
+  snowman: shadow(16) + `<circle cx="32" cy="46" r="13" fill="#f5fafd"/><circle cx="32" cy="29" r="10" fill="#fff"/><circle cx="32" cy="15" r="7.4" fill="#f5fafd"/><path d="M26 9h12l-1-7H27z" fill="#3d3a3f"/><rect x="24" y="8" width="16" height="3" rx="1.4" fill="#3d3a3f"/><circle cx="29.6" cy="14" r="1" fill="${INK}"/><circle cx="34.4" cy="14" r="1" fill="${INK}"/><path d="M32 16l6 1.6-6 1.4z" fill="#ff9d3a"/><path d="M24 22q8 4 16 0v3q-8 4-16 0z" fill="#e5534b"/><circle cx="32" cy="32" r="1.4" fill="${INK}"/><circle cx="32" cy="40" r="1.4" fill="${INK}"/><path d="M20 30l-9-5M44 30l9-5" stroke="${WOOD_D}" stroke-width="2.4" stroke-linecap="round"/>`,
+  jack_o_lantern: shadow(18) + `<ellipse cx="32" cy="38" rx="21" ry="17" fill="#f08a2c"/><ellipse cx="20" cy="38" rx="7" ry="16" fill="#d9731b" opacity=".45"/><ellipse cx="44" cy="38" rx="7" ry="16" fill="#d9731b" opacity=".45"/><rect x="29.6" y="16" width="5" height="8" rx="1.8" fill="#5c8a3a"/><path d="M20 32l7 5-8 2zM44 32l-7 5 8 2z" fill="#ffe27a"/><path d="M32 40l-3 5h6z" fill="#ffe27a"/><path d="M18 46q14 10 28 0l-4-3-3 3-3-3-3 3-3-3-3 3-3-3z" fill="#ffe27a"/>`,
+  xmas_tree: shadow(18) + `<rect x="29" y="50" width="6" height="8" rx="1.6" fill="${WOOD_D}"/><path d="M32 4l13 18H19z" fill="#3f9a52"/><path d="M32 14l17 20H15z" fill="#4fae5e"/><path d="M32 26l21 26H11z" fill="#3a8a4c"/>` + [[28, 20, '#e5534b'], [38, 30, '#ffd84d'], [24, 38, '#6aa7e0'], [40, 44, '#ff8fb0'], [30, 46, '#ffd84d']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`).join('') + `<path d="M32 -1l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#ffd84d" transform="translate(0 4)"/>`,
+  // the sand pit and the treasure chest
+  sand: shadow(28) + `<ellipse cx="32" cy="50" rx="27" ry="10" fill="#cbb06f"/><ellipse cx="32" cy="49" rx="24" ry="8" fill="#f3e2a9"/><path d="M8 46c4-12 14-18 24-18s20 6 24 18c-8 5-40 5-48 0z" fill="#f6e7b4"/><path d="M16 44c3-8 9-12 16-12s13 4 16 12z" fill="#fff" opacity=".28"/><rect x="5" y="42" width="54" height="4" rx="2" fill="${WOOD}"/><path d="M14 44v6M32 44v7M50 44v6" stroke="${WOOD_D}" stroke-width="2.6"/><g transform="rotate(16 44 32)"><rect x="42.4" y="8" width="3.4" height="28" rx="1.6" fill="${WOOD_L}"/><rect x="40" y="6" width="8.6" height="3.6" rx="1.8" fill="${WOOD_D}"/><path d="M38.6 36h11.4l-1.8 13h-7.8z" fill="#9aa7b2"/><path d="M38.6 36h5v13h-3.4z" fill="#fff" opacity=".35"/></g><path d="M12 54l1.8 6h8l1.8-6z" fill="#e5534b"/><ellipse cx="17.8" cy="54" rx="6" ry="1.8" fill="#f6e7b4"/>`,
+  chest: shadow(22) + `<path d="M9 32a23 15 0 0 1 46 0v4H9z" fill="#a8683c"/><rect x="9" y="32" width="46" height="23" rx="3" fill="#8a5330"/><path d="M9 32h46v5H9z" fill="#e8b83a"/><rect x="8" y="24" width="7" height="31" rx="2" fill="#e8b83a" opacity=".9"/><rect x="49" y="24" width="7" height="31" rx="2" fill="#e8b83a" opacity=".9"/><path d="M16 26a18 10 0 0 1 32 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.4"/><rect x="27" y="31" width="10" height="12" rx="2.4" fill="#ffd84d"/><circle cx="32" cy="36" r="2.4" fill="#7a4f33"/><rect x="31" y="36" width="2" height="5" fill="#7a4f33"/><path d="M52 12l1.6 3.4 3.4 1.6-3.4 1.6L52 22l-1.6-3.4L47 17l3.4-1.6zM10 14l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fff6c8"/>`,
+});
+// a piece that can be turned (roads, boardwalks, fences...) has the three other ways round as pictures of their own: 'id@1', 'id@2', 'id@3' (quarter turns)
+DECO.forEach(d => { if (d.rot) for (let q = 1; q < 4; q++) ART[d.id + '@' + q] = `<g transform="rotate(${q * 90} 32 32)">${ART[d.id]}</g>`; });
 
 // A few buildings have a part that moves (the windmill's sails, the animals in the pens). That part is cut out of the picture into its own symbol
 // (ART[id + '_x']) and drawn as a second <use> on top, so CSS can turn it or let it breathe (`.cell .mv` in style.css) without touching the rest.
@@ -4798,6 +4966,8 @@ const fmtV = t => fmtMs(t / clock.k);      // remaining game-time -> real time a
 const icoR = (e, b, s) => `<span class="ico"${s ? ` style="--fs:${s}px"` : ''}>${e}${b ? `<small>${b}</small>` : ''}</span>`;
 const ico = (id, s) => icoR(ITEMS[id].e, ITEMS[id].b, s);
 const mico = (m, s) => icoR(MAT[m].e, null, s);
+// the shovel is a newer emoji (2024): a phone that cannot draw it shows the pick instead
+try { const cx = document.createElement('canvas').getContext('2d'); cx.font = '32px sans-serif'; if (Math.abs(cx.measureText('🪏').width - cx.measureText('🪓').width) > 1.5) MAT.shovel.e = '⛏️'; } catch (e) { }
 const matsRow = (list, s) => { const c = new Map(); (list || []).forEach(m => c.set(m, (c.get(m) || 0) + 1)); return [...c].map(([m, q]) => q > 1 ? `<i class="mq">${mico(m, s)}<b>×${q}</b></i>` : mico(m, s)).join(''); };       // the same item shown once with its count
 const coin = n => `<span class="coin">🪙${fmt(n)}</span>`;
 
@@ -4981,10 +5151,10 @@ function scn(R, C) {
   return { cls, st: '', html, ops };
 }
 // trees, bushes and rocks that can be cleared (they sit on top of the ground texture)
-const obOf = i => (OBST[i] && !S.clear[i]) ? OBST[i] : null;
+const obOf = i => obstOf(i);
 function obHtml(i, k, usable) {
   const h = hsh(Math.floor(i / W), i % W);
-  const body = k === 't' ? `<span class="e tree">${['🌳', '🌲'][h % 2]}</span>` : k === 'b' ? '<i class="bush"></i>' : '<span class="e rock">🪨</span>';
+  const body = k === 't' ? `<span class="e tree">${['🌳', '🌲'][h % 2]}</span>` : k === 'c' ? art('chest') : k === 'b' ? '<i class="bush"></i>' : '<span class="e rock">🪨</span>';
   const tool = OBST_TOOL[k];
   return body + (usable && (S.mats[tool] || 0) > 0 ? `<span class="tb">${MAT[tool].e}</span>` : '');
 }
@@ -5061,7 +5231,7 @@ const rgEdges = i => {          // the outline of a region of land that is still
 const rb = (item, n) => `<span class="rb">${ico(item, 13)}${n > 1 ? n : ''}</span>`;
 // where the smoke comes out while a building works: the top of its chimney, in percent of the tile
 const SMOKE = { bakery: [71, 17], grill: [50, 13], smelter: [74, 12], smokehouse: [55, 13] };
-// a sleeping truck, dock, mine or lumber outpost: under a tarp, with a floating 💤 and a small lock
+// a sleeping truck, dock, mine, lumber outpost or sand pit: under a tarp, with a floating 💤 and a small lock
 const SLEEP = '<svg class="tarp" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 59C5 44 13 30 23 26c3-6 15-6 18 0 10 4 18 18 16 33z" fill="#eadcbc"/><path d="M7 59C5 44 13 30 23 26c3-6 15-6 18 0 10 4 18 18 16 33" fill="none" stroke="#c9b389" stroke-width="1.6"/><path d="M20 58C20 46 24 36 27 28M32 58V27M44 58C44 46 40 36 37 28" stroke="#d3c39c" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M8 50q24 6 48 0" stroke="#a97c4c" stroke-width="2" fill="none" stroke-dasharray="2.5 2.2" stroke-linecap="round"/><circle cx="16" cy="53" r="1.6" fill="#a97c4c"/><circle cx="48" cy="53" r="1.6" fill="#a97c4c"/></svg><i class="zz">💤</i><span class="rb lockb">🔒</span>';
 const hbadge = (c, i) => { if (!c.hp) return ''; const st = helperStuck(c), g = ui.hgot[i] && ui.hgot[i].until > Date.now(); return `<span class="hb${st ? ' stuck' : ''}${g ? ' got' : ''}">${st ? '⚠️' : '👷'}</span>`; };
 const rbOp = (item, n) => ['rb', ITEMS[item].e, n, 0];
@@ -5069,7 +5239,7 @@ const hbOps = (c, i) => { if (!c.hp) return []; const st = helperStuck(c); retur
 const SLEEPOPS = [['tarp'], ['zz'], ['rb', '🔒', 1, 2]];
 function obOps(i, k, usable) {
   const h = hsh(Math.floor(i / W), i % W), tool = OBST_TOOL[k];
-  const body = k === 't' ? ['e', ['🌳', '🌲'][h % 2], .92] : k === 'b' ? ['bush'] : ['e', '🪨', .66];
+  const body = k === 't' ? ['e', ['🌳', '🌲'][h % 2], .92] : k === 'c' ? ['art', 'chest', .86] : k === 'b' ? ['bush'] : ['e', '🪨', .66];
   return [body].concat(usable && (S.mats[tool] || 0) > 0 ? [['tb', MAT[tool].e]] : []);
 }
 function renderCell(i) {
@@ -5081,6 +5251,7 @@ function renderCell(i) {
   if (!edge && !S.open[i]) {
     cls += ' lock ' + tr.cls + rgEdges(i); html = tr.html; ops.push(...tr.ops);
     if (ob) { cls += ' lone'; html += obHtml(i, ob, false); ops.push(...obOps(i, ob, false)); }
+    if (PLOT_DECO[i] && !S.plotGot[i]) { const pd = DECO_BY[PLOT_DECO[i]]; cls += ' pd'; html += art(pd.id); ops.push(['art', pd.id, pd.cat === 'path' ? 1 : .96]); }          // a decoration stands on this plot: it is yours when the plot is unlocked
     if (tileExpandable(i)) {            // a region next to your land: the price of the whole region is written on one of its tiles
       const rg = regionOf(i), q = rg.cost, can = hasMats(q), wk = (ui.wk || (ui.wk = wakeMap()))[rg.id] || []; cls += ' exp' + (can ? ' can' : '') + (wk.length ? ' wkr' : '');
       if (rg.chip === i) html += `<span class="cost ${can ? 'ok' : 'far'}${wk.length ? ' wk' : ''}">` + (wk.length ? `<b class="wkb" title="Wakes the ${wk.join(', ')}">${wk.map(k => bico(k, 15)).join('')}</b>` : '') + LAND.filter(m => q[m] > 0).map(m => `<i class="${S.mats[m] >= q[m] ? '' : 'no'}">${MAT[m].e}<b>${q[m]}</b></i>`).join('') + '</span>';
@@ -5128,7 +5299,7 @@ function renderCell(i) {
       html = art(k) + '<i class="pb"><b></b></i>'; pr = u / cp; ops.push(['art', k, .92]);
       break;
     }
-    case 'deco': cls += ' deco'; html = art(c.id); ops.push(['art', c.id, .96]); break;
+    case 'deco': { const pth = DECO_BY[c.id].cat === 'path', ai = c.id + (c.r ? '@' + c.r : ''); cls += pth ? ' deco dpath' : ' deco'; html = art(ai); ops.push(['art', ai, pth ? 1 : .96]); break; }
     case 'seed': cls += ' bld'; st = `--c1:${SEEDMAKER.c1};--c2:${SEEDMAKER.c2}`; html = `${art('seed')}<span class="lv">${S.seedLvl}</span>${hbadge(c, i)}`; ops.push(['art', 'seed', .92], ['lv', S.seedLvl], ...hbOps(c, i)); break;
     case 'market': cls += ' fx'; html = art('market'); ops.push(['art', 'market', .92]); break;
     case 'house': cls += ' fx house'; html = `${art('house')}<span class="lv">${S.job.r}</span>`; ops.push(['art', 'house', .92], ['lv', S.job.r]); break;
@@ -5426,17 +5597,17 @@ const HINTS = {
   bld: 'Tap a recipe to queue it. Finished items wait in their slots until you collect them: tap a slot, 📥, or the 📥 button on the map for every building at once. The building works on one item at a time. Each upgrade unlocks the next recipe (it adds no slot) and is shown once you can make every ingredient for it. A building starts with two queue slots: buy more with ➕, up to ten. Each costs 1,000 coins times the slots the building has now.',
   seed: 'Each upgrade unlocks the next seed, tree seeds included. Seeds cost 1 coin per minute of growth and are planted as you buy them. A tree seed grows a tree in a field.',
   pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like.',
-  obst: 'Clear it to build here. Trees need a saw 🪚, bushes an axe 🪓 and rocks a bomb 💣, nothing else will do. A tree gives 2 🪵 wood and a bush 1 (to the barn). The saws, axes and bombs come from truck and boat orders. Only land you have unlocked can be cleared.',
+  obst: 'Clear it to build here. Trees need a saw 🪚, bushes an axe 🪓, rocks a bomb 💣 and treasure chests a shovel 🪏, nothing else will do. A tree gives 2 🪵 wood and a bush 1 (to the barn). A chest holds coins, two expansion items or a decoration. Chests turn up now and then on free land you have unlocked (at most three at a time). The tools come from truck and boat orders. Only land you have unlocked can be cleared.',
   tree: 'This tree keeps its field and bears fruit again and again. Tap it when it is ripe. Cut it down with a saw to get the field back and 2 🪵 wood.',
   truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay 3x the base value of the items, plus the expansion items shown on the order: the first slot pays 1, the second 2, and so on up to 9 in the last one (never more than three kinds). Each slot aims for twice the coins of the one before, from about 🪙50 up to about 🪙12,800, so the later slots are worth the most; an order may ask for any amount, however much your stores hold. Deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. A delivery brings the next order at once. The bin skips an order: a new one arrives after 5 minutes for every slot the truck has, and it never asks for or pays any of the items of the order you skipped. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 9. It also needs enough variety: you must be able to make at least 2 different products for the second slot, 6 for the third, 8 for the fourth, and then twice the number of the slot: 10 for the fifth, 12, 14, 16, and 18 for the ninth.',
-  boat: 'The dock stands in the river and works once the field tile next to it is unlocked. It stays where it is. The boat arrives once you have 5 production buildings (factories and animal pens, not the agricultural center). It docks for a few hours. Load a crate with the items it asks for. When the boat sails, every loaded crate pays 2x its base price plus the three expansion items shown on it. Load every crate and the 🎁 bonus is paid too: 6x the base prices of everything the six crates ask for, and three glass.',
-  deco: 'Hold a decoration to move it, or pack it up to keep it for later. Packed up and gifted ones wait in the Build menu under 🌻.',
+  boat: 'The dock stands in the river and works once the field tile next to it is unlocked. It stays where it is. The boat arrives once you have 5 production buildings (factories and animal pens, not the agricultural center). It docks for a few hours. Load a crate with the items it asks for. When the boat sails, every loaded crate pays 2x its base price plus the three expansion items shown on it. Each crate asks for just one kind of item, a tenth of what the silo (crops) or the barn (everything else) holds, so the crates grow as you upgrade your storage. Load every crate and the 🎁 bonus is paid too: 6x the base prices of everything the six crates ask for, and three random expansion items.',
+  deco: 'Hold a decoration to move it, or store it to keep it for later: stored and gifted ones wait in the Build menu under 📦 Decoration storage, and you can put them down again for free. Roads, boardwalks, fences and bridges can be turned with ⟳. Some decorations stand on plots of land that are still locked: unlock the plot and the decoration is yours.',
   folk: 'Your neighbours send the truck orders. Every delivery earns that neighbour a heart-point, and each of the four hearts brings a gift of their own: coins, expansion items, a decoration, a pet or a title.',
   helper: 'A helper keeps this place busy, also while you are away. Set how many slots each recipe may fill (the total can stay below the slots). Whenever a slot is free and the ingredients are in your stores, the helper starts that recipe and pays half the coin gain of it: (item value − ingredient values) ÷ 2, rounded up. It also puts every finished item of the place (yours too) into the barn or silo. If that store is full the item stays ready in its slot and the helper tries again later; you see ⚠️ then. Lowering a plan never cancels what is already under way. Crops: the seed counts as the ingredient.',
-  out: 'This outpost stands out on the scenery (the mine in the mountains, the lumber outpost in the forest) and works once the field tile next to it is unlocked. It stays where it is. Hand in the materials shown, wait, then collect. The goods go to the barn. Orders do not ask for them and the shop does not sell them, but you can sell them there, or smelt the ore and coal into ingots and build with wood. The mine turns a 💣 into 3 rolls of ⚫ coal 40%, 🥇 gold ore 30%, 🥈 silver ore 20% and 💠 platinum ore 10%; the rolls are made when you collect. The lumber outpost turns one each of 🔨📜📍🪓🪚 into 10 🌲 wood. Hold it to move it.',
+  out: 'This outpost stands out on the scenery (the mine in the mountains, the lumber outpost in the forest, the sand pit on the sandy shore) and works once the field tile next to it is unlocked. It stays where it is. Hand in the materials shown, wait, then collect. The goods go to the barn. Orders do not ask for them and the shop does not sell them, but you can sell them there, or smelt the ore and coal into ingots and build with wood. The mine turns a 💣 into 3 rolls of ⚫ coal 40%, 🥇 gold ore 30%, 🥈 silver ore 20% and 💠 platinum ore 10%; the rolls are made when you collect. The lumber outpost turns one each of 🔨📜📍🪓🪚 into 10 🌲 wood. The sand pit, on the sandy shore of the river, turns one each of 🔨📜📍🪏 into 4 🏖️ sand, which the smelter makes into glass.',
   market: 'Sell any item for 1x its base value, or buy anything you can make for 10x.',
   house: `Your remote freelancing job: click ⌨️ to work (on a computer almost any key works too, apart from the ones that already do something, like + and − for the zoom or Esc). Every ${JOB.clicks} clicks finish a task, and a task pays coins by your rank (rank 1: 🪙1, rank 2: 🪙2, and so on up to 🪙${JOB.max}). A promotion takes more tasks each time: ${Array.from({ length: JOB.max - 1 }, (_, k) => jobNeed(k + 1)).join(', ')} tasks at ranks 1 to ${JOB.max - 1}. Stay away from the desk and your rank slips by one, and every slip restarts the clock: rank 2 slips after ${jobHours(2)}, ${[3, 4, 5, 6, 7, 8, 9, 10].map(r => `rank ${r} after ${jobHours(r)}`).join(', ')}. Rank 1 cannot slip. The farmhouse can be moved like any other building.`,
-  storage: 'The silo holds crops, the barn holds everything else. Upgrade with 🔩 bolts, 🪟 glass and 🪵 wood. Wood comes from clearing trees and bushes and from the lumber outpost. Bolts: the last smelter upgrade lets it turn 1 silver ingot into 3 🔩 in an hour. Glass: a boat with every crate loaded brings 3 🪟. Truck and boat orders bring bolts and glass too.'
+  storage: 'The silo holds crops, the barn holds everything else. Level N takes N 🔩 bolts, N 🪟 glass and N 🪵 wood. Wood comes from clearing trees and bushes and from the lumber outpost. Bolts: the smelter\'s fourth upgrade lets it turn 1 silver ingot into 3 🔩 in an hour. Glass: its fifth upgrade turns 2 🏖️ sand and 1 coal into 2 🪟 in 45 minutes (the sand comes from the sand pit). Truck and boat orders bring bolts, glass and other expansion items too.'
 };
 const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>💰</b><span>Item value = the value of its ingredients + 1 coin for every 5 minutes it takes to make (rounded up). A crop or fruit counts its seed, 1 coin per growth minute, as its ingredient, so it is worth its growth minutes + 1 ÷ 5 of them. The mine and lumber goods have values of their own.</span></div>
@@ -5455,7 +5626,7 @@ const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>👷</b><span>Hire a helper at a building or the Agricultural center. A production building gets one once all ten of its slots are bought, for 🪙10,000; an animal pen or the Agricultural center for 🪙50,000. The price is the same for every one, however many helpers you have. It starts recipes for you, also while you are away, and takes half the coin gain of each one.</span></div>
 <div class="hl"><b>🏪</b><span>Roadside shop: sell at 1x, buy at 10x.</span></div>
 <div class="hl"><b>📦</b><span>Materials 🔩🪟📜🔨📍🪓🪚💣 come from truck and boat orders and from neighbours' gifts (nothing drops while you work). They upgrade storage (with some 🪵 wood), open new land and clear it. The smelter, fully upgraded, makes 3 🔩 from a silver ingot, and a full boat brings 3 🪟.</span></div>
-<div class="hl"><b>🔒</b><span>The boat dock (in the river), the mine (in the mountains) and the lumber outpost (in the forest) sit under a tarp until the one field tile next to each is unlocked. That tile is sold on its own for a few 📜🔨📍 once your land reaches it, so unlock your way out to each one. The truck stands on the road right above your market and works from the start. None of the four can be moved.</span></div>
+<div class="hl"><b>🔒</b><span>The boat dock (in the river), the mine (in the mountains), the lumber outpost (in the forest) and the sand pit (on the sandy shore) sit under a tarp until the one field tile next to each is unlocked. That tile is sold on its own for a few 📜🔨📍 once your land reaches it, so unlock your way out to each one. The truck stands on the road right above your market and works from the start. None of the five can be moved.</span></div>
 <div class="hl"><b>🗺️</b><span>Land opens a region at a time. Tap a region at the edge of your land to unlock all of it for the 📜🔨📍 written on it. Regions farther from the start are bigger and cost more. Pinch, scroll with ctrl, or use ＋ － to zoom.</span></div>
 <div class="hl"><b>✥</b><span>Hold a building, field or animal pen to switch move mode on with it picked up, then tap where it goes. Move mode switches itself off after you put down anything but a field, and stays on while you move fields. Hold something again to switch it off sooner. Dropping it on another thing swaps them.</span></div>
 <div class="hl"><b>🪓</b><span>On unlocked land, trees need a saw 🪚, bushes an axe 🪓 and rocks a bomb 💣. Clear a tile before you build on it.</span></div>
@@ -5516,7 +5687,7 @@ function bTile(e) {
   return `<button class="tile ${S.coins < e.cost ? 'poor' : ''} ${e.own ? 'own' : ''}" data-act="pick" data-key="${e.key}">
 ${entryIcon(e, 36)}${e.owned && !dec ? `<i class="cnt">×${e.owned}</i>` : ''}
 <div class="cap">${entryName(e)}</div>
-<div class="sub">${e.own ? '🎁 ×' + e.owned : coin(e.cost)}</div></button>`;
+<div class="sub">${e.own ? '📦 ×' + e.owned : coin(e.cost)}</div></button>`;
 }
 const decorOn = () => countType('bld') + countType('pen') > 0;       // decorations are for sale once there is something to decorate around
 function vBuild() {
@@ -5525,8 +5696,9 @@ function vBuild() {
     const L = cat.filter(e => kinds.includes(e.kind)).sort((a, b) => (a.status === 'available' ? 0 : 1) - (b.status === 'available' ? 0 : 1) || a.cost - b.cost);
     return L.length ? `<div class="sep">${mark}</div><div class="tiles">${L.map(bTile).join('')}</div>` : '';
   };
-  const dec = [...ownedDeco(), ...(decorOn() ? decoEntries() : [])];
-  const decH = dec.length ? `<div class="sep">🌻</div><div class="tiles">${dec.map(bTile).join('')}</div>` : '';
+  const stored = ownedDeco(), shop = decorOn() ? decoEntries() : [];
+  const storH = stored.length ? `<div class="sep">📦 Decoration storage <small>×${stored.reduce((a, e) => a + e.owned, 0)}</small></div><div class="tiles">${stored.map(bTile).join('')}</div>` : '';
+  const decH = storH + DECO_CATS.map(([k, mark, nm]) => { const L = shop.filter(e => DECO_BY[e.id].cat === k); return L.length ? `<div class="sep">${mark} ${nm}</div><div class="tiles">${L.map(bTile).join('')}</div>` : ''; }).join('');
   return head('🏗️', 'Build', null, 'build') + `<div class="body">${sec(['up'], '⬆️')}${sec(['bld'], '🏭')}${sec(['pen'], '🐔')}${sec(['field'], '🟫')}${decH}</div>`;
 }
 
@@ -5604,7 +5776,7 @@ function vDeco() {
   const D = DECO_BY[c.id], more = D.cost > 0 ? S.coins >= D.cost : (S.decorInv[c.id] || 0) > 0;
   return head(bico(c.id, 38), D.name, D.from ? '🎁 ' + D.from : null, 'deco') + `<div class="body"><div class="row">
 <button class="btn green" data-act="another" ${more ? '' : 'disabled'}>➕ ${D.cost > 0 ? coin(D.cost) : '×' + (S.decorInv[c.id] || 0)}</button>
-<button class="btn ghost" data-act="pack">📦 Pack up</button><span class="grow"></span>${moveBtn(i)}</div></div>`;
+${D.rot ? '<button class="btn" data-act="turn" title="Turn">⟳</button>' : ''}<button class="btn ghost" data-act="pack" title="Put it into the decoration storage">📦 Store${(S.decorInv[c.id] || 0) ? ' <small>(' + S.decorInv[c.id] + ' in storage)</small>' : ''}</button><span class="grow"></span>${moveBtn(i)}</div></div>`;
 }
 function vSeed() {
   const u = seedInfo();
@@ -5630,13 +5802,14 @@ function vHelper() {
 <span class="grow"></span>${c.t === 'pen' && slots > SLOTS_SHOWN && tot < slots ? '<button class="btn ghost sm" data-act="planAll" title="Every animal">All</button>' : ''}${tot ? '<button class="btn ghost sm" data-act="planClear" title="Clear">🧹</button>' : ''}</div>${helperStuck(c) ? `<div class="hnote warn">⚠️ ${STORE_E[helperStuck(c)]} full: finished items wait where they are</div>` : ''}${gotNote(i)}${rows}</div>`;
 }
 
-const OB_ICON = { t: '🌳', b: '🌿', o: '🪨' };
+const OB_ICON = { t: '🌳', b: '🌿', o: '🪨', c: '🧰' };
 function vObst() {
   const i = ui.vp.i;
   if (!isBlocked(i)) return vCrops();
-  const k = OBST[i];
+  const k = obstOf(i);
   const t = OBST_TOOL[k], tools = `<button class="btn ${S.mats[t] ? 'red' : ''}" data-act="clear" data-tool="${t}" title="${MAT[t].name}" ${S.mats[t] ? '' : 'disabled'}>${mico(t, 24)}×${S.mats[t] || 0}</button>`;
-  return head(icoR(OB_ICON[k], null, 34), OBST_NAME[k], null, 'obst') + `<div class="body"><div class="big">${OB_ICON[k]}</div><div class="mrow">${tools}${WOOD_FROM[k] ? `<span class="pill sm">→ ${ico('wood', 20)}×${WOOD_FROM[k]}</span>` : ''}</div></div>`;
+  const pic = k === 'c' ? bico('chest', 34) : icoR(OB_ICON[k], null, 34);
+  return head(pic, OBST_NAME[k], null, 'obst') + `<div class="body"><div class="big">${k === 'c' ? bico('chest', 64) : OB_ICON[k]}</div><div class="mrow">${tools}${WOOD_FROM[k] ? `<span class="pill sm">→ ${ico('wood', 20)}×${WOOD_FROM[k]}</span>` : k === 'c' ? '<span class="pill sm">→ 🎁</span>' : ''}</div></div>`;
 }
 function vTree() {
   const i = ui.vp.i, c = S.cells[i];
@@ -5810,10 +5983,10 @@ function viewSig() {
     case 'seed': { const si = findCell('seed'), c = S.cells[si]; return c && c.hp ? planTotal(c) + 'h' + (c.hp.n || 0) + helperStuck(c) + hgotSig(si) : (c && S.coins >= helperCost(c) ? 'y' : 'n') + S.seedLvl; }
     case 'truck': return S.truck.map(s => s.o ? (orderReady(s.o) ? 'r' : 'o') : (n >= s.t ? 'e' : 'w')).join('') + ':' + (() => { const t = truckInfo(); return t.max ? 'm' : t.locked ? 'l' + t.have + '/' + t.need : S.coins >= t.cost ? 'y' : 'n'; })();
     case 'tree': { const c = S.cells[ui.vp.i]; return isTree(c) ? (n >= c.d ? 'r' : 'g') : 'x'; }
-    case 'obst': return isBlocked(ui.vp.i) ? 'o' + (S.mats[OBST_TOOL[OBST[ui.vp.i]]] || 0) : 'x';
+    case 'obst': return isBlocked(ui.vp.i) ? 'o' + (S.mats[OBST_TOOL[obstOf(ui.vp.i)]] || 0) : 'x';
     case 'boat': return S.boat.st + S.boat.crates.filter(x => x.done).length + (n >= S.boat.t) + S.boatOn + ':' + (S.boatOn ? '' : prodCount());
     case 'out': { const c = S.cells[ui.vp.i]; if (!c || c.t !== 'out') return 'x'; const O = OUTPOSTS[c.id]; return (c.job ? (outReady(c) ? 'r' : 'j') : 'i') + (hasMats(O.need) ? 'y' : 'n') + Object.keys(O.need).map(m => S.mats[m]).join(','); }
-    case 'deco': return S.cells[ui.vp.i] ? 'd' : 'x';
+    case 'deco': { const c = S.cells[ui.vp.i]; return c ? 'd' + (c.r | 0) + ':' + (S.decorInv[c.id] || 0) : 'x'; }
     case 'house': return String(S.job.r);
     case 'helper': { const c = S.cells[ui.vp.i]; if (!c || !c.hp) return 'x'; return JSON.stringify(c.hp.al) + JSON.stringify(helperRuns(c)) + helperSlots(c) + ':' + (c.hp.n || 0) + helperStuck(c) + hgotSig(ui.vp.i); }
     case 'folk': return S.pets.length + ':' + S.titles.length + ':' + FOLK.map(f => (S.folk[f.id] || { n: 0 }).n).join(',');
@@ -5832,7 +6005,7 @@ function relBounce(i) {              // a building bounces back up when you let 
   const el = cellEls[i]; if (!el || reduceMotion()) return;
   el.dataset.rel = '1'; clearTimeout(el._rb); el._rb = setTimeout(() => { delete el.dataset.rel; }, 400);
 }
-function dormantHint(i) {          // the truck, the boat dock, the mine or the lumber outpost was tapped before a tile next to it is unlocked
+function dormantHint(i) {          // the truck, the boat dock, the mine, the lumber outpost or the sand pit was tapped before a tile next to it is unlocked
   const c = S.cells[i], id = c.t === 'out' ? c.id : c.t;
   fx('error'); shake(cellEls[i]);
   toast(`<span>${bico(id, 24)} 🔒 Unlock the land next to it first</span>`, 2200, 'f');
@@ -6001,7 +6174,9 @@ function unlockTile(i) {          // tap any tile of a region at the edge of you
     return;
   }
   r.tiles.forEach((j, n) => float(j, '✨', (n % 6) * 70 + Math.floor(n / 6) * 120)); fx('unlock', regionOf(i).chip, 8);
-  toast(`🗺️ <span>+${r.tiles.length}</span>`, 1300, 'f'); commit();
+  toast(`🗺️ <span>+${r.tiles.length}</span>`, 1300, 'f');
+  (r.found || []).forEach(f => { float(f.i, '🎁', 300); toast(`<span>🎁 ${bico(f.id, 26)} <b>${DECO_BY[f.id].name}</b>${f.stored ? ' · 📦' : ''}</span>`, 3600, 'f'); });
+  commit();
   unlockFx(r.tiles, i);
 }
 /* the new land comes to life: the fog lifts tile by tile, starting at the tapped one, then fence posts and rails pop up along the new border and fade again */
@@ -6330,6 +6505,7 @@ function act(a, el) {
     case 'mclose': closeModal(); break;
     case 'work': if (performance.now() - (ui.workEcho || -1e9) > 700) workClick(el); break;       // (the click that follows a press already counted is not counted again)
     case 'another': { const c = S.cells[ui.vp.i]; if (!c || c.t !== 'deco') return; const e = S.decorInv[c.id] > 0 ? ownedDeco().find(x => x.id === c.id) : decoEntries().find(x => x.id === c.id); if (e) startPlace(e); break; }
+    case 'turn': { const i = ui.vp.i, r = actRotate(i); if (!r.ok) return; fx('place', i); commit(); break; }
     case 'pack': { const i = ui.vp.i, r = actPack(i); if (!r.ok) return; fx('pack', i); float(i, '📦'); closeView(); commit(); break; }
     case 'title': actTitle(S.titles[+d.k] || ''); commit(); break;
     case 'wx': showWeather(); break;
@@ -6356,7 +6532,7 @@ function act(a, el) {
       float(i, Object.entries(r.got).map(([k, q]) => `+${q}${ico(k, 16)}`).join(' '));
       fx('collect', i, 5); commit(); break;
     }
-    case 'clear': { const i = ui.vp.i, r = actClear(i, d.tool); if (!r.ok) return fail(r); float(i, mico(d.tool, 18)); float(i, '✨', 200); woodFx(i, r); fx('place', i); closeView(); commit(); break; }
+    case 'clear': { const i = ui.vp.i, r = actClear(i, d.tool); if (!r.ok) return fail(r); float(i, mico(d.tool, 18)); float(i, '✨', 200); woodFx(i, r); fx('place', i); closeView(); if (r.loot) { float(i, '🎁', 400); toast(`<span>🧰 ${rwIco(r.loot, 24)} <b>${rwName(r.loot)}</b></span>`, 3200, 'f'); } commit(); break; }
     case 'coins1k': S.coins += 1000; toast('+🪙1000', 900, 'coinfx'); commit(); break;
     case 'seedUp': { const r = withUnlocks(() => actSeedUp()); if (!r.ok) return fail(r); const i = findCell('seed'); if (i >= 0) float(i, '⬆️'); commit(); break; }
     case 'plantAll': { if (!seedPicked()) return; const r = actPlantAll(ui.brush); if (!r.ok) return fail({ why: r.why || 'coins' }); toast(`${ico(ui.brush, 18)}×${r.n}`, 900, 'g'); ui.brush = null; commit(); break; }
