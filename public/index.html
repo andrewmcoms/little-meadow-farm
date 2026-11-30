@@ -896,7 +896,6 @@ bld('bakery', 'Bakery', '🥐', '#f7c99a', '#e69c5c', [
   ['apple_pie', 'Apple Pie', '🥧', '🍎', 90, { apple: 3, butter: 1, sugar: 1, bread: 1 }],
   ['cake', 'Berry Cake', '🍰', null, 120, { strawberry: 2, egg: 2, butter: 1, sugar: 2 }],
   ['pizza', 'Pizza', '🍕', null, 60, { bread: 1, tomato: 2, cheese: 1, bacon: 1 }],
-  ['pancakes', 'Pancakes', '🥞', null, 45, { wheat: 2, egg: 1, milk: 1, syrup: 1 }],
   ['doughnut', 'Jam Doughnut', '🍩', null, 75, { bread: 1, strawberry_jam: 1, sugar: 1 }],
   ['birthday_cake', 'Birthday Cake', '🎂', null, 180, { cake: 1, ice_cream: 1, caramel: 1 }]
 ]);
@@ -959,15 +958,17 @@ const MAT_IDS = Object.keys(MAT);
 
 // ---- The mine and the lumber outpost ----
 // Each one turns expansion materials into goods that sell at the market. The goods are raw items (no ingredients), so their base prices are set here.
-// A material is worth MAT_COIN coins: a neighbour's small thank-you is either 60 coins or one material, so that is the game's own exchange rate.
+// (MAT_COIN is the old exchange rate between coins and a material; a material is worth about 1000 coins now, see below. Nothing uses it any more but the comment on a neighbour's thank-you.)
 const MAT_COIN = 60;
-const ORE_TABLE = [['coal', 52], ['gold', 24], ['silver', 16], ['platinum', 8]];       // the mine: the chance, in percent, of what each of the 3 rolls brings up (every ore is smelted with a coal, so coal comes up at least as often as all the ores together: 52 against 24 + 16 + 8 = 48)
-Object.assign(RAW_BASE, { coal: 15, gold: 75, silver: 40, platinum: 150, wood: 70, sand: 120 });
-// Mine: 1 bomb -> 3 rolls. Average per roll = .52 x 15 + .24 x 75 + .16 x 40 + .08 x 150 = 44.2 coins, so a bomb (60) brings in 132.6 on average: 2.2 times its value.
-// Lumber outpost: a hammer, a deed, a stake, an axe and a saw (5 x 60 = 300) -> 10 wood at 70 = 700: 2.3 times their value.
-// Sand pit: a hammer, a deed, a stake and a shovel (4 x 60 = 240) -> 4 sand at 120 = 480: 2 times their value. Sand is only for the smelter's glass (sand + coal), which is how glass is made now.
+const ORE_TABLE = [['coal', 52], ['silver', 24], ['gold', 16], ['platinum', 8]];       // the mine: the chance, in percent, of what each of the 5 rolls brings up (every ore is smelted with a coal, so coal comes up at least as often as all the ores together: 52 against 24 + 16 + 8 = 48; silver is the commonest ore since 2026-11-30, it used to be gold)
+Object.assign(RAW_BASE, { coal: 98, silver: 213, gold: 319, platinum: 638, wood: 501, sand: 1001 });
+// Every material (bolt, glass, bomb, deed, mallet, stake, axe, saw, shovel) is worth about 1000 coins (the user, 2026-11-30); materials cannot be bought or sold, so this only shows in what the recipes that make or use them cost.
+// Ores are priced in inverse proportion to their chance (price x chance is the same, about 51, for each of the four): coal 98 = 51 / .52, silver 213 = 51 / .24, gold 319 = 51 / .16, platinum 638 = 51 / .08.
+// The bolt recipe fixes the level: 3 silver ingots (silver 213 + coal 98 + 13 for the hour in the smelter = 324 each) + 20 for the hour and a half = 992 for 1 bolt.
+// Mine: 1 bomb (about 1000) -> 5 rolls. Average per roll = .52 x 98 + .24 x 213 + .16 x 319 + .08 x 638 = 204.2, so a run brings 1021: the bomb plus 20 for the hour and a half the run takes, which is exactly what the price rule says (ingredients + time fee).
+// Lumber outpost: a mallet, a deed, a stake, an axe and a saw (5 x 1000) + 7 for the half hour -> 10 wood at 501 = 5007. Sand pit: a mallet, a deed, a stake and a shovel (4 x 1000) + 5 for the 20 minutes -> 4 sand at 1001 = 4005. Sand is only for the smelter's glass (2 sand + coal, so 2120 for 2 glass).
 const OUTPOSTS = {
-  mine: { id: 'mine', name: 'Mine', e: '⛏️', min: 20, need: { bomb: 1 }, rolls: 3, table: ORE_TABLE, c1: '#ecebe6', c2: '#cdc8bd' },
+  mine: { id: 'mine', name: 'Mine', e: '⛏️', min: 90, need: { bomb: 1 }, rolls: 5, table: ORE_TABLE, c1: '#ecebe6', c2: '#cdc8bd' },
   lumber: { id: 'lumber', name: 'Lumber Outpost', e: '🪵', min: 30, need: { mallet: 1, deed: 1, stake: 1, axe: 1, saw: 1 }, give: { wood: 10 }, c1: '#e8f1d6', c2: '#c8dca6' },
   sand: { id: 'sand', name: 'Sand Pit', e: '🏖️', min: 20, need: { mallet: 1, deed: 1, stake: 1, shovel: 1 }, give: { sand: 4 }, c1: '#f6ecc8', c2: '#e4d19a' }
 };
@@ -982,15 +983,15 @@ const WOOD_FROM = { t: 2, b: 1 };        // clearing a tree (or cutting down a f
 // ---- Workshops that use the wood, coal and ores (and the goods of the other buildings) ----
 // Ingots have their own pictures (a bar of each metal, see the @ icons in art.js). Every recipe is worth at least what goes into it, like all the others (see price() in logic.js).
 bld('smelter', 'Smelter', '🔥', '#f8d9c6', '#e39b72', [
-  ['silver_ingot', 'Silver Ingot', '@silver_ingot', null, 120, { silver: 1, coal: 1 }],
-  ['gold_ingot', 'Gold Ingot', '@gold_ingot', null, 240, { gold: 1, coal: 1 }],
-  ['platinum_ingot', 'Platinum Ingot', '@platinum_ingot', null, 360, { platinum: 1, coal: 1 }],
-  ['bolts', 'Bolts', '🔩', null, 120, { silver_ingot: 1 }],
+  ['silver_ingot', 'Silver Ingot', '@silver_ingot', null, 60, { silver: 1, coal: 1 }],
+  ['gold_ingot', 'Gold Ingot', '@gold_ingot', null, 120, { gold: 1, coal: 1 }],
+  ['platinum_ingot', 'Platinum Ingot', '@platinum_ingot', null, 180, { platinum: 1, coal: 1 }],
+  ['bolts', 'Bolt', '🔩', null, 90, { silver_ingot: 3 }],
   ['glass', 'Glass', '🪟', null, 90, { sand: 2, coal: 1 }]
 ]);
-// Bolts: the smelter's last upgrade (level 4, `last` keeps it after the others whatever it is worth): 1 silver ingot -> 3 bolts in two hours. The 3 bolts go to the toolbox (a material, not an item for the barn),
+// Bolts: the smelter's fourth upgrade (level 4, `last` keeps it after the others whatever it is worth): 3 silver ingots -> 1 bolt in an hour and a half (it was 1 ingot -> 3 bolts in two hours until 2026-11-30). The bolt goes to the toolbox (a material, not an item for the barn),
 // see payJob in logic.js. Its price (ingredient x time, like every recipe) is only used for what the upgrade costs; orders, the shop and helpers never touch bolts.
-ITEMS.bolts.mat = 'bolt'; ITEMS.bolts.n = 3; ITEMS.bolts.last = true;
+ITEMS.bolts.mat = 'bolt'; ITEMS.bolts.n = 1; ITEMS.bolts.last = true;
 // Glass: the smelter's fifth upgrade: 2 sand + 1 coal -> 2 glass in an hour and a half, into the toolbox too (it is what the storage upgrades take besides bolts and wood).
 ITEMS.glass.mat = 'glass'; ITEMS.glass.n = 2; ITEMS.glass.last = true;
 bld('carpenter', 'Carpenter', '🪚', '#f3dfc4', '#d1a06a', [
@@ -1022,22 +1023,19 @@ bld('smokehouse', 'Smokehouse', '🏚️', '#e8dcd2', '#ad9382', [
   ['stew', 'Hearty Stew', '🍲', null, 120, { bacon: 2, carrot: 2, potato: 1, wood: 1 }],
   ['charcuterie', 'Charcuterie Board', '🥩', '💨', 180, { smoked_ham: 1, smoked_cheese: 1, smoked_sausage: 1 }]
 ]);
+// The jeweler makes everything in silver, gold and platinum (it and the silversmith were one building each until 2026-11-30; the recipes with the same ingredients as another one are gone). A recipe takes at least as long as the smelter needs for its ingots
+// (60 minutes for a silver ingot, 120 for a gold one, 180 for a platinum one), so one smelter can always keep the jeweler busy.
 bld('jeweler', 'Jeweler', '💍', '#d9f1f4', '#7ec7d2', [
   ['silver_ring', 'Silver Ring', '💍', '🥈', 90, { silver_ingot: 1 }],
-  ['silver_necklace', 'Silver Necklace', '📿', '🥈', 150, { silver_ingot: 2 }],
   ['gold_ring', 'Gold Ring', '💍', '🥇', 150, { gold_ingot: 1 }],
+  ['silver_necklace', 'Silver Necklace', '📿', '🥈', 150, { silver_ingot: 2 }],
   ['watch', 'Watch', '⌚', null, 180, { silver_ingot: 1, gold_ingot: 1 }],
   ['platinum_ring', 'Platinum Ring', '💍', '💠', 180, { platinum_ingot: 1 }],
-  ['crown', 'Crown', '👑', null, 300, { gold_ingot: 2, platinum_ingot: 1 }]
-]);
-bld('silversmith', 'Silversmith', '🍴', '#e6edf6', '#a3b6cf', [
-  ['spoon', 'Silver Spoon', '🥄', null, 60, { silver_ingot: 1 }],
-  ['candlestick', 'Candlestick', '🕯️', null, 90, { silver_ingot: 2 }],
-  ['cutlery', 'Cutlery Set', '🍴', null, 75, { silver_ingot: 2, wood: 1 }],
-  ['platter', 'Silver Platter', '🍽️', null, 120, { silver_ingot: 3 }],
-  ['bell', 'Gold Bell', '🔔', null, 90, { gold_ingot: 1 }],
-  ['medal', 'Medal', '🏅', null, 90, { gold_ingot: 1, silver_ingot: 1 }],
-  ['trophy', 'Trophy', '🏆', null, 150, { gold_ingot: 2, wood: 1 }]
+  ['platter', 'Silver Platter', '🍽️', null, 180, { silver_ingot: 3 }],
+  ['cutlery', 'Cutlery Set', '🍴', null, 120, { silver_ingot: 2, wood: 1 }],
+  ['tiara', 'Tiara', '👸', '💠', 300, { gold_ingot: 1, platinum_ingot: 1 }],
+  ['trophy', 'Trophy', '🏆', null, 240, { gold_ingot: 2, wood: 1 }],
+  ['crown', 'Crown', '👑', null, 420, { gold_ingot: 2, platinum_ingot: 1 }]
 ]);
 bld('luthier', 'Instrument Maker', '🎻', '#f6dccb', '#cf8d66', [
   ['drum', 'Drum', '🥁', null, 45, { wood: 1, wool: 1 }],
@@ -1495,6 +1493,28 @@ const REC_V4 = {
   silversmith: ['spoon', 'bell', 'candlestick', 'medal', 'cutlery', 'platter', 'trophy'],
   luthier: ['drum', 'trumpet', 'saxophone', 'violin', 'guitar', 'piano']
 };
+// the order recipes were unlocked in until the jeweler and the silversmith became one building and the ore, sand and wood prices changed (saves with `pv` 5; every building, since the wood and ore prices moved most orders). The silversmith (gone) is listed too
+const REC_V5 = {
+  bakery: ['bread', 'corn_bread', 'carrot_pie', 'cookie', 'pancakes', 'doughnut', 'apple_pie', 'pumpkin_pie', 'cake', 'pizza', 'birthday_cake'],
+  dairy: ['butter', 'cheese', 'ice_cream', 'sundae'],
+  sugar: ['sugar', 'syrup', 'caramel', 'lollipop', 'candy_apple'],
+  popcorn: ['popcorn', 'butter_popcorn', 'caramel_popcorn'],
+  jam: ['strawberry_jam', 'apple_jam', 'cherry_jam', 'peach_jam', 'marmalade'],
+  juice: ['carrot_juice', 'apple_juice', 'cherry_juice', 'tomato_juice', 'lemonade', 'fruit_punch'],
+  grill: ['hot_dog', 'bacon_eggs', 'burger', 'fries', 'loaded_fries', 'combo_meal'],
+  loom: ['yarn', 'scarf', 'gloves', 'coat'],
+  smelter: ['silver_ingot', 'gold_ingot', 'platinum_ingot', 'bolts', 'glass'],
+  carpenter: ['bucket', 'crate', 'ladder', 'door', 'canoe', 'chair', 'bed'],
+  toys: ['puzzle', 'doll', 'yoyo', 'music_box', 'toy_train', 'teddy', 'kite', 'robot', 'rocking_horse'],
+  smokehouse: ['roasted_peanuts', 'smoked_bacon', 'smoked_sausage', 'smoked_ham', 'smoked_cheese', 'stew', 'charcuterie'],
+  jeweler: ['silver_ring', 'gold_ring', 'silver_necklace', 'watch', 'platinum_ring', 'crown'],
+  silversmith: ['spoon', 'bell', 'candlestick', 'cutlery', 'medal', 'platter', 'trophy'],
+  luthier: ['drum', 'trumpet', 'violin', 'saxophone', 'guitar', 'piano']
+};
+// recipes that are gone count as the recipe with the same ingredients: whatever a save holds of them (stored, queued, asked for by an order) becomes that one. The spoon, bell, candlestick and medal were a ring, a gold ring, a necklace and a watch made in the silversmith; the pancakes were a cookie
+const GONE = { spoon: 'silver_ring', bell: 'gold_ring', candlestick: 'silver_necklace', medal: 'watch', pancakes: 'cookie' };
+// what a silversmith had cost its owner at the old prices, by level (the building, then 20 x the price of each recipe it unlocked): a farm that had both buildings gets this back when they become one
+const OLD_SMITH_COST = [1900, 5260, 8940, 13940, 18940, 24400, 32400];
 // the order recipes were unlocked in before this change (to translate old saves)
 const OLD_REC = {
   bakery: ['bread', 'corn_bread', 'cookie', 'carrot_pie', 'pumpkin_pie', 'apple_pie', 'cake', 'pizza'],
@@ -1543,7 +1563,7 @@ function newGame() {
   DEF.fields.forEach(i => { cells[i] = { t: 'field', crop: null, s: 0, d: 0 }; });
   const mats = {}; MAT_IDS.forEach(m => mats[m] = 0);
   return {
-    v: 7, lv: 3, pv: 5, t: now(), rt: Date.now(), spd: clock.k, flat: true, boatOn: false, clear: {}, chests: {}, chestT: now() + ms(120), plotGot: {}, coins: 150, mats, inv: {}, st: { silo: 0, barn: 0 }, seedLvl: 1,
+    v: 7, lv: 3, pv: 6, t: now(), rt: Date.now(), spd: clock.k, flat: true, boatOn: false, clear: {}, chests: {}, chestT: now() + ms(120), plotGot: {}, coins: 150, mats, inv: {}, st: { silo: 0, barn: 0 }, seedLvl: 1,
     open, cells, truck: Array.from({ length: TRUCK_START }, () => ({ o: null, t: 0 })),
     boat: { st: 'away', t: 0, crates: [] }, boatReport: null, seen: 0,
     name: NAME0, named: false, title: '', titles: [], folk: {}, pets: [], decorInv: {}, daily: { d: '', streak: 0, best: 0 }, ht: now(),
@@ -1668,7 +1688,7 @@ function adoptState(json) {
   let refund = 0;
   s.cells = s.cells.map(c => {
     if (!c) return c;
-    if (c.t === 'bld' && !BLD[c.id]) { refund += OLD_MILL; return null; }
+    if (c.t === 'bld' && !BLD[c.id] && c.id !== 'silversmith') { refund += OLD_MILL; return null; }          // (the silversmith is merged into the jeweler below)
     if (c.t === 'tree') {
       if (!TREES[c.id]) return null;
       const q = (c.q || []).slice().sort((a, b) => a.d - b.d)[0];
@@ -1676,7 +1696,13 @@ function adoptState(json) {
     }
     return c;
   });
+  Object.keys(GONE).forEach(id => { if (s.inv[id]) s.inv[GONE[id]] = (s.inv[GONE[id]] || 0) + s.inv[id]; delete s.inv[id]; });          // (a recipe that is gone counts as the one with the same ingredients, see GONE)
   Object.keys(s.inv).forEach(id => { if (!ITEMS[id]) { refund += (OLD_FEED[id] || 0) * s.inv[id]; delete s.inv[id]; } });
+  // recipes that are gone count as the one with the same ingredients (GONE): in the barn, in a queue and on the truck and the boat
+  const goneItems = it => { if (!it || typeof it !== 'object') return it; const r = {}; Object.keys(it).forEach(k => { const t = GONE[k] || k; r[t] = (r[t] || 0) + it[k]; }); return r; };
+  s.cells.forEach(c => { if (c && c.t === 'bld' && Array.isArray(c.q)) c.q.forEach(j => { if (GONE[j.item]) j.item = GONE[j.item]; }); });
+  s.truck.forEach(sl => { if (sl && sl.o) sl.o.items = goneItems(sl.o.items); });
+  if (s.boat && Array.isArray(s.boat.crates)) s.boat.crates.forEach(cr => { cr.items = goneItems(cr.items); });
   const known = it => Object.keys(it || {}).every(id => ITEMS[id]);
   const fixMat = m => m === 'tnt' ? 'bomb' : m === 'tape' ? 'glass' : isReward(m) ? m : pick(MAT_IDS);       // TNT is gone: it counts as a bomb now; duct tape is gone: it counts as glass
   const withMats = (o, n) => { if (!Array.isArray(o.mats)) o.mats = (o.mat ? [o.mat] : []).concat(Array.from({ length: n }, () => pick(MAT_IDS))).slice(0, n); delete o.mat; o.mats = o.mats.map(fixMat); };
@@ -1730,12 +1756,38 @@ function adoptState(json) {
       if (c && c.t === 'pen' && !c.lvl) c.lvl = 3;
     });
   }
-  if ((o.v || 0) >= 4 && (o.pv || 1) < 5) {            // the prices changed (the smooth curve, animal products made of three crops, ingredients + minutes / 5, longer times and more complex recipes): keep every recipe a save had unlocked (it may hand out one more)
-    const keep = (c, tbl) => { const had = tbl[c.id].slice(0, Math.max(1, Math.round(+c.lvl) || 1)); c.lvl = Math.max(1, ...had.map(r => BLD[c.id].rec.indexOf(r) + 1)); };
-    const tables = [null, REC_V1, REC_V2, REC_V3, REC_V4];        // the order a save was made with: the table of its own price version, or, for a building that table does not list (its order had not moved since), the next one that does
-    s.cells.forEach(c => { if (c && c.t === 'bld') { for (let p = Math.max(1, Math.round(+o.pv) || 1); p <= 4; p++) if (tables[p][c.id]) { keep(c, tables[p]); break; } } });
+  const isSmith = c => !!c && c.t === 'bld' && c.id === 'silversmith';
+  const smithL = (s.cells.find(isSmith) || {}).lvl;          // (the silversmith's own level, kept for what it gets back below)
+  if ((o.v || 0) >= 4 && (o.pv || 1) < 6) {            // the prices changed (the smooth curve, animal products made of three crops, ingredients + minutes / 5, longer times, more complex recipes, the ore, sand and wood prices of 2026-11-30): keep every recipe a save had unlocked (it may hand out some more)
+    const tables = [null, REC_V1, REC_V2, REC_V3, REC_V4, REC_V5], pv0 = Math.max(1, Math.round(+o.pv) || 1);
+    const orderOf = id => { for (let p = pv0; p <= 5; p++) if (tables[p][id]) return tables[p][id]; return null; };          // the order a save was made with: the table of its own price version, or, for a building that table does not list (its order had not moved since), the next one that does
+    const hadOf = c => { const ord = orderOf(c.id); return ord ? ord.slice(0, Math.max(1, Math.round(+c.lvl) || 1)).map(r => GONE[r] || r) : []; };          // (a recipe that is gone counts as the one with the same ingredients)
+    s.cells.forEach(c => {
+      if (!c || c.t !== 'bld') return;
+      const tgt = c.id === 'silversmith' ? 'jeweler' : c.id;          // (the silversmith's recipes are the jeweler's now)
+      let ids = hadOf(c);
+      if (c.id === 'jeweler') s.cells.forEach(d => { if (isSmith(d)) ids = ids.concat(hadOf(d)); });          // a farm with both gets the recipes of both
+      const at = ids.map(r => BLD[tgt].rec.indexOf(r) + 1).filter(k => k > 0);
+      if (at.length) c.lvl = Math.max(1, ...at);
+    });
   }
-  s.pv = 5;
+  { // the silversmith is gone (2026-11-30): the jeweler makes everything. A farm with only a silversmith has a jeweler now; a farm with both gets one building with the levels of both, the better of the slots, both queues and one helper, and the other one's cost back in coins
+    const nw = now(), slotsOf = c => Number.isFinite(+c.sn) && +c.sn >= 1 ? Math.max(BLD_SLOT_START, Math.min(BLD_SLOT_MAX, Math.round(+c.sn))) : Math.min(BLD_SLOT_MAX, 1 + (Math.round(+c.lvl) || 1));
+    for (let si = s.cells.findIndex(isSmith); si >= 0; si = s.cells.findIndex(isSmith)) {
+      const sc = s.cells[si], ji = s.cells.findIndex(c => c && c.t === 'bld' && c.id === 'jeweler');
+      if (ji < 0) { sc.id = 'jeweler'; continue; }
+      const jc = s.cells[ji], a = slotsOf(jc), b = slotsOf(sc), lo = Math.min(a, b);
+      s.coins += OLD_SMITH_COST[Math.max(1, Math.min(OLD_SMITH_COST.length, Math.round(+smithL) || 1)) - 1] + 1000 * (lo - 2) * (lo - 1) / 2 + (jc.hp && sc.hp ? HELPER_BLD : 0);
+      jc.lvl = Math.max(Math.round(+jc.lvl) || 1, Math.round(+sc.lvl) || 1); jc.sn = Math.max(a, b);
+      if (!jc.hp && sc.hp) jc.hp = sc.hp;
+      const jobs = (Array.isArray(jc.q) ? jc.q : []).concat(Array.isArray(sc.q) ? sc.q : []).sort((x, y) => x.d - y.d); let end = 0;          // one job at a time: what is still to be made waits for the one before it
+      jobs.forEach(j => { if (j.d <= nw) { end = Math.max(end, j.d); return; } const dur = j.d - j.s; j.s = Math.max(j.s, end); j.d = j.s + dur; end = j.d; });
+      jc.q = jobs; s.cells[si] = null;
+    }
+    // bolts: a queued job used to make 3 (1 silver ingot went in); it makes 1 now (3 ingots go in), so the bolts of a job that is still waiting are paid at once
+    s.cells.forEach(c => { if (c && c.t === 'bld' && c.id === 'smelter' && Array.isArray(c.q)) { const keepJobs = c.q.filter(j => j.item !== 'bolts'); if (keepJobs.length !== c.q.length && (o.pv || 1) < 6) { s.mats.bolt = (s.mats.bolt || 0) + 3 * (c.q.length - keepJobs.length); c.q = keepJobs; } } });
+  }
+  s.pv = 6;
   s.cells.forEach(c => {
     if (c && c.t === 'pen') c.lvl = Math.min(PEN_MAX, Math.max(1, Math.round(+c.lvl) || 1, (c.q || []).length));
     if (c && c.t === 'bld') {
@@ -2783,14 +2835,6 @@ const ART = {
     awning(12, 52, 33, 10, 54, 39, 6, '#4fb6c4', '#fff6e8') +
     `<rect x="14" y="43" width="19" height="13.6" rx="1.4" fill="#fff6e8"/><rect x="15.4" y="44.4" width="16.2" height="9" rx="1" fill="#2f4252"/><circle cx="21" cy="48.6" r="2.4" fill="none" stroke="#f6c845" stroke-width="1.5"/><path d="M19.4 46.4l1.6-1.6 1.6 1.6" fill="#6fd1ec"/><circle cx="27.4" cy="49" r="2.1" fill="none" stroke="#dfe3e8" stroke-width="1.5"/>` +
     `<rect x="37" y="43" width="11" height="13.6" rx="1.6" fill="#8d5a36"/><circle cx="45" cy="50.2" r=".9" fill="#e2b27a"/>`,
-
-  // the silversmith: a stone forge with an anvil in front and a hammer and spoon on the wall
-  silversmith: shadow(27) +
-    `<rect x="8" y="29" width="48" height="27.6" rx="2" fill="#dfe6ef"/><path d="M8 36h48M8 43h48M8 50h48" stroke="#000" stroke-opacity=".06" stroke-width="1"/>` +
-    `<path d="M4 32 32 13l28 19z" fill="#6f86a6"/><path d="M4 32 32 13l28 19" fill="none" stroke="#546a89" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 27.6h40M18 22.4h28" stroke="#546a89" stroke-width="1.2" opacity=".5"/>` +
-    `<rect x="14" y="36" width="15" height="20.6" rx="1.6" fill="#35292f"/><path d="M16 56.6V47a5.5 5.5 0 0 1 11 0v9.6z" fill="#ff8f3a"/><path d="M18.6 56.6v-5a2.9 2.9 0 0 1 5.8 0v5z" fill="#ffd45e"/>` +
-    `<path d="M36 40h20v-2.6H36zM38 40h16v3H38z" fill="#7d8896"/><rect x="42" y="42.6" width="6" height="6" fill="#68727f"/><rect x="38" y="48.4" width="14" height="3.4" rx="1" fill="#7d8896"/><path d="M36 37.4q-2.4 0-3 3.6h5z" fill="#7d8896"/>` +
-    `<ellipse cx="45" cy="53.6" rx="9.6" ry="2.6" fill="#000" opacity=".1"/><rect x="38" y="51.6" width="14" height="4.4" rx="1.4" fill="${WOOD_D}"/>`,
 
   // the instrument maker: a cosy cottage with a violin on the front
   luthier: shadow(26) +
@@ -5731,10 +5775,10 @@ const HINTS = {
   deco: 'Hold a decoration to move it, or store it to keep it for later: stored and gifted ones wait in the Build menu under 📦 Decoration storage, and you can put them down again for free. Roads, boardwalks, fences and bridges can be turned with ⟳. Some decorations stand on plots of land that are still locked: unlock the plot and the decoration is yours.',
   folk: 'Your neighbours send the truck orders. Every delivery earns that neighbour a heart-point, and each of the four hearts brings a gift of their own: coins, expansion items, a decoration, a pet or a title.',
   helper: 'A helper keeps this place busy, also while you are away. Set how many slots each recipe may fill (the total can stay below the slots). Whenever a slot is free and the ingredients are in your stores, the helper starts that recipe and pays half the coin gain of it: (item value − ingredient values) ÷ 2, rounded up. It also puts every finished item of the place (yours too) into the barn or silo. If that store is full the item stays ready in its slot and the helper tries again later; you see ⚠️ then. Lowering a plan never cancels what is already under way. Crops: the seed counts as the ingredient.',
-  out: 'This outpost stands out on the scenery (the mine in the mountains, the lumber outpost in the forest, the sand pit on the sandy shore) and works once the field tile next to it is unlocked. It stays where it is. Hand in the materials shown, wait, then collect. The goods go to the barn. Orders do not ask for them and the shop does not sell them, but you can sell them there, or smelt the ore and coal into ingots and build with wood. The mine turns a 💣 into 3 rolls of ' + ico('coal', 15) + ' coal 52%, ' + ico('gold', 15) + ' gold ore 24%, ' + ico('silver', 15) + ' silver ore 16% and ' + ico('platinum', 15) + ' platinum ore 8% (every ore is smelted with a coal, so coal comes up at least as often as all the ores together); the rolls are made when you collect. The lumber outpost turns one each of 🔨📜📍🪓🪚 into 10 🌲 wood. The sand pit, on the sandy shore of the river, turns one each of 🔨📜📍🪏 into 4 ' + ico('sand', 15) + ' sand, which the smelter makes into glass.',
+  out: 'This outpost stands out on the scenery (the mine in the mountains, the lumber outpost in the forest, the sand pit on the sandy shore) and works once the field tile next to it is unlocked. It stays where it is. Hand in the materials shown, wait, then collect. The goods go to the barn. Orders do not ask for them and the shop does not sell them, but you can sell them there, or smelt the ore and coal into ingots and build with wood. The mine turns a 💣 into 5 rolls of ' + ico('coal', 15) + ' coal 52%, ' + ico('silver', 15) + ' silver ore 24%, ' + ico('gold', 15) + ' gold ore 16% and ' + ico('platinum', 15) + ' platinum ore 8% (every ore is smelted with a coal, so coal comes up at least as often as all the ores together); the rolls are made when you collect. The lumber outpost turns one each of 🔨📜📍🪓🪚 into 10 🌲 wood. The sand pit, on the sandy shore of the river, turns one each of 🔨📜📍🪏 into 4 ' + ico('sand', 15) + ' sand, which the smelter makes into glass.',
   market: 'Sell any item for 1x its base value, or buy anything you can make for 10x.',
   house: `Your remote freelancing job: click ⌨️ to work (on a computer almost any key works too, apart from the ones that already do something, like + and − for the zoom or Esc). Every ${JOB.clicks} clicks finish a task, and a task pays coins by your rank (rank 1: 🪙1, rank 2: 🪙2, and so on up to 🪙${JOB.max}). A promotion takes more tasks each time: ${Array.from({ length: JOB.max - 1 }, (_, k) => jobNeed(k + 1)).join(', ')} tasks at ranks 1 to ${JOB.max - 1}. Stay away from the desk and your rank slips by one, and every slip restarts the clock: rank 2 slips after ${jobHours(2)}, ${[3, 4, 5, 6, 7, 8, 9, 10].map(r => `rank ${r} after ${jobHours(r)}`).join(', ')}. Rank 1 cannot slip. The farmhouse can be moved like any other building.`,
-  storage: 'The silo holds crops, the barn holds everything else. Level N takes N 🔩 bolts, N 🪟 glass and N 🪵 wood. Wood comes from clearing trees and bushes and from the lumber outpost. Bolts: the smelter\'s fourth upgrade lets it turn 1 silver ingot into 3 🔩 in 2 hours. Glass: its fifth upgrade turns 2 ' + ico('sand', 15) + ' sand and 1 coal into 2 🪟 in an hour and a half (the sand comes from the sand pit). Truck and boat orders bring bolts, glass and other expansion items too.'
+  storage: 'The silo holds crops, the barn holds everything else. Level N takes N 🔩 bolts, N 🪟 glass and N 🪵 wood. Wood comes from clearing trees and bushes and from the lumber outpost. Bolts: the smelter\'s fourth upgrade lets it turn 3 silver ingots into 1 🔩 in an hour and a half. Glass: its fifth upgrade turns 2 ' + ico('sand', 15) + ' sand and 1 coal into 2 🪟 in an hour and a half (the sand comes from the sand pit). Truck and boat orders bring bolts, glass and other expansion items too.'
 };
 const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>💰</b><span>Item value = the value of its ingredients + a coin for every 5 minutes it takes to make + the minutes squared ÷ 6000 (rounded up), so the longer a job takes, the more each minute of it is worth. A crop or fruit counts its seed, 1 coin per growth minute, as its ingredient, so it is worth its growth minutes + that time value. The mine and lumber goods have values of their own.</span></div>
@@ -5745,14 +5789,14 @@ const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>🪙</b><span>A building costs ${COST_X}x the value of its cheapest item. An upgrade costs ${COST_X}x the value of what it unlocks. Pens and their upgrades cost ${COST_X}x their product.</span></div>
 <div class="hl"><b>🏗️</b><span>Only things you can build or upgrade right now are shown. A new building needs you to make its first item.</span></div>
 <div class="hl"><b>🚚</b><span>The truck starts with one order; each upgrade adds another. Truck orders pay 1.5x in the first slot, 2x in the second ... 5.5x in the ninth, and the further down the truck the slot, the more coins and expansion items (none in the first, 8 in the ninth). Boat crates pay 5x and one item, the moment they are loaded, and loading all six adds a bonus of 1x the base prices of all six and three more items. The items are shown on the order.</span></div>
-<div class="hl"><b>⛏️</b><span>The mine (next to the mountains) and the lumber outpost (next to the forest) stand out in the mountains and the forest. The mine turns a 💣 into 3 ores or coal, the outpost turns 🔨📜📍🪓🪚 into 10 wood (a cut tree gives 2 and a bush 1). Sell them at the roadside shop, or build with them: the 🔥 Smelter makes ingots from ore and coal, and the Carpenter, Toy Maker, Smokehouse, Jeweler, Silversmith and Instrument Maker use wood and ingots.</span></div>
+<div class="hl"><b>⛏️</b><span>The mine (next to the mountains) and the lumber outpost (next to the forest) stand out in the mountains and the forest. The mine turns a 💣 into 5 ores or coal, the outpost turns 🔨📜📍🪓🪚 into 10 wood (a cut tree gives 2 and a bush 1). Sell them at the roadside shop, or build with them: the 🔥 Smelter makes ingots from ore and coal, and the Carpenter, Toy Maker, Smokehouse, Jeweler and Instrument Maker use wood and ingots.</span></div>
 <div class="hl"><b>🌳</b><span>A tree seed grows a tree in a field. It keeps bearing fruit until you cut it down with 🪚.</span></div>
 <div class="hl"><b>👥</b><span>Neighbours send the truck orders. Deliveries earn hearts, and hearts bring gifts: coins, expansion items, decorations 🌻, pets 🐾 and titles.</span></div>
 <div class="hl"><b>🌧️</b><span>The sky changes through the day. It is only for looks: rain changes nothing in the game. The ☀️ chip shows what is coming.</span></div>
 <div class="hl"><b>🎁</b><span>A gift every day, bigger when you come back day after day.</span></div>
 <div class="hl"><b>👷</b><span>Hire a helper at a building or the Agricultural center. A production building gets one once all ten of its slots are bought, for 🪙10,000; an animal pen or the Agricultural center for 🪙50,000. The price is the same for every one, however many helpers you have. It starts recipes for you, also while you are away, and takes half the coin gain of each one.</span></div>
 <div class="hl"><b>🏪</b><span>Roadside shop: sell at 1x, buy at 10x.</span></div>
-<div class="hl"><b>📦</b><span>Materials 🔩🪟📜🔨📍🪓🪚💣 come from truck and boat orders and from neighbours' gifts (nothing drops while you work). They upgrade storage (with some 🪵 wood), open new land and clear it. The smelter, fully upgraded, makes 3 🔩 from a silver ingot, and a full boat brings 3 more.</span></div>
+<div class="hl"><b>📦</b><span>Materials 🔩🪟📜🔨📍🪓🪚💣 come from truck and boat orders and from neighbours' gifts (nothing drops while you work). They upgrade storage (with some 🪵 wood), open new land and clear it. The smelter, fully upgraded, makes a 🔩 from 3 silver ingots, and a full boat brings 3 more.</span></div>
 <div class="hl"><b>🔒</b><span>The boat dock (in the river), the mine (in the mountains), the lumber outpost (in the forest) and the sand pit (on the sandy shore) sit under a tarp until the one field tile next to each is unlocked. That tile is sold on its own for a few 📜🔨📍 once your land reaches it, so unlock your way out to each one. The truck stands on the road right above your market and works from the start. None of the five can be moved.</span></div>
 <div class="hl"><b>🗺️</b><span>Land opens a region at a time. Tap a region at the edge of your land to see what it costs in 📜🔨📍 and press Unlock to open all of it. Regions farther from the start are bigger and cost more. Pinch, scroll with ctrl, or use ＋ － to zoom.</span></div>
 <div class="hl"><b>✥</b><span>Hold a building, field or animal pen to switch move mode on with it picked up, then tap where it goes. Move mode switches itself off after you put down anything but a field, and stays on while you move fields. Hold something again to switch it off sooner. Dropping it on another thing swaps them.</span></div>
