@@ -207,11 +207,10 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 .cell svg.art { width: 92%; height: 92%; position: relative; z-index: 1; }          /* (it had a 1 px, 10% drop-shadow filter: hardly visible, and a filter on every building and decoration is expensive) */
 .cell svg.art.bob { animation: bob 1.2s ease-in-out infinite; }
 .cell .lv { position: absolute; left: 3px; top: 3px; min-width: 1.5em; height: 1.5em; padding: 0 .3em; border-radius: 99px; background: rgba(255, 255, 255, .88); font: 600 clamp(7px, calc(var(--cs) * .21), 14px)/1.5em var(--font-d); text-align: center; z-index: 2; }
-.cell .bp { position: absolute; left: 3px; top: 3px; height: 1.5em; padding: 0 .45em; border-radius: 99px; font: 700 clamp(7px, calc(var(--cs) * .19), 13px)/1.5em var(--font-d); color: #fff; background: #d64541; text-align: center; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .2); z-index: 2; }          /* the busy pill: slots in use / all slots. Red: all empty, yellow: some empty, green: all in use */
+.cell .bp { position: absolute; left: 3px; top: 3px; height: 1.5em; padding: 0 .45em; border-radius: 99px; font: 700 clamp(7px, calc(var(--cs) * .19), 13px)/1.5em var(--font-d); color: #fff; background: #d64541; text-align: center; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .2); z-index: 2; }          /* the busy pill: slots in use / all slots. Red: all empty, yellow: some empty, blue: all in use, green: something is ready to collect */
 .cell .bp.k1 { background: #f5b82e; color: #4c3b2e; }
 .cell .bp.k2 { background: #2f9e44; }
-.cell.bld .bp { top: calc(3px + 1.5 * clamp(7px, calc(var(--cs) * .21), 14px) + 2px); }          /* (under the level badge) */
-.cell .bp.lo { top: max(11px, calc(var(--cs) * .25)); }          /* a big herd's count: just under the ready bubble (which hangs over the top edge), never on it */
+.cell .bp.k3 { background: #2f6fbf; }
 .slotmore { width: 58px; height: 62px; border-radius: 16px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 15px/1.1 var(--font-d); color: var(--ink-2); }
 .slotmore small { font: 500 10px/1 var(--font-d); }
 .herd { margin: 0 0 12px; }
@@ -4740,7 +4739,7 @@ function putEm(g, ch, cx, cy, fpx, shadow) {            // an emoji of font size
   g.drawImage(sp.c, cx - w / 2, cy - w / 2, w, w);
 }
 function putArt(g, id, cx, cy, size) { const sp = artSprite(id, size * MAP.k); if (sp) g.drawImage(sp.c, cx - size / 2, cy - size / 2, size, size); }
-const INKC = '#4c3b2e', BPC = ['#d64541', '#f5b82e', '#2f9e44'];          // the busy pill: red, yellow, green
+const INKC = '#4c3b2e', BPC = ['#d64541', '#f5b82e', '#2f9e44', '#2f6fbf'];          // the busy pill: red, yellow, green, blue
 
 /* ---- the drawing steps. Each step is an array: [name, ...numbers]; x, y, s = the tile's corner and size ---- */
 const LAYER = { soil: 0, dc: 0, wl: 0, lp: 0, rd: 0, bush: 1, e: 1, art: 1, spark: 1, tarp: 2, lv: 2, bp: 2, pb: 2, hb: 3, tb: 3, zz: 4, rb: 4 };
@@ -4785,9 +4784,9 @@ const DRAW = {
     g.fillStyle = 'rgba(255,255,255,.88)'; rr(g, x + 3, y + 3, w, h, 99); g.fill();
     g.fillStyle = INKC; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + 3 + w / 2, y + 3 + h / 2 + fs * .04);
   },
-  bp(g, o, x, y, s) {                                  // [bp, text, kind (0 red: nothing in a slot, 1 yellow: some slots empty, 2 green: all full), place (0 top left, 1 under the level badge, 2 lowered: a big herd's count)]
+  bp(g, o, x, y, s) {                                  // [bp, text, kind (0 red: every slot empty, 1 yellow: some empty, 2 green: something ready, 3 blue: all in use, nothing ready)]
     const fs = clampN(7, 13, s * .19), h = fs * 1.5, t = String(o[1]); g.font = `700 ${fs}px Fredoka,${EMOJI_FONT}`;
-    const w = Math.max(h, g.measureText(t).width + fs * .9), lf = clampN(7, 14, s * .21), Y = o[3] === 1 ? y + 3 + lf * 1.5 + 2 : o[3] === 2 ? y + Math.max(11, s * .25) : y + 3;
+    const w = Math.max(h, g.measureText(t).width + fs * .9), Y = y + 3;
     g.fillStyle = 'rgba(0,0,0,.2)'; rr(g, x + 3, Y + 1, w, h, 99); g.fill();
     g.fillStyle = BPC[o[2]] || BPC[1]; rr(g, x + 3, Y, w, h, 99); g.fill();
     g.fillStyle = o[2] === 1 ? INKC : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + 3 + w / 2, Y + h / 2 + fs * .04);
@@ -5003,7 +5002,7 @@ function wgArt(id, px) {                                  // the sharpest pictur
 /* ---- the drawings made of shapes and text (soil, bars, badges ...): the box each one stays inside, in css pixels from the tile's corner ---- */
 const WG_BOX = {
   soil: s => [0, 0, s, s], wl: s => [0, 0, s, s], rd: s => [0, 0, s, s], lp: s => [-8, -8, s + 16, s + 16], bush: s => [-4, 0, s + 8, s + 6],
-  pb: s => [0, s * .6, s, s * .4 + 1], lv: s => [0, 0, s + 20, 30], bp: s => [0, 0, s + 20, s * .5 + 50],
+  pb: s => [0, s * .6, s, s * .4 + 1], lv: s => [0, 0, s + 20, 30], bp: s => [0, 0, s + 20, 34],
   tb: s => [s * .4, s * .4, s * .6 + 2, s * .6 + 2], rb: s => [-6, -10, s + 16, 30],
 };
 const wgFl = v => Math.floor(v + 1e-6), wgCl = v => Math.ceil(v - 1e-6);
@@ -5121,7 +5120,7 @@ function glPaint(fast) {
 const $ = s => document.querySelector(s);
 const app = $('#app'), farm = $('#farm'), world = $('#world'), panel = $('#panel'), stage = $('#stage'),
   modalEl = $('#modal'), banner = $('#banner'), toasts = $('#toasts'), tslot = $('#tslot'), topEl = $('#top');
-const PIPS_MAX = 8, SLOTS_SHOWN = 15;           // a pen's busy pill sits a little lower on the map above 8 animals (it has a longer count then) and a pen shows at most 15 animal slots in its window (three rows on a phone: the feed and upgrade buttons stay in reach)
+const SLOTS_SHOWN = 15;           // a pen shows at most 15 animal slots in its window (three rows on a phone: the feed and upgrade buttons stay in reach)
 const ui = { fresh: false, view: null, vp: {}, sel: null, brush: null, placing: null, mv: false, mvOnce: false, moving: null, hint: false, mq: 1, tab: 'sell', sig: '', unl: {}, hgot: {}, drag: false, suppress: false, last: -1 };
 // the side-by-side layout: a wide window, or a phone on its side. Keep the query in step with the @media blocks in style.css
 const isDesk = () => window.matchMedia('(min-width:860px), (orientation:landscape) and (min-width:560px) and (max-height:540px)').matches;
@@ -5413,10 +5412,11 @@ const SMOKE = { bakery: [71, 17], grill: [50, 13], smelter: [74, 12], smokehouse
 const SLEEP = '<svg class="tarp" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 59C5 44 13 30 23 26c3-6 15-6 18 0 10 4 18 18 16 33z" fill="#eadcbc"/><path d="M7 59C5 44 13 30 23 26c3-6 15-6 18 0 10 4 18 18 16 33" fill="none" stroke="#c9b389" stroke-width="1.6"/><path d="M20 58C20 46 24 36 27 28M32 58V27M44 58C44 46 40 36 37 28" stroke="#d3c39c" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M8 50q24 6 48 0" stroke="#a97c4c" stroke-width="2" fill="none" stroke-dasharray="2.5 2.2" stroke-linecap="round"/><circle cx="16" cy="53" r="1.6" fill="#a97c4c"/><circle cx="48" cy="53" r="1.6" fill="#a97c4c"/></svg><i class="zz">💤</i><span class="rb lockb">🔒</span>';
 const hbadge = (c, i) => { if (!c.hp) return ''; const st = helperStuck(c), g = ui.hgot[i] && ui.hgot[i].until > Date.now(); return `<span class="hb${st ? ' stuck' : ''}${g ? ' got' : ''}">${st ? '⚠️' : '👷'}</span>`; };
 const rbOp = (item, n) => ['rb', ITEMS[item].e, n, 0];
-/* the busy pill of a factory or a pen: slots in use / all slots (a slot with a job in it, running, waiting or ready to collect). Red: every slot is empty, yellow: some are, green: all are in use */
-const pillK = c => { const mx = qMax(c), n = Math.min(mx, c.q.length); return { n, mx, k: n >= mx ? 2 : n ? 1 : 0, t: (n >= 10000 ? Math.round(n / 1000) + 'k' : n) + '/' + (mx >= 10000 ? Math.round(mx / 1000) + 'k' : mx) }; };
-const pillH = (c, place) => { const p = pillK(c); return `<span class="bp k${p.k}${place === 2 ? ' lo' : ''}" title="${c.t === 'pen' ? 'Animals fed / animals' : 'Slots in use / slots'}">${p.t}</span>`; };
-const pillOp = (c, place) => { const p = pillK(c); return ['bp', p.t, p.k, place]; };
+/* the busy pill of a factory or a pen: slots in use / all slots (a slot with a job in it: running, waiting or ready to collect). Green: something is ready to collect (it takes the place of the ready bubble on a pen). Otherwise blue: every slot is in use and nothing is ready yet; yellow: some slots are empty; red: every slot is empty */
+const pillK = c => { const mx = qMax(c), n = Math.min(mx, c.q.length), rd = readyOf(c).n; return { n, mx, rd, k: rd ? 2 : n >= mx ? 3 : n ? 1 : 0, t: (n >= 10000 ? Math.round(n / 1000) + 'k' : n) + '/' + (mx >= 10000 ? Math.round(mx / 1000) + 'k' : mx) }; };
+const PILL_TIP = c => c.t === 'pen' ? ['Nothing fed', 'Some animals are not fed', 'Something is ready to collect', 'All fed, nothing ready yet'] : ['Every slot is empty', 'Some slots are empty', 'Something is ready to collect', 'Every slot is in use, nothing ready yet'];
+const pillH = c => { const p = pillK(c); return `<span class="bp k${p.k}" title="${PILL_TIP(c)[p.k]}">${p.t}</span>`; };
+const pillOp = c => { const p = pillK(c); return ['bp', p.t, p.k]; };
 const hbOps = (c, i) => { if (!c.hp) return []; const st = helperStuck(c); return [['hb', st ? '⚠️' : '👷']]; };
 const SLEEPOPS = [['tarp'], ['zz'], ['rb', '🔒', 1, 2]];
 function obOps(i, k, usable) {
@@ -5462,16 +5462,15 @@ function renderCell(i) {
     case 'bld': {
       const B = BLD[c.id], rd = readyOf(c), run = c.q.find(j => j.d > n);
       cls += ' bld'; st = `--c1:${B.c1};--c2:${B.c2}`;
-      html = `${art(c.id)}<span class="lv">${c.lvl}</span>${pillH(c, 1)}${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`; ops.push(['art', c.id, .92], ['lv', c.lvl], pillOp(c, 1), ...hbOps(c, i), ...(rd.n ? [rbOp(rd.item, rd.n)] : []));
+      html = `${art(c.id)}${pillH(c)}${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`; ops.push(['art', c.id, .92], pillOp(c), ...hbOps(c, i), ...(rd.n ? [rbOp(rd.item, rd.n)] : []));
       if (run) { cls += ' working'; html += '<i class="pb"><b></b></i>' + (SMOKE[c.id] ? `<b class="smk" style="--sx:${SMOKE[c.id][0]}%;--sy:${SMOKE[c.id][1]}%"><i></i></b>` : ''); pr = (n - run.s) / (run.d - run.s); }
       break;
     }
     case 'pen': {
       const P = PENS[c.id], rd = readyOf(c), run = c.q.filter(j => j.d > n).sort((a, b) => a.d - b.d)[0];
       cls += ' pen'; st = '--ph:-' + ((i * 7) % 36 / 10).toFixed(1) + 's';
-      const pl = qMax(c) > PIPS_MAX ? 2 : 0;          // (a big herd's count sits a little lower, under the ready bubble that hangs over the top edge)
-      html = `${art(c.id)}${pillH(c, pl)}${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`;
-      ops.push(['art', c.id, .92], pillOp(c, pl), ...hbOps(c, i), ...(rd.n ? [rbOp(rd.item, rd.n)] : []));
+      html = `${art(c.id)}${pillH(c)}${hbadge(c, i)}`;          // (no ready bubble on a pen: the pill turns green when something is ready)
+      ops.push(['art', c.id, .92], pillOp(c), ...hbOps(c, i));
       if (run) { cls += ' working'; html += '<i class="pb"><b></b></i>'; pr = (n - run.s) / (run.d - run.s); }
       break;
     }
@@ -5482,7 +5481,7 @@ function renderCell(i) {
       break;
     }
     case 'deco': { const pth = DECO_BY[c.id].cat === 'path', ai = c.id + (c.r ? '@' + c.r : ''); cls += pth ? ' deco dpath' : ' deco'; html = art(ai); ops.push(['art', ai, pth ? 1 : .96]); break; }
-    case 'seed': cls += ' bld'; st = `--c1:${SEEDMAKER.c1};--c2:${SEEDMAKER.c2}`; html = `${art('seed')}<span class="lv">${S.seedLvl}</span>${hbadge(c, i)}`; ops.push(['art', 'seed', .92], ['lv', S.seedLvl], ...hbOps(c, i)); break;
+    case 'seed': cls += ' bld'; st = `--c1:${SEEDMAKER.c1};--c2:${SEEDMAKER.c2}`; html = `${art('seed')}${hbadge(c, i)}`; ops.push(['art', 'seed', .92], ...hbOps(c, i)); break;
     case 'market': cls += ' fx'; html = art('market'); ops.push(['art', 'market', .92]); break;
     case 'house': cls += ' fx house'; html = `${art('house')}<span class="lv">${S.job.r}</span>`; ops.push(['art', 'house', .92], ['lv', S.job.r]); break;
     case 'truck': {
@@ -5776,9 +5775,9 @@ stage.addEventListener('click', e => { if (Date.now() < noClickUntil) { e.stopPr
 const HINTS = {
   crops: 'Pick a seed or the sickle ✂️ here, then tap, hold or slide a finger across the fields. The pick works for that one touch and is put away when you let go, so pick again for the next one. A seed plants the empty fields you touch (seeds cost 1 coin per minute of growth and are bought as you plant) and picks ripe crops on the way; the sickle only harvests the ripe ones (no seed needed). Without a pick, tapping or holding a ripe crop harvests it too, and sliding on keeps harvesting. 🌱×N plants every empty field with the seed you picked, ✂️×N harvests all ripe crops. Tap any field to bring this window up. Hold a crop that is still growing, or an empty field, to pick it up and move it. A tree seed turns its field into a tree that bears fruit again and again, until you cut it down with a saw 🪚. New seeds come from upgrading the 🌰 Agricultural center, which can also hire a helper that plants and harvests for you.',
   build: 'Pick something, then tap an empty tile. Only things you can build or upgrade right now are shown. Doing so can open up more.',
-  bld: 'Tap a recipe to queue it. Finished items wait in their slots until you collect them: tap a slot, 📥, or the 📥 button on the map for every building at once. The building works on one item at a time. Each upgrade unlocks the next recipe (it adds no slot) and is shown once you can make every ingredient for it. A building starts with two queue slots: buy more with ➕, up to ten. Each costs 1,000 coins times the slots the building has now. The small pill on the map shows the slots in use out of all its slots: red when every slot is empty, yellow when some are, green when all are in use. Next to each recipe is how many of it you hold.',
+  bld: 'Tap a recipe to queue it. Finished items wait in their slots until you collect them: tap a slot, 📥, or the 📥 button on the map for every building at once. The building works on one item at a time. Each upgrade unlocks the next recipe (it adds no slot) and is shown once you can make every ingredient for it. A building starts with two queue slots: buy more with ➕, up to ten. Each costs 1,000 coins times the slots the building has now. The small pill on the map shows the slots in use out of all its slots: red when every slot is empty, yellow when some are, blue when all are in use, green when something is ready to collect. Next to each recipe is how many of it you hold.',
   seed: 'Each upgrade unlocks the next seed, tree seeds included. Seeds cost 1 coin per minute of growth and are planted as you buy them. A tree seed grows a tree in a field.',
-  pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like. The pill on the map shows the animals fed out of all of them: red when none is fed, yellow when some are, green when all are.',
+  pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like. The pill on the map shows the animals fed out of all of them: red when none is fed, yellow when some are not, blue when all are fed and green when something is ready to collect.',
   obst: 'Clear it to build here. Trees need a saw 🪚, bushes an axe 🪓, rocks a bomb 💣 and treasure chests a shovel 🪏, nothing else will do. A tree gives 2 🪵 wood and a bush 1 (to the barn). A chest holds coins, two expansion items or a decoration. Chests turn up now and then on free land you have unlocked (at most three at a time). The tools come from truck and boat orders. Only land you have unlocked can be cleared.',
   tree: 'This tree keeps its field and bears fruit again and again. Tap it when it is ripe. Cut it down with a saw to get the field back and 2 🪵 wood.',
   truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay a multiple of the base value of the items, plus the expansion items shown on the order (one of them can be 🪵 wood, which goes to the barn). The multiple grows with the slot: 1.5x in the first, 2x in the second, 2.5x in the third and so on up to 5.5x in the ninth, so the big orders are the most efficient ones. The first slot pays no expansion items, the second pays 1, and so on up to 8 in the last one (never more than three kinds). Each slot aims for twice the coins of the one before, from about 🪙50 up to about 🪙12,800, so the later slots are worth the most; an order may ask for any amount, however much your stores hold. Deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. A delivery brings the next order at once. The bin skips an order: a new one arrives after 5 minutes for every slot the truck has, and it never asks for or pays any of the items of the order you skipped. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 9. It also needs enough variety: you must be able to make at least 2 different products for the second slot, 6 for the third, 8 for the fourth, and then twice the number of the slot: 10 for the fifth, 12, 14, 16, and 18 for the ninth.',
