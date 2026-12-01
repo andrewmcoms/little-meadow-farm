@@ -701,9 +701,9 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 .jdone { position: absolute; inset: 0; display: grid; place-items: center; font: 700 26px var(--font-d); color: #fff; background: rgba(47, 58, 74, .86); opacity: 0; pointer-events: none; }
 .jdone.go { animation: jdone .95s ease-out; }
 @keyframes jdone { 0% { opacity: 0; transform: scale(.7); } 14% { opacity: 1; transform: scale(1.08); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-10px); } }
-.jkey { display: block; width: 100%; margin: 12px 0 6px; padding: 14px 0; font-size: 30px; line-height: 1; border-radius: 18px; background: var(--sun); box-shadow: 0 6px 0 var(--sun-d); text-shadow: 0 2px 0 rgba(0, 0, 0, .18); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }       /* none: a second finger on it is never taken for a pinch or a scroll, which would cancel the presses */
-.jkey span { font: 600 21px var(--font-d); margin-left: 10px; vertical-align: .1em; }
-.jkey:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--sun-d); }
+.jkey, .fkey { display: block; width: 100%; margin: 12px 0 6px; padding: 14px 0; font-size: 30px; line-height: 1; border-radius: 18px; background: var(--sun); box-shadow: 0 6px 0 var(--sun-d); text-shadow: 0 2px 0 rgba(0, 0, 0, .18); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }       /* none: a second finger on it is never taken for a pinch or a scroll, which would cancel the presses */
+.jkey span, .fkey span { font: 600 21px var(--font-d); margin-left: 10px; vertical-align: .1em; }
+.jkey:active, .fkey:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--sun-d); }
 .jinfo { margin: 8px 0 4px; display: grid; gap: 6px; font: 600 14px var(--font-d); }
 .jinfo > div { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 12px; padding: 7px 12px; }
 .jinfo b { font-variant-numeric: tabular-nums; }
@@ -711,7 +711,59 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 .jinfo .coin { color: inherit; }
 .cell.typ svg.art { animation: typ .17s ease-out; }
 @keyframes typ { 0% { transform: scale(1); } 35% { transform: scale(.955, 1.03) translateY(-1px); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .jpips u.on, .jpay.up, .cell.typ svg.art { animation: none; } .jdone.go { animation: jdonef .9s linear; } }
+/* ---------- the fishing boat: a pond, a bar (the cast meter, then the reel's line with its window), and the button ---------- */
+.fsh { margin: 2px 0 10px; }
+.fscr { position: relative; background: #2b6f9c; color: #fff; border-radius: 14px; padding: 10px 14px 12px; box-shadow: inset 0 0 0 3px #3b85b8, 0 4px 0 #1d4d6e; overflow: hidden; }
+.ftop { display: flex; align-items: center; gap: 8px; font: 600 15px var(--font-d); }
+.ftop b { flex: 1; font-variant-numeric: tabular-nums; }
+.ftop em { font-style: normal; background: rgba(255, 255, 255, .16); border-radius: 99px; padding: 2px 10px; }
+.ftop .coin { color: #ffe27a; }
+.fwater { position: relative; height: 92px; margin: 8px 0; border-radius: 10px; overflow: hidden; background: linear-gradient(#cfeaff 0 36%, #55b0e0 36% 100%); }
+.fwater::before { content: ''; position: absolute; left: 0; right: 0; top: 36%; bottom: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .2) 0 2px, transparent 2px 15px); }
+.fwater::after { content: ''; position: absolute; left: 0; bottom: 0; width: 15%; height: 36%; background: linear-gradient(#d9a066 0 28%, #b98a58 28%); border-radius: 0 10px 0 0; box-shadow: inset -3px 0 0 rgba(0, 0, 0, .1); }
+.fang { position: absolute; left: 3%; top: 8%; font-size: 30px; line-height: 1; z-index: 1; }
+.fbob { position: absolute; top: 50%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: linear-gradient(#e4574c 50%, #fff 50%); box-shadow: 0 0 0 2px #4c3b2e; opacity: 0; z-index: 1; }
+.fbob u { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 22px; line-height: 1; text-decoration: none; display: none; }
+.ph-cast .fbob { opacity: .55; }
+.ph-wait .fbob, .ph-bite .fbob, .ph-reel .fbob { opacity: 1; }
+.ph-wait .fbob { animation: fbobb 1.5s ease-in-out infinite; }
+.ph-bite .fbob { animation: fdip .3s ease-in-out infinite alternate; }
+.ph-bite .fbob u { display: block; animation: popin .25s both; }
+@keyframes fbobb { 50% { transform: translateY(3px); } }
+@keyframes fdip { to { transform: translateY(8px); } }
+.ffish { position: absolute; top: 66%; font-size: 22px; line-height: 1; transform: translateX(-50%); display: none; opacity: .9; }
+.ph-reel .ffish, .ffish.jump, .ffish.gone { display: block; }
+.ffish.jump { animation: fjump 1.1s ease-out forwards; }
+.ffish.gone { animation: fgone .8s ease-in forwards; }
+@keyframes fjump { 0% { transform: translate(-50%, 0); opacity: 1; } 40% { transform: translate(-50%, -52px) rotate(-14deg); opacity: 1; } 100% { transform: translate(-50%, -18px) rotate(8deg); opacity: 0; } }
+@keyframes fgone { to { transform: translate(-50%, 10px) scale(.7); opacity: 0; } }
+.fbar { position: relative; height: 38px; margin: 6px 0 2px; border-radius: 12px; background: #1f5a82; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .35); }
+.fbar.m-cast { background: linear-gradient(90deg, #2d6a94, #3f9d78 72%, #8ee6a8); }
+.fwin { position: absolute; top: 3px; bottom: 3px; left: 0; width: 100%; border-radius: 9px; background: rgba(142, 230, 168, .9); box-shadow: inset 0 0 0 3px #fff; display: grid; place-items: center; font-size: 20px; line-height: 1; overflow: hidden; }
+.fwin.hot { background: rgba(255, 183, 94, .94); }
+.fbar.m-cast .fwin { display: none; }
+.fbk { position: absolute; top: -3px; bottom: -3px; width: 12px; margin-left: -6px; border-radius: 8px; background: linear-gradient(#e4574c 50%, #fff 50%); box-shadow: 0 0 0 2px #4c3b2e; }
+.fbar.m-cast .fbk { width: 6px; margin-left: -3px; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); }
+.ph-wait .fbar.m-cast .fbk, .ph-bite .fbar.m-cast .fbk { opacity: .6; }
+.fprog { height: 6px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.fprog i { display: block; height: 100%; width: 0; background: #ffe27a; border-radius: 99px; }
+.fmsg { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); white-space: nowrap; background: rgba(255, 255, 255, .96); color: #4c3b2e; border-radius: 99px; padding: 4px 16px; font: 700 19px var(--font-d); opacity: 0; pointer-events: none; z-index: 3; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); }
+.fmsg .fe { font-size: 26px; margin-right: 6px; vertical-align: -.1em; }
+.fmsg .coin { color: #b97a00; }
+.fmsg.bad { background: #ffeceb; color: #c0392b; }
+.fmsg.go { animation: fmsg 1.9s ease-out; }
+@keyframes fmsg { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.7); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 20% { transform: translate(-50%, 0) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -12px); } }
+.fkey { cursor: pointer; }
+.fkey[data-ph="wait"] { background: #b9c4cc; box-shadow: 0 6px 0 #8c979f; }
+.fkey[data-ph="bite"] { background: var(--berry); box-shadow: 0 6px 0 #b8402f; color: #fff; animation: fpulse .35s ease-in-out infinite alternate; }
+@keyframes fpulse { to { transform: scale(1.03); } }
+.fpool { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 4px; }
+.fchip { display: grid; justify-items: center; gap: 0; background: var(--card); border-radius: 12px; padding: 5px 2px 4px; font: 600 12px var(--font-d); box-shadow: inset 0 0 0 2px transparent; min-width: 0; }
+.fchip span { font-size: 24px; line-height: 1.15; }
+.fchip small { color: var(--ink-2); font-size: 11px; }
+.fchip.on { box-shadow: inset 0 0 0 2px var(--hi-line); background: var(--hi); }
+.cell.fishb .lv { background: rgba(255, 255, 255, .92); }
+@media (prefers-reduced-motion: reduce) { .jpips u.on, .jpay.up, .cell.typ svg.art, .ph-wait .fbob, .ph-bite .fbob, .fkey[data-ph="bite"], .ffish.jump, .ffish.gone { animation: none; } .fmsg.go { animation: jdonef 1.6s linear; } .jdone.go { animation: jdonef .9s linear; } }
 @keyframes jdonef { 0%, 100% { opacity: 0; } 15%, 70% { opacity: 1; } }
 
 /* ---------- cloud save: QR code, link code, device list ---------- */
@@ -816,20 +868,21 @@ const ER = 3;                                                             // the
 const inOldStart = i => Math.floor(i / W) < 6 && i % W < 6;
 // where a new farm's fixed buildings stand: the shop, barn, silo and agricultural center in the starting grid; the truck, boat, mine and lumber outpost on the scenery around the world.
 // Those four are not on a tile of the field: they have a place of their own in the list of things (EDGE_N spots after the W x H tiles), and the picture is drawn on the road, river, mountains and forest.
-const EDGE_N = 5, EDGE_N4 = 4;                                           // (saves from before the sand pit have 4 of them)
+const EDGE_N = 6, EDGE_N5 = 5, EDGE_N4 = 4;                              // (saves from before the fishing boat have 5 of them, saves from before the sand pit 4)
 const isEdge = i => i >= W * H;
 const DEF = {
   market: idx(SR, SC + 2), barn: idx(SR + 1, SC + 1), silo: idx(SR + 1, SC + 2), seed: idx(SR + 1, SC + 3), house: idx(SR + 1, SC),
   fields: [idx(SR + 3, SC + 2), idx(SR + 3, SC + 3), idx(SR + 3, SC + 4), idx(SR + 3, SC + 5)],
-  truck: W * H, boat: W * H + 1, mine: W * H + 2, lumber: W * H + 3, sand: W * H + 4       // (the sand pit: on the sandy shore of the river) // road (top left), river (left), mountains (top, the mine on the 3rd tile), forest (top right: the lumber outpost on its 3rd tile)
+  truck: W * H, boat: W * H + 1, mine: W * H + 2, lumber: W * H + 3, sand: W * H + 4, fish: W * H + 5       // (the sand pit: on the sandy shore of the river) // road (top left), river (left), mountains (top, the mine on the 3rd tile), forest (top right: the lumber outpost on its 3rd tile)
 };
 // the field tile each of them stands next to (its gate), in the order truck, boat, mine, lumber. A building is awake once its gate is unlocked.
 // The truck's gate is open from the start (the market stands right under it); the other three are small regions of their own, bought like any other land once you have reached them.
 const SAND_R = RIVER_N + 1;                                               // the sand pit stands on the middle tile of the sandy shore (field row SAND_R, ring row SAND_R + 1)
-const GATE = [idx(0, SC + 2), idx(ER + 2, 0), idx(0, MINE_C - 1), idx(0, LUMBER_C - 1), idx(SAND_R, 0)];
+const FISH_R = 13;                                                        // the fishing boat floats in the middle of the river (field row FISH_R, ring row FISH_R + 1), half way between the dock and the sandy shore
+const GATE = [idx(0, SC + 2), idx(ER + 2, 0), idx(0, MINE_C - 1), idx(0, LUMBER_C - 1), idx(SAND_R, 0), idx(FISH_R, 0)];
 const gateOf = i => GATE[i - W * H];
 // where each one is drawn: its tile on the 36x26 map, which is the ring of scenery around the 34x24 field (the truck on the road, the dock on the river, the mine on the 3rd mountain tile, the lumber outpost on the 3rd forest tile)
-const EDGE_AT = [[0, SC + 3], [ER + 3, 0], [0, MINE_C], [0, LUMBER_C], [SAND_R + 1, 0]];
+const EDGE_AT = [[0, SC + 3], [ER + 3, 0], [0, MINE_C], [0, LUMBER_C], [SAND_R + 1, 0], [FISH_R + 1, 0]];
 const isHome = i => inStart(i) || i === GATE[0];
 
 // ---- the farmhouse: a remote freelancing job (a clicking game for the waiting time) ----
@@ -841,6 +894,23 @@ const JOB = {
   ranks: ['Newcomer', 'Data Entry', 'Junior Freelancer', 'Freelancer', 'Senior Freelancer', 'Specialist', 'Team Lead', 'Manager', 'Director', 'Chief Officer']
 };
 JOB.max = JOB.ranks.length;
+
+// ---- fishing at the dock: a reeling game for the waiting time (the user's design, 2026-11-30) ----
+// Cast (hold the button: the cast meter swings out and back, let go to throw; the further the cast, the sooner something bites), tap when it bites, then reel: keep the bobber inside a window on a horizontal line. The window starts as the whole line and shrinks
+// at a constant speed until it is as small as that catch's own size, which is when it is landed. Leave the window at any moment and the catch is lost on the spot, and the angler is back at level 1.
+// The level is the length of the current streak of landed catches: 3 in a row reach level 2, 4 more reach level 3, 5 more level 4 ... (3, 7, 12, 18, 25, 33, 42, 52, 63 in all). Level L fishes up to 5 of the 14 catches: numbers L to L + 4, with the odds FISH_ODDS (the easiest of
+// the level before drops out, a new hardest one joins). Catch number n pays 80 n − 64 coins, so with those odds a level L angler earns exactly 80 x L coins per catch on average (the freelancing desk pays a coin every half a second or so; a catch takes about 20 seconds).
+// A catch is defined by three numbers: v, how fast it swims (the share of the line per second); a and b, how long it swims one way before it turns, a range in seconds (every turn draws a new delay from it); w, the size the window shrinks to (a share of the line). Harder catches swim faster, turn
+// sooner and leave a smaller window. Which way each one starts, and where, is drawn for every single catch.
+const FISH_ODDS = [50, 30, 12, 6, 2];                                             // the share (%) of each of the five catches of a level, the easiest first
+const FISH_LEVELS = 10;
+const FISH_AT = [0, 3, 7, 12, 18, 25, 33, 42, 52, 63];                            // the streak that makes an angler of level 1, 2 ... 10
+const FISH_RULES = { bob: .35, lag: .05, shrink: .05, bite: 1000, castS: .9 };     // bob: how fast the bobber is pulled in (right, while the button is held) or drifts back (left, when it is not), share of the line per second; lag: seconds the bobber takes to follow the button; shrink: how fast the window shrinks (share of the line per second, the same for every catch); bite: ms to tap once something bites; castS: seconds the cast meter takes to swing from one end to the other
+const FISH_RANKS = ['Beginner', 'Novice', 'Angler', 'Skilled Angler', 'Seasoned Angler', 'Expert Angler', 'Veteran Angler', 'Master Angler', 'Grand Master', 'Legendary Angler'];
+const FISH = [['Old Boot', '🥾'], ['Minnow', '🐟'], ['Shrimp', '🦐'], ['Perch', '🐠'], ['Crab', '🦀'], ['Pufferfish', '🐡'], ['Squid', '🦑'], ['Turtle', '🐢'], ['Lobster', '🦞'], ['Octopus', '🐙'], ['Shark', '🦈'], ['Whale', '🐋'], ['Sunken Chest', '🧰'], ['Lost Crown', '👑']].map(([name, e], k) => {
+  const t = k / 13, to = (x, d) => Math.round(x / d) * d, fix = x => +x.toFixed(3);       // (a straight line from the first catch to the last, rounded to tidy numbers)
+  return { n: k + 1, name, e, pay: 80 * (k + 1) - 64, v: fix(to(8 + 12 * t, .5) / 100), a: fix(to(3 - 2 * t, .1)), b: fix(to(5 - 3 * t, .1)), w: fix(to(60 - 48 * t, 1) / 100) };
+});
 
 const ITEMS = {}, BLD = {}, PENS = {}, TREES = {}, CROPS = [];
 function item(id, name, e, min, ing, src, b) { ITEMS[id] = { id, name, e, b: b || null, min, ing: ing || {}, src }; }
@@ -1282,7 +1352,7 @@ const REGIONS = [];
   };
   const addGate = g => { const k = REGIONS.length, q = TILE_COST[g]; REGION_OF[g] = k; REGIONS.push({ id: k, tiles: [g], cost: { deed: q.deed, mallet: q.mallet, stake: q.stake }, chip: g }); };
   // the regions of the first 24 columns, cut as before (so the price of every one stays what it was); but the mine's gate, a tile of one of them, is a region of its own, bought alone, like the other gates: the region it was in keeps the other 2 tiles
-  LEG.groups.forEach(grp => addGroup(grp.map(to).filter(i => i !== GATE[2] && i !== GATE[4])));
+  LEG.groups.forEach(grp => addGroup(grp.map(to).filter(i => i !== GATE[2] && i !== GATE[4] && i !== GATE[5])));
   // the gate of the dock and the two tiles that used to be the gates of the mine and the lumber outpost (ordinary one-tile regions now, as they were; the dock's gate is still a gate)
   addGate(GATE[1]); addGate(to(LEG.GATE[2])); addGate(to(LEG.GATE[3]));
   // the regions of the 10 new columns
@@ -1290,7 +1360,7 @@ const REGIONS = [];
   const nbs = i => { const r = Math.floor(i / W), c = i % W, o = []; if (r > 0) o.push(i - W); if (r < H - 1) o.push(i + W); if (c > W0) o.push(i - 1); if (c < W - 1) o.push(i + 1); return o; };
   cutRegions(locked, nbs, mulberry(31339), i => 1.75 + Math.min(tileDist(i), 24) * .04, i => [Math.floor(i / W), i % W]).forEach(addGroup);
   // the gates of the mine and of the lumber outpost: one tile each, at the price the tile has on its own
-  addGate(GATE[2]); addGate(GATE[3]); addGate(GATE[4]);
+  addGate(GATE[2]); addGate(GATE[3]); addGate(GATE[4]); addGate(GATE[5]);          // (and the fishing boat's, in the river, one tile at the price the tile has on its own)
 })();
 
 /* ================= the neighbours, decorations, gifts, weather, daily gift ================= */
@@ -1531,16 +1601,16 @@ const OLD_REC = {
 /* ---------- land: a whole region is unlocked at a time ---------- */
 const isOpen = i => !!S.open[i];
 function tileNb(i) {
-  if (isEdge(i)) return [gateOf(i)];          // the truck, dock, mine and lumber outpost stand on the scenery: the one field tile next to each is its gate
+  if (isEdge(i)) return [gateOf(i)];          // the truck, dock, mine, lumber outpost, sand pit and fishing boat stand on the scenery: the one field tile next to each is its gate
   const r = Math.floor(i / W), c = i % W, o = [];
   if (r > 0) o.push(i - W); if (r < H - 1) o.push(i + W); if (c > 0) o.push(i - 1); if (c < W - 1) o.push(i + 1);
   return o;
 }
-// The truck, the boat dock, the mine and the lumber outpost stand out on the scenery (road, river, mountains, forest) and cannot be moved. Each one is dormant (it cannot be opened or used) until the field tile next to it is unlocked.
-const isGated = c => !!c && (c.t === 'truck' || c.t === 'boat' || c.t === 'out');
+// The truck, the boat dock, the mine, the lumber outpost, the sand pit and the fishing boat stand out on the scenery (road, river, mountains, forest, sandy shore) and cannot be moved. Each one is dormant (it cannot be opened or used) until the field tile next to it is unlocked.
+const isGated = c => !!c && (c.t === 'truck' || c.t === 'boat' || c.t === 'out' || c.t === 'fish');
 const siteOn = i => tileNb(i).some(j => !!S.open[j]);                                      // a tile next to this one is unlocked
 const dormant = i => i >= 0 && isGated(S.cells[i]) && !siteOn(i);
-const truckOff = () => dormant(findCell('truck')), dockOff = () => dormant(findCell('boat'));
+const truckOff = () => dormant(findCell('truck')), dockOff = () => dormant(findCell('boat')), fishOff = () => dormant(findCell('fish'));
 // which sleeping buildings each region would wake if you unlocked it: { regionId: ['truck', ...] } (the map shows it on the region's price chip)
 function wakeMap() {
   const m = {};
@@ -1561,7 +1631,7 @@ function newGame() {
   const open = new Array(W * H).fill(false);
   for (let i = 0; i < W * H; i++) if (isHome(i)) open[i] = true;          // the starting grid and the truck's gate
   cells[DEF.barn] = { t: 'barn' }; cells[DEF.silo] = { t: 'silo' }; cells[DEF.seed] = { t: 'seed' };
-  cells[DEF.house] = { t: 'house' }; cells[DEF.market] = { t: 'market' }; cells[DEF.truck] = { t: 'truck' }; cells[DEF.boat] = { t: 'boat' };
+  cells[DEF.house] = { t: 'house' }; cells[DEF.market] = { t: 'market' }; cells[DEF.truck] = { t: 'truck' }; cells[DEF.boat] = { t: 'boat' }; cells[DEF.fish] = { t: 'fish' };
   cells[DEF.mine] = { t: 'out', id: 'mine', job: null }; cells[DEF.lumber] = { t: 'out', id: 'lumber', job: null }; cells[DEF.sand] = { t: 'out', id: 'sand', job: null };
   DEF.fields.forEach(i => { cells[i] = { t: 'field', crop: null, s: 0, d: 0 }; });
   const mats = {}; MAT_IDS.forEach(m => mats[m] = 0);
@@ -1570,7 +1640,8 @@ function newGame() {
     open, cells, truck: Array.from({ length: TRUCK_START }, () => ({ o: null, t: 0 })),
     boat: { st: 'away', t: 0, crates: [] }, boatReport: null, seen: 0,
     name: NAME0, named: false, title: '', titles: [], folk: {}, pets: [], decorInv: {}, daily: { d: '', streak: 0, best: 0 }, ht: now(),
-    job: { r: 1, k: 0, n: 0, tot: 0, got: 0, last: now(), seen: 1 }
+    job: { r: 1, k: 0, n: 0, tot: 0, got: 0, last: now(), seen: 1 },
+    fish: { k: 0, best: 0, tot: 0, got: 0, lost: 0 }
   };
 }
 function serialize() { S.t = now(); S.rt = Date.now(); S.spd = clock.k; S.clk = { v: S.t, r: S.rt }; return JSON.stringify(S); }
@@ -1616,6 +1687,7 @@ function adoptState(json) {
     s.cells = cells; s.open = open; oldTile = k => nw(+k);          // (the cleared obstacles are numbered the old way too)
   }
   if (Array.isArray(s.cells) && s.cells.length === W * H + EDGE_N4) s.cells.push(null);          // (a save from before the sand pit has four edge spots, the new one is added empty and filled below)
+  if (Array.isArray(s.cells) && s.cells.length === W * H + EDGE_N5) s.cells.push(null);          // (and one from before the fishing boat five: that one is added empty too)
   if (!Array.isArray(s.cells) || (s.cells.length !== W * H && s.cells.length !== W * H + EDGE_N)) s.cells = g.cells;
   if (!Array.isArray(s.open) || s.open.length !== W * H) s.open = g.open;
   s.open = s.open.map((v, i) => !!v || (lv >= 2 ? isHome(i) : inOldStart(i)));          // (a layout-2 farm gets the new starting grid too: that opens the tile under the truck, so its truck wakes up. What it built in its own grid stays)
@@ -1661,7 +1733,7 @@ function adoptState(json) {
     for (let i = 0; at < 0 && i < s.cells.length; i++) if (!s.cells[i] && !isBlocked(i, s) && s.open[i]) at = i;
     if (at >= 0) s.cells[at] = { t };
   };
-  ensureCell('boat', DEF.boat); ensureCell('seed', DEF.seed); ensureCell('house', DEF.house);      // (a farm from before the farmhouse gets one on its tile, or on the nearest free one)
+  ensureCell('boat', DEF.boat); ensureCell('fish', DEF.fish); ensureCell('seed', DEF.seed); ensureCell('house', DEF.house);      // (a farm from before the farmhouse gets one on its tile, or on the nearest free one)
   s.cells = s.cells.map(c => {
     if (!c || c.t !== 'out') return c;
     if (!OUTPOSTS[c.id]) return null;
@@ -1746,6 +1818,8 @@ function adoptState(json) {
     if (jr >= JOB.max) jn = 0;
     s.job = { r: jr, k: Math.min(JOB.clicks - 1, num(jb.k)), n: jn, tot: num(jb.tot), got: num(jb.got),
       last: Number.isFinite(+jb.last) && +jb.last > 0 ? Math.min(+jb.last, nw) : nw, seen: jb.seen ? 1 : 0 }; }
+  { const fs = o.fish && typeof o.fish === 'object' ? o.fish : {};            // the dock's fishing: the streak of landed catches (it makes the angler's level), the best streak, how many catches and coins in all, how many were lost
+    s.fish = { k: num(fs.k), best: Math.max(num(fs.best), num(fs.k)), tot: num(fs.tot), got: num(fs.got), lost: num(fs.lost) }; }
   s.truck.forEach(sl => { if (sl.o && !FOLK_BY[sl.o.f]) { sl.o.f = pick(FOLK).id; sl.o.l = rnd(4); } else if (sl.o) sl.o.l = num(sl.o.l) % 4; });
   s.boatReport = s.boatReport && typeof s.boatReport === 'object' && Array.isArray(s.boatReport.mats) ? { ...s.boatReport, mats: s.boatReport.mats.map(fixMat) } : null;
   s.coins += refund;
@@ -2532,6 +2606,51 @@ function actWork() {                                                     // one 
   dirty(); return res;
 }
 
+/* ---------- fishing at the dock: cast, tap at the bite, reel in a window that shrinks; leaving it is a lost catch and level 1 again (the numbers are in data.js) ---------- */
+const fishLevel = k => { let l = 1; while (l < FISH_LEVELS && k >= FISH_AT[l]) l++; return l; };          // the angler's level for a streak of k landed catches
+const fishRank = l => FISH_RANKS[Math.max(1, Math.min(FISH_LEVELS, l)) - 1];
+const fishNeed = l => l >= FISH_LEVELS ? 0 : FISH_AT[l] - FISH_AT[l - 1];                       // catches in a row on top of the streak of level l that make level l + 1: 3, 4, 5 ... 11
+const fishPool = l => FISH_ODDS.map((o, k) => FISH[Math.max(1, Math.min(FISH_LEVELS, l)) - 1 + k]);          // the five catches of level l, the easiest first
+const fishAvg = l => fishPool(l).reduce((a, f, k) => a + f.pay * FISH_ODDS[k], 0) / 100;      // what a catch pays on average at level l: 80 x l
+function fishRoll(l, r = Math.random()) {                                         // which catch is on the line (r: 0 up to 1)
+  let x = r * 100; const pool = fishPool(l);
+  for (let k = 0; k < pool.length; k++) { x -= FISH_ODDS[k]; if (x < 0) return pool[k]; }
+  return pool[pool.length - 1];
+}
+const castAt = t => { const x = (t / FISH_RULES.castS) % 2; return x <= 1 ? x : 2 - x; };                // the cast meter after holding for t seconds: out to the far end and back again, over and over (0 = the shore, 1 = the far end)
+const castWait = (d, r = Math.random()) => (1.2 + (1 - Math.max(0, Math.min(1, d))) * 3.3) * (.8 + .4 * r);          // seconds until something bites: 1 to 5.4 (a throw to the far end brings the quickest bite)
+function reelNew(f, r01 = Math.random) {                                          // the reel of one catch: its window starts as the whole line, somewhere (anywhere it will swim) and heading some way, and the bobber in the middle
+  const lo = f.w / 2, hi = 1 - f.w / 2;
+  return { f, t: 0, p: .5, vp: 0, c: lo + (hi - lo) * r01(), dir: r01() < .5 ? -1 : 1, turn: f.a + (f.b - f.a) * r01(), w: 1, res: 0 };          // res: 0 reeling, 1 landed, −1 lost
+}
+const reelWin = r => [Math.max(0, r.c - r.w / 2), Math.min(1, r.c + r.w / 2)];       // the window as the line shows it (cut off at the ends of the line)
+function reelStep(r, dt, hold, r01 = Math.random) {                              // dt seconds go by with the button held (hold) or not
+  const f = r.f, lo = f.w / 2, hi = 1 - f.w / 2;
+  while (dt > 1e-9 && !r.res) {
+    const h = Math.min(dt, 1 / 60); dt -= h; r.t += h;
+    r.vp += ((hold ? FISH_RULES.bob : -FISH_RULES.bob) - r.vp) * Math.min(1, h / FISH_RULES.lag);          // the bobber follows the button with a little give (no jitter)
+    r.p = Math.max(0, Math.min(1, r.p + r.vp * h));
+    r.turn -= h; if (r.turn <= 0) { r.dir = -r.dir; r.turn += f.a + (f.b - f.a) * r01(); }                  // the catch turns round, and draws how long it will swim the other way
+    r.c += r.dir * f.v * h; if (r.c < lo) { r.c = lo; r.dir = 1; } else if (r.c > hi) { r.c = hi; r.dir = -1; }          // (the end of its range turns it round at once)
+    r.w = Math.max(f.w, r.w - FISH_RULES.shrink * h);
+    const [L, R] = reelWin(r);
+    if (r.p < L - 1e-9 || r.p > R + 1e-9) r.res = -1;                                  // out of the window: lost, at once
+    else if (r.w <= f.w + 1e-9) r.res = 1;                                            // the window is as small as it gets: landed
+  }
+  return r.res;
+}
+const reelLeft = r => Math.max(0, (r.w - r.f.w) / FISH_RULES.shrink);                 // seconds until it is landed
+function actFishLand(f) {                                                            // a catch is landed: it pays, the streak grows (and may make the next level)
+  if (fishOff()) return { ok: false, why: 'dormant' };
+  const F = S.fish, from = fishLevel(F.k); F.k++; F.tot++; F.best = Math.max(F.best, F.k); F.got += f.pay; S.coins += f.pay;
+  const to = fishLevel(F.k); dirty();
+  return { ok: true, pay: f.pay, k: F.k, level: to, up: to > from ? to : 0 };
+}
+function actFishLose() {                                                             // a catch is lost: the streak is over and the angler is back at level 1
+  const F = S.fish, from = fishLevel(F.k), k = F.k; F.k = 0; F.lost++; dirty();
+  return { ok: true, from, k };
+}
+
 /* ---------- helpers: hired at a building (or the agricultural center), they keep it busy, also while you are away ----------
    A helper starts recipes whenever a slot is free: each start uses the ingredients from your stores plus a wage of half the coin gain of the
    recipe (price of the item minus the prices of its ingredients, halved, rounded up). It also puts every finished item of its building (yours too)
@@ -2801,6 +2920,15 @@ const ART = {
     `<path d="M25 46.4q4-1 8-1" fill="none" stroke="#e2d6c0" stroke-width="1.2"/>` +
     `<path d="M27 47h30l-5.4 8.4H32.4z" fill="#d95a4f"/><path d="M28.6 50.4h27" stroke="${CREAM}" stroke-width="1.6"/>` +
     `<rect x="41" y="11" width="1.8" height="36" rx=".8" fill="${WOOD_D}"/><path d="M43.6 14.5v29.5h13.5z" fill="#fff"/><path d="M40.2 19v25H26.8z" fill="#ffe3b8"/><path d="M41.9 11l6.4 2.4-6.4 2.4z" fill="#e4574c"/>`,
+
+  // the fishing boat: a little rowboat afloat in the river, a fisher in a straw hat with a rod cast out to a bobber, a bucket with a catch at the stern
+  fish: `<ellipse cx="32" cy="55.6" rx="29" ry="6" fill="#7cc3ea" opacity=".65"/><path d="M5 56q4-2 8 0t8 0 8 0 8 0 8 0 8 0" fill="none" stroke="#fff" stroke-width="1.4" opacity=".7" stroke-linecap="round"/>` +
+    `<path d="M4 41.5h43q-2.4 12-13.4 13H18.4Q7.4 53.4 4 41.5z" fill="#d9a066"/><path d="M6 46.6h39.4" stroke="${CREAM}" stroke-width="1.8" stroke-linecap="round"/><path d="M4 41.5h43" stroke="${WOOD_D}" stroke-width="2.2" stroke-linecap="round"/>` +
+    `<rect x="8" y="33.4" width="10.4" height="8.6" rx="1.8" fill="#9fb0ba"/><rect x="7" y="32.4" width="12.4" height="2.6" rx="1.2" fill="#c3d0d8"/><path d="M11 33.4c1-6 5-6 6.4-1" fill="none" stroke="#c3d0d8" stroke-width="1.2" stroke-linecap="round"/><path d="M12.4 33.4q2.6-5.6 5.6-3.4l-1 3.4z" fill="#f08a3c"/><path d="M17.6 30.2l2.6-1.2-.4 3z" fill="#f08a3c"/>` +
+    `<path d="M24.4 41.6V31.2q0-3 3.4-3h4q3.4 0 3.4 3v10.4z" fill="#4a8fd0"/><path d="M24.4 36.4h10.8" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/><circle cx="29.8" cy="22.6" r="4.4" fill="#ffd7b0"/>` +
+    `<ellipse cx="29.8" cy="19.6" rx="8" ry="2" fill="#f5c04a"/><path d="M25 19.4q0-5.6 4.8-5.6t4.8 5.6z" fill="#f5c04a"/><path d="M25.2 18.6h9.2" stroke="#d9992c" stroke-width="1.2"/>` +
+    `<path d="M34 33.6l5.6-1.6" stroke="#ffd7b0" stroke-width="2.6" stroke-linecap="round"/><path d="M36.6 32.6L57.4 11" stroke="${WOOD_D}" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<path d="M57.4 11q4.4 18 .8 38" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".8" stroke-linecap="round"/><circle cx="58.6" cy="51" r="2.7" fill="#fff"/><path d="M55.9 51a2.7 2.7 0 0 1 5.4 0z" fill="#e4574c"/><circle cx="58.6" cy="51" r="2.7" fill="none" stroke="${INK}" stroke-opacity=".5" stroke-width=".7"/>`,
 
   // the smelter: a stone furnace house with a glowing mouth, a smoking chimney and a stack of ingots
   smelter: shadow(27) +
@@ -4162,6 +4290,9 @@ const SOUNDS = {
   sail: t => { tone(N(55), t, .4, 'sawtooth', .07); tone(N(62), t + .35, .6, 'sawtooth', .07); },
   hat: t => tone(N(86), t, .07, 'sine', .08),
   key: t => { tone(1500 + Math.random() * 500, t, .028, 'square', .018); tone(210, t, .035, 'triangle', .05, .6); },
+  cast: t => { puff(t, .24, .16, 600, 2800); tone(N(74), t + .02, .16, 'sine', .05, .5); },
+  splash: t => { puff(t, .3, .18, 500, 1500); tone(N(60), t + .02, .2, 'sine', .08, .5); },
+  bite: t => { tone(N(88), t, .09, 'triangle', .12); tone(N(95), t + .1, .13, 'triangle', .12); },
   hire: t => { [60, 64, 67, 72].forEach((m, k) => tone(N(m), t + k * .06, .3, 'triangle', .09)); tone(N(84), t + .26, .5, 'sine', .06); },
 };
 const lastAt = {};
@@ -4172,7 +4303,7 @@ function sfx(kind) {
   const nowT = performance.now(); if (nowT - (lastAt[kind] || 0) < 55) return; lastAt[kind] = nowT;     // dragging over fifty fields must not be fifty sounds
   try { f(a.currentTime + .005); } catch (e) { /* a sound that fails is just a missing sound */ }
 }
-const BUZZ = { key: 4, tap: 6, plant: 8, harvest: 9, collect: 10, coin: 8, place: 20, deliver: 16, unlock: [12, 40, 14], tier: [18, 50, 18, 50, 30], daily: [12, 40, 12], error: 28, rain: 14, hire: [14, 40, 14] };
+const BUZZ = { key: 4, tap: 6, plant: 8, harvest: 9, collect: 10, coin: 8, place: 20, deliver: 16, unlock: [12, 40, 14], tier: [18, 50, 18, 50, 30], daily: [12, 40, 12], error: 28, rain: 14, hire: [14, 40, 14], cast: 6, bite: [20, 30, 20] };
 let buzzAt = 0;
 function buzz(kind) {
   if (!PREFS.haptic || !BUZZ[kind] || !navigator.vibrate) return;
@@ -5408,7 +5539,8 @@ const rgEdges = i => {          // the outline of a region of land that is still
 const rb = (item, n) => `<span class="rb">${ico(item, 13)}${n > 1 ? n : ''}</span>`;
 // where the smoke comes out while a building works: the top of its chimney, in percent of the tile
 const SMOKE = { bakery: [71, 17], grill: [50, 13], smelter: [74, 12], smokehouse: [55, 13] };
-// a sleeping truck, dock, mine, lumber outpost or sand pit: under a tarp, with a floating 💤 and a small lock
+const siteName = k => k === 'fish' ? 'fishing boat' : k === 'sand' ? 'sand pit' : k === 'lumber' ? 'lumber outpost' : k;          // (what the map calls the building a region wakes)
+// a sleeping truck, dock, mine, lumber outpost, sand pit or fishing boat: under a tarp, with a floating 💤 and a small lock
 const SLEEP = '<svg class="tarp" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 59C5 44 13 30 23 26c3-6 15-6 18 0 10 4 18 18 16 33z" fill="#eadcbc"/><path d="M7 59C5 44 13 30 23 26c3-6 15-6 18 0 10 4 18 18 16 33" fill="none" stroke="#c9b389" stroke-width="1.6"/><path d="M20 58C20 46 24 36 27 28M32 58V27M44 58C44 46 40 36 37 28" stroke="#d3c39c" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M8 50q24 6 48 0" stroke="#a97c4c" stroke-width="2" fill="none" stroke-dasharray="2.5 2.2" stroke-linecap="round"/><circle cx="16" cy="53" r="1.6" fill="#a97c4c"/><circle cx="48" cy="53" r="1.6" fill="#a97c4c"/></svg><i class="zz">💤</i><span class="rb lockb">🔒</span>';
 const hbadge = (c, i) => { if (!c.hp) return ''; const st = helperStuck(c), g = ui.hgot[i] && ui.hgot[i].until > Date.now(); return `<span class="hb${st ? ' stuck' : ''}${g ? ' got' : ''}">${st ? '⚠️' : '👷'}</span>`; };
 const rbOp = (item, n) => ['rb', ITEMS[item].e, n, 0];
@@ -5436,7 +5568,7 @@ function renderCell(i) {
     if (PLOT_DECO[i] && !S.plotGot[i]) { const pd = DECO_BY[PLOT_DECO[i]]; cls += ' pd'; html += art(pd.id); ops.push(['art', pd.id, pd.cat === 'path' ? 1 : .96]); }          // a decoration stands on this plot: it is yours when the plot is unlocked
     if (tileExpandable(i)) {            // a region next to your land: the price of the whole region is written on one of its tiles
       const rg = regionOf(i), q = rg.cost, can = hasMats(q), wk = (ui.wk || (ui.wk = wakeMap()))[rg.id] || []; cls += ' exp' + (can ? ' can' : '') + (wk.length ? ' wkr' : '');
-      if (rg.chip === i && wk.length) html += `<span class="cost wk"><b class="wkb" title="Wakes the ${wk.join(', ')}">${wk.map(k => bico(k, 15)).join('')}</b></span>`;          // (what the region costs is not written on the map: tapping it asks, and shows the price there)
+      if (rg.chip === i && wk.length) html += `<span class="cost wk"><b class="wkb" title="Wakes the ${wk.map(siteName).join(', ')}">${wk.map(k => bico(k, 15)).join('')}</b></span>`;          // (what the region costs is not written on the map: tapping it asks, and shows the price there)
     } else { cls += ' fog'; al = .6; }
   } else if (!c) {
     if (ob) { cls += ' ob lone ' + tr.cls; html = obHtml(i, ob, true); ops.push(...obOps(i, ob, true)); }            // in the way until cleared
@@ -5495,6 +5627,10 @@ function renderCell(i) {
       html = `${art(c.id)}${rdy ? '<span class="rb ok">✓</span>' : ''}`; ops.push(['art', c.id, .96]); if (rdy) ops.push(['rb', '✓', 1, 1]);
       if (run) { cls += ' working'; html += '<i class="pb"><b></b></i>'; pr = (n - c.job.s) / (c.job.d - c.job.s); }
       break;
+    }
+    case 'fish': {                        // the fishing boat: afloat in the river, with the angler's level on it (like the farmhouse's rank)
+      if (dormant(i)) { cls += ' fx off'; html = SLEEP; ops.push(...SLEEPOPS); break; }
+      const lv = fishLevel(S.fish.k); cls += ' fx fishb'; html = `${art('fish', 'bob')}<span class="lv" title="Angler level">${lv}</span>`; ops.push(['art', 'fish', .92], ['lv', lv]); break;
     }
     case 'boat': {
       const off = dormant(i), dock = !off && S.boatOn && S.boat.st === 'docked', left = dock ? S.boat.crates.filter(x => !x.done).length : 0;
@@ -5787,6 +5923,7 @@ const HINTS = {
   helper: 'A helper keeps this place busy, also while you are away. Set how many slots each recipe may fill (the total can stay below the slots). Whenever a slot is free and the ingredients are in your stores, the helper starts that recipe and pays half the coin gain of it: (item value − ingredient values) ÷ 2, rounded up. It also puts every finished item of the place (yours too) into the barn or silo. If that store is full the item stays ready in its slot and the helper tries again later; you see ⚠️ then. Lowering a plan never cancels what is already under way. Crops: the seed counts as the ingredient.',
   out: 'This outpost stands out on the scenery (the mine in the mountains, the lumber outpost in the forest, the sand pit on the sandy shore) and works once the field tile next to it is unlocked. It stays where it is. Hand in the materials shown, wait, then collect. The goods go to the barn. Orders do not ask for them and the shop does not sell them, but you can sell them there, or smelt the ore and coal into ingots and build with wood. The mine turns a 💣 into 5 rolls of ' + ico('coal', 15) + ' coal 52%, ' + ico('silver', 15) + ' silver ore 24%, ' + ico('gold', 15) + ' gold ore 16% and ' + ico('platinum', 15) + ' platinum ore 8% (every ore is smelted with a coal, so coal comes up at least as often as all the ores together); the rolls are made when you collect. The lumber outpost turns one each of 🔨📜📍🪓🪚 into 10 🌲 wood. The sand pit, on the sandy shore of the river, turns one each of 🔨📜📍🪏 into 4 ' + ico('sand', 15) + ' sand, which the smelter makes into glass.',
   market: 'Sell any item for 1x its base value, or buy anything you can make for 10x.',
+  fish: `The fishing boat floats in the river and works once the field tile next to it is unlocked. It stays where it is. Hold the button to cast: the cast meter swings out and back, and you let go to throw (the farther the throw, the sooner something bites: 1 to 5 seconds). When ❗ shows, tap within a second. Then reel: keep the bobber inside the green window by holding the button (it moves right) and letting go (it drifts left). The window starts as wide as the whole line and shrinks, moving as the catch swims, until it is as small as that catch makes it, and then it is landed. Leave the window and the catch is lost at once, and you are back at level 1. Your level is the streak of catches you have landed in a row: ${FISH_AT.slice(1, 4).join(', ')} ... ${FISH_AT[FISH_LEVELS - 1]} in a row make levels 2 to ${FISH_LEVELS}. A level N angler fishes five of the ${FISH.length} catches, numbers N to N + 4, with ${FISH_ODDS.join(', ')} per cent (the easiest of the level before drops out, a harder, richer one joins). A catch pays 80 × its number − 64 coins, so with those odds a level N angler earns 80 × N coins per catch on average. A missed bite, or a cast you reel in early, costs nothing, but closing this window or opening something else while you reel counts as a lost catch. On a computer, Space, Enter and → work as the button.`,
   house: `Your remote freelancing job: click ⌨️ to work (on a computer almost any key works too, apart from the ones that already do something, like + and − for the zoom or Esc). Every ${JOB.clicks} clicks finish a task, and a task pays coins by your rank (rank 1: 🪙1, rank 2: 🪙2, and so on up to 🪙${JOB.max}). A promotion takes more tasks each time: ${Array.from({ length: JOB.max - 1 }, (_, k) => jobNeed(k + 1)).join(', ')} tasks at ranks 1 to ${JOB.max - 1}. Stay away from the desk and your rank slips by one, and every slip restarts the clock: rank 2 slips after ${jobHours(2)}, ${[3, 4, 5, 6, 7, 8, 9, 10].map(r => `rank ${r} after ${jobHours(r)}`).join(', ')}. Rank 1 cannot slip. The farmhouse can be moved like any other building.`,
   storage: 'The silo holds crops, the barn holds everything else. Level N takes N 🔩 bolts, N 🪟 glass and N 🪵 wood. Wood comes from clearing trees and bushes and from the lumber outpost. Bolts: the smelter\'s fourth upgrade lets it turn 3 silver ingots into 1 🔩 in an hour and a half. Glass: its fifth upgrade turns 2 ' + ico('sand', 15) + ' sand and 1 coal into 2 🪟 in an hour and a half (the sand comes from the sand pit). Truck and boat orders bring bolts, glass and other expansion items too.'
 };
@@ -5805,9 +5942,10 @@ const GHINT = `<div class="mbox"><div class="mt">💡</div>
 <div class="hl"><b>🌧️</b><span>The sky changes through the day. It is only for looks: rain changes nothing in the game. The ☀️ chip shows what is coming.</span></div>
 <div class="hl"><b>🎁</b><span>A gift every day, bigger when you come back day after day.</span></div>
 <div class="hl"><b>👷</b><span>Hire a helper at a building or the Agricultural center. A production building gets one once all ten of its slots are bought, for 🪙10,000; an animal pen or the Agricultural center for 🪙50,000. The price is the same for every one, however many helpers you have. It starts recipes for you, also while you are away, and takes half the coin gain of each one.</span></div>
+<div class="hl"><b>🎣</b><span>The fishing boat in the river is a reeling game for the waiting time: cast, tap at the bite, keep the bobber in a window that shrinks. Every catch pays coins, and your level is your streak of catches in a row (a lost catch sends you back to level 1).</span></div>
 <div class="hl"><b>🏪</b><span>Roadside shop: sell at 1x, buy at 10x.</span></div>
 <div class="hl"><b>📦</b><span>Materials 🔩🪟📜🔨📍🪓🪚💣 come from truck and boat orders and from neighbours' gifts (nothing drops while you work). They upgrade storage (with some 🪵 wood), open new land and clear it. The smelter, fully upgraded, makes a 🔩 from 3 silver ingots, and a full boat brings 3 more.</span></div>
-<div class="hl"><b>🔒</b><span>The boat dock (in the river), the mine (in the mountains), the lumber outpost (in the forest) and the sand pit (on the sandy shore) sit under a tarp until the one field tile next to each is unlocked. That tile is sold on its own for a few 📜🔨📍 once your land reaches it, so unlock your way out to each one. The truck stands on the road right above your market and works from the start. None of the five can be moved.</span></div>
+<div class="hl"><b>🔒</b><span>The boat dock and the fishing boat (in the river), the mine (in the mountains), the lumber outpost (in the forest) and the sand pit (on the sandy shore) sit under a tarp until the one field tile next to each is unlocked. That tile is sold on its own for a few 📜🔨📍 once your land reaches it, so unlock your way out to each one. The truck stands on the road right above your market and works from the start. None of the six can be moved.</span></div>
 <div class="hl"><b>🗺️</b><span>Land opens a region at a time. Tap a region at the edge of your land to see what it costs in 📜🔨📍 and press Unlock to open all of it. Regions farther from the start are bigger and cost more. Pinch, scroll with ctrl, or use ＋ － to zoom.</span></div>
 <div class="hl"><b>✥</b><span>Hold a building, field or animal pen to switch move mode on with it picked up, then tap where it goes. Move mode switches itself off after you put down anything but a field, and stays on while you move fields. Hold something again to switch it off sooner. Dropping it on another thing swaps them.</span></div>
 <div class="hl"><b>🪓</b><span>On unlocked land, trees need a saw 🪚, bushes an axe 🪓 and rocks a bomb 💣. Clear a tile before you build on it.</span></div>
@@ -6120,6 +6258,114 @@ function showJobNews() {                    // the rank slipped while you were a
 <div class="mrow"><button class="btn ghost" data-act="mclose">👍</button><button class="btn" data-act="wbGo" data-v="house">💻</button></div></div>`);
   renderCells(); if (ui.view === 'house') renderPanel();
 }
+/* ---------- the fishing boat: cast, tap at the bite, reel in a window that shrinks (the rules are in data.js, the maths in logic.js) ---------- */
+const FK_TXT = { idle: 'Ready to cast', cast: 'How far?', wait: 'Waiting for a bite…', bite: 'It bites!', reel: '' };
+const FK_KEY = { idle: ['🎣', 'Hold to cast'], cast: ['🎣', 'Let go to throw'], wait: ['⏳', 'Waiting…'], bite: ['❗', 'Tap!'], reel: ['🎣', 'Hold ➡ · Let go ⬅'] };
+const fkX = x => (14 + 78 * x).toFixed(2) + '%';                      // where on the water a place on the line (0 to 1) shows: the bobber and the catch
+const fk = () => ui.fk || (ui.fk = { ph: 'idle', src: new Set(), ct: 0, wt: 0, bt: 0, d: 0, f: null, r: null, raf: 0, last: 0, since: 9, els: {} });
+const fkEl = id => { const k = fk(); let e = k.els[id]; if (!e || !e.isConnected) e = k.els[id] = panel.querySelector('#' + id); return e; };
+function vFish() {
+  const K = fk(), F = S.fish, L = fishLevel(F.k), top = L >= FISH_LEVELS, base = FISH_AT[L - 1], need = fishNeed(L), pool = fishPool(L), [ke, kt] = FK_KEY[K.ph], reel = K.ph === 'reel' && K.f;
+  const x = reel ? K.r.p : K.d;
+  return head(bico('fish', 38), 'Fishing', `${escH(fishRank(L))} · ${L}/${FISH_LEVELS}`, 'fish') + `<div class="body">
+<div class="fsh"><div class="fscr ph-${K.ph}" id="fScr">
+<div class="ftop"><span>🎣</span><b id="fInfo">${reel ? `${K.f.e} ${escH(K.f.name)}` : FK_TXT[K.ph]}</b><em id="fChip">${reel ? coin(K.f.pay) : `🔥 ${F.k}`}</em></div>
+<div class="fwater"><span class="fang">🎣</span><i class="fbob" id="fBob" style="left:${fkX(x)}"><u>❗</u></i><span class="ffish" id="fFish">${reel ? K.f.e : ''}</span></div>
+<div class="fbar ${K.ph === 'reel' ? 'm-reel' : 'm-cast'}" id="fBar"><i class="fwin" id="fWin"><span id="fWinF">${reel ? K.f.e : ''}</span></i><i class="fbk" id="fBk" style="left:${(x * 100).toFixed(2)}%"></i></div>
+<div class="fprog"><i id="fProg"></i></div><div class="fmsg" id="fMsg"></div></div>
+<button class="fkey" id="fKey" data-ph="${K.ph}" aria-label="Fish">${ke}<span>${kt}</span></button></div>
+<div class="meter" title="Level"><span>🏅</span><div class="bar"><i id="fLv" style="width:${top ? 100 : Math.round((F.k - base) / need * 100)}%"></i></div><b>${top ? '★' : (F.k - base) + '/' + need}</b></div>
+<div class="fpool">${pool.map((f, k) => `<div class="fchip${reel && K.f === f ? ' on' : ''}" title="${escH(f.name)} · ${FISH_ODDS[k]}%"><span>${f.e}</span><b>${fmt(f.pay)}</b><small>${FISH_ODDS[k]}%</small></div>`).join('')}</div>
+<div class="jinfo"><div>🔥 <b>${F.k}</b> <span>· best <b>${F.best}</b></span></div>
+${top ? '<div>👑 <span>Top of the ladder</span></div>' : `<div>🏅 <span>${escH(fishRank(L + 1))} · ${FISH_AT[L]} in a row</span></div>`}
+<div>✅ <b>${fmt(F.tot)}</b> <span>· ${coin(F.got)}</span></div>
+<div>📈 <span>${coin(fishAvg(L))} a catch, on average</span></div></div></div>`;
+}
+function fkDraw() {                          // the moving parts, from the state (every frame of a cast, a wait or a reel)
+  const K = ui.fk; if (!K) return; const scr = fkEl('fScr'); if (!scr) return;
+  const bob = fkEl('fBob'), bk = fkEl('fBk'), win = fkEl('fWin'), prog = fkEl('fProg'), fish = fkEl('fFish');
+  if (K.ph === 'reel' && K.r) {
+    const r = K.r, [lo, hi] = reelWin(r), m = Math.min(r.p - lo, hi - r.p) / Math.max(1e-6, hi - lo);
+    win.style.left = (lo * 100).toFixed(2) + '%'; win.style.width = ((hi - lo) * 100).toFixed(2) + '%'; win.classList.toggle('hot', m < .18);          // (orange when the bobber is close to leaving it)
+    bk.style.left = (r.p * 100).toFixed(2) + '%'; bob.style.left = fkX(r.p); fish.style.left = fkX(r.c);
+    prog.style.width = ((1 - (r.w - r.f.w) / (1 - r.f.w)) * 100).toFixed(1) + '%';
+  } else { bk.style.left = (K.d * 100).toFixed(2) + '%'; bob.style.left = fkX(K.d); prog.style.width = '0%'; }
+}
+function fkSet(ph) {                         // a new phase: what the screen says, the button, the bar (a catch's own picture comes with the reel)
+  const K = fk(); K.ph = ph; const reel = ph === 'reel' && K.f;
+  const scr = fkEl('fScr'); if (scr) scr.className = 'fscr ph-' + ph;
+  const [ke, kt] = FK_KEY[ph], key = fkEl('fKey'); if (key) { key.innerHTML = ke + '<span>' + kt + '</span>'; key.dataset.ph = ph; }
+  const info = fkEl('fInfo'); if (info) info.textContent = reel ? `${K.f.e} ${K.f.name}` : FK_TXT[ph];
+  const chip = fkEl('fChip'); if (chip) chip.innerHTML = reel ? coin(K.f.pay) : `🔥 ${S.fish.k}`;
+  const bar = fkEl('fBar'); if (bar) bar.className = 'fbar ' + (ph === 'reel' ? 'm-reel' : 'm-cast');
+  if (reel) { const wf = fkEl('fWinF'), fh = fkEl('fFish'); if (wf) wf.textContent = K.f.e; if (fh) { fh.textContent = K.f.e; fh.className = 'ffish'; } }
+  const pool = fishPool(fishLevel(S.fish.k)); panel.querySelectorAll('.fchip').forEach((c, k) => c.classList.toggle('on', !!reel && pool[k] === K.f));
+  fkDraw();
+  if (ph !== 'idle' && !K.raf) { K.last = 0; K.raf = requestAnimationFrame(fkLoop); }
+}
+function fkMsg(html, kind) { const m = fkEl('fMsg'); if (!m) return; m.className = 'fmsg ' + (kind || ''); m.innerHTML = html; void m.offsetWidth; m.classList.add('go'); }
+function fkLoop(ts) {
+  const K = ui.fk; if (!K) return; K.raf = 0;
+  if (ui.view !== 'fish' || sideOff()) { fishLeave(); return; }          // (the window is gone: a reel in progress is lost)
+  const dt = K.last ? Math.min(.1, Math.max(0, (ts - K.last) / 1000)) : 0; K.last = ts; K.since += dt;          // (a frame never counts for more than a tenth of a second: a page that was hidden does not lose the catch)
+  switch (K.ph) {
+    case 'cast': K.ct += dt; K.d = castAt(K.ct); break;
+    case 'wait': K.wt -= dt; if (K.wt <= 0) { K.bt = FISH_RULES.bite / 1000; sfx('bite'); buzz('bite'); fkSet('bite'); } break;
+    case 'bite': K.bt -= dt; if (K.bt <= 0) fkMissed(); break;
+    case 'reel': { const res = reelStep(K.r, dt, K.src.size > 0); if (res > 0) fkLand(); else if (res < 0) fkLose(); break; }
+  }
+  if (K.ph !== 'idle') { fkDraw(); K.raf = requestAnimationFrame(fkLoop); }
+}
+function fkPress(id) {                       // the button goes down (a finger, the mouse, a key)
+  const K = fk(); if (K.ph === 'idle') K.src.clear();          // (a press that was never let go of cannot hold the next cast)
+  K.src.add(id);
+  if (K.ph === 'idle') { K.ct = 0; K.d = 0; K.since = 0; fkSet('cast'); sfx('tap'); }
+  else if (K.ph === 'wait' && K.since > .3) { fkSet('idle'); K.src.clear(); fkMsg('↩️', ''); }          // (reeled in early: nothing lost; a double tap right after the throw does not count)
+  else if (K.ph === 'bite') { K.f = fishRoll(fishLevel(S.fish.k)); K.r = reelNew(K.f); K.since = 0; sfx('splash'); buzz('tap'); fkSet('reel'); }
+}
+function fkRelease(id) {                     // the button comes up
+  const K = ui.fk; if (!K || !K.src.delete(id)) return;
+  if (K.ph === 'cast' && !K.src.size) { K.d = castAt(K.ct); K.wt = castWait(K.d); K.since = 0; sfx('cast'); buzz('cast'); fkSet('wait'); }          // let go: it flies out as far as the meter was
+}
+const fkReleaseAll = () => { const K = ui.fk; if (K) [...K.src].forEach(fkRelease); };
+function fkMissed() { const K = fk(); K.src.clear(); fkSet('idle'); fkMsg('💨 Too slow', 'bad'); sfx('tap'); }
+function fkLand() {                          // the window shrank to its end with the bobber still in it
+  const K = fk(), f = K.f, res = actFishLand(f); if (!res.ok) { K.ph = 'idle'; return; }
+  const di = findCell('fish'); K.ph = 'idle'; K.src.clear(); saveSoon(); renderTop(); renderCell(di);
+  sfx('coin'); buzz('coin'); float(di, `+🪙${fmt(f.pay)}`);
+  renderPanel(); const fh = fkEl('fFish'); if (fh) { fh.textContent = f.e; fh.style.left = fkX(K.r.c); fh.className = 'ffish jump'; }
+  flyCoins(fkEl('fKey') || di, Math.min(6, 2 + Math.floor(f.pay / 250)));
+  fkMsg(`<span class="fe">${f.e}</span>${coin(f.pay)}`, 'ok');
+  if (res.up) { toast(`<div>${bico('fish', 24)} 🎉 <b>${escH(fishRank(res.up))}</b></div><div>${fishPool(res.up)[4].e} ${coin(fishPool(res.up)[4].pay)}</div>`, 3600, 'job'); fx('tier', di, 8); }
+}
+function fkLose(leaving) {                   // out of the window: the catch is gone and the angler is back at level 1
+  const K = fk(), f = K.f, r = actFishLose(), di = findCell('fish'); K.ph = 'idle'; K.src.clear(); saveSoon(); renderCell(di);
+  fx('error');
+  if (leaving) { if (r.k) toast(`<div>${bico('fish', 24)} 💨 <b>${escH(fishRank(1))}</b></div>${r.from > 1 ? `<div>📉 ${escH(fishRank(r.from))} → ${escH(fishRank(1))}</div>` : ''}`, 2600, 'job'); return; }
+  renderPanel(); shake(fkEl('fScr')); const fh = fkEl('fFish'); if (fh && f) { fh.textContent = f.e; fh.style.left = fkX(K.r.c); fh.className = 'ffish gone'; }
+  fkMsg('💨 It got away!', 'bad');
+  if (r.from > 1) toast(`<div>${bico('fish', 24)} 📉 <b>${escH(fishRank(1))}</b></div><div>${escH(fishRank(r.from))} → ${escH(fishRank(1))}</div>`, 3200, 'job');
+}
+function fishLeave() {                       // the fishing window is closed, or something else is opened: a cast is simply taken back, a reel in progress is a lost catch
+  const K = ui.fk; if (!K) return;
+  if (K.raf) { cancelAnimationFrame(K.raf); K.raf = 0; }
+  if (K.ph === 'reel') fkLose(true);
+  K.ph = 'idle'; K.src.clear(); K.f = null; K.r = null;
+}
+panel.addEventListener('pointerdown', e => { const k = e.target.closest && e.target.closest('.fkey'); if (!k || e.button > 0) return; e.preventDefault(); fkPress('p' + e.pointerId); });
+panel.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.fkey')) e.preventDefault(); });
+['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, e => fkRelease('p' + e.pointerId)));
+addEventListener('blur', fkReleaseAll); document.addEventListener('visibilitychange', () => { if (document.hidden) fkReleaseAll(); });
+const FK_KEYS = /^(Space|Enter|NumpadEnter|ArrowRight|ArrowUp)$/;          // on a computer these work as the button (held down, they hold it)
+addEventListener('keydown', e => {
+  if (ui.view !== 'fish' || sideOff() || !modalEl.hidden || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !FK_KEYS.test(e.code)) return;
+  const t = e.target, tc = t && t.closest ? t : null;
+  if (tc && tc.closest('input, textarea, select, [contenteditable]')) return;
+  const other = tc && tc.closest('button, a');
+  if (other && !other.classList.contains('fkey') && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) return;          // another button has the focus: Enter and Space are for that one
+  e.preventDefault(); if (!e.repeat) fkPress('k:' + e.code);
+});
+addEventListener('keyup', e => { if (ui.view === 'fish' && FK_KEYS.test(e.code)) { fkRelease('k:' + e.code); e.preventDefault(); } });
 function vStorage() {
   const meter = (k, icon) => {
     const u = used(k), cp = capOf(k), pct = Math.min(100, u / cp * 100), need = stCost(k), max = S.st[k] >= CAPMAXLVL;
@@ -6131,7 +6377,7 @@ function vStorage() {
 <div class="sep">🧰</div><div class="mats">${MAT_IDS.map(m => `<span class="mat">${mico(m, 18)}${S.mats[m]}</span>`).join('')}</div>
 ${inv.length ? `<div class="sep">📦</div><div class="tiles">${inv.map(id => `<button class="tile" data-act="info" data-id="${id}">${ico(id, 30)}<div class="cap">×${S.inv[id]}</div></button>`).join('')}</div>` : ''}${moveRow(moveBtn(findCell('silo'), bico('silo', 20) + '✥'), moveBtn(findCell('barn'), bico('barn', 20) + '✥'))}</div>`;
 }
-const VIEWS = { helper: vHelper, deco: vDeco, folk: vFolk, crops: vCrops, build: vBuild, seed: vSeed, tree: vTree, obst: vObst, cell: vCell, truck: vTruck, boat: vBoat, out: vOutpost, market: vMarket, house: vHouse, storage: vStorage };
+const VIEWS = { helper: vHelper, deco: vDeco, folk: vFolk, crops: vCrops, build: vBuild, seed: vSeed, tree: vTree, obst: vObst, cell: vCell, truck: vTruck, boat: vBoat, fish: vFish, out: vOutpost, market: vMarket, house: vHouse, storage: vStorage };
 const curView = () => ui.view || (isDesk() ? 'crops' : null);
 const sideOff = () => isDesk() && app.classList.contains('noside');       // the side window is put away (landscape layout only)
 function setSide(on) {                                                     // put the side window away (the map takes its room) or bring it back
@@ -6153,6 +6399,7 @@ function renderPanel() {
   panel.dataset.k = key;
   const nb = panel.querySelector('.body'); if (nb) nb.scrollTop = keep;
   ui.sig = viewSig(); refreshTimers();
+  if (v === 'fish') fkDraw();
 }
 function refreshTimers() {
   const n = now();
@@ -6172,6 +6419,7 @@ function viewSig() {
     case 'out': { const c = S.cells[ui.vp.i]; if (!c || c.t !== 'out') return 'x'; const O = OUTPOSTS[c.id]; return (c.job ? (outReady(c) ? 'r' : 'j') : 'i') + (hasMats(O.need) ? 'y' : 'n') + Object.keys(O.need).map(m => S.mats[m]).join(','); }
     case 'deco': { const c = S.cells[ui.vp.i]; return c ? 'd' + (c.r | 0) + ':' + (S.decorInv[c.id] || 0) : 'x'; }
     case 'house': return String(S.job.r);
+    case 'fish': return String(S.fish.k);
     case 'helper': { const c = S.cells[ui.vp.i]; if (!c || !c.hp) return 'x'; return JSON.stringify(c.hp.al) + JSON.stringify(helperRuns(c)) + helperSlots(c) + ':' + (c.hp.n || 0) + helperStuck(c) + hgotSig(ui.vp.i); }
     case 'folk': return S.pets.length + ':' + S.titles.length + ':' + FOLK.map(f => (S.folk[f.id] || { n: 0 }).n).join(',');
     default: return '';
@@ -6189,13 +6437,14 @@ function relBounce(i) {              // a building bounces back up when you let 
   const el = cellEls[i]; if (!el || reduceMotion()) return;
   el.dataset.rel = '1'; clearTimeout(el._rb); el._rb = setTimeout(() => { delete el.dataset.rel; }, 400);
 }
-function dormantHint(i) {          // the truck, the boat dock, the mine, the lumber outpost or the sand pit was tapped before a tile next to it is unlocked
+function dormantHint(i) {          // the truck, the boat dock, the mine, the lumber outpost, the sand pit or the fishing boat was tapped before a tile next to it is unlocked
   const c = S.cells[i], id = c.t === 'out' ? c.id : c.t;
   fx('error'); shake(cellEls[i]);
   toast(`<span>${bico(id, 24)} 🔒 Unlock the land next to it first</span>`, 2200, 'f');
 }
 function openView(v, vp = {}) {
-  const gi = v === 'truck' || v === 'boat' ? findCell(v) : v === 'out' ? vp.i : -1;
+  if (ui.view === 'fish' && v !== 'fish') fishLeave();
+  const gi = v === 'truck' || v === 'boat' || v === 'fish' ? findCell(v) : v === 'out' ? vp.i : -1;
   if (dormant(gi)) { dormantHint(gi); return; }
   ui.view = v; ui.vp = vp; ui.hint = false;
   if (sideOff()) setSide(true);                      // opening anything brings a side window that was put away back
@@ -6204,7 +6453,7 @@ function openView(v, vp = {}) {
   renderPanel(); renderCells(); renderDock();
   if (v === 'cell' || v === 'tree' || v === 'obst' || v === 'deco') ensureVisible(vp.i);
 }
-function closeView() { ui.view = null; ui.vp = {}; ui.sel = null; ui.hint = false; app.classList.remove('open'); renderCells(); renderDock(); if (isDesk()) renderPanel(); }
+function closeView() { fishLeave(); ui.view = null; ui.vp = {}; ui.sel = null; ui.hint = false; app.classList.remove('open'); renderCells(); renderDock(); if (isDesk()) renderPanel(); }
 
 /* ---------- top bar, dock, banner ---------- */
 let lastCoins = -1;
@@ -6247,6 +6496,7 @@ function cellIcon(c) {
     case 'house': return bico('house', 24);
     case 'truck': return bico('truck', 24);
     case 'boat': return bico('boat', 24);
+    case 'fish': return bico('fish', 24);
     case 'out': return bico(c.id, 24);
     case 'seed': return bico('seed', 24);
     case 'deco': return bico(c.id, 24);
@@ -6356,7 +6606,7 @@ function askUnlock(i) {           // what it costs (and what you have), what it 
   modal(`<div class="mbox"><div class="mt">🗺️</div>
 <div class="center" style="font-weight:700">${rg.tiles.length === 1 ? '1 tile' : rg.tiles.length + ' tiles'}</div>
 <div class="mats ucost">${LAND.filter(m => q[m] > 0).map(m => `<span class="mat ${S.mats[m] >= q[m] ? 'y' : 'n'}">${mico(m, 22)}${S.mats[m]}/${q[m]}</span>`).join('')}</div>
-${wk.length ? `<div class="hl"><b>${wk.map(k => bico(k, 22)).join('')}</b><span>Wakes the ${wk.join(', ')}</span></div>` : ''}${gifts.length ? `<div class="hl"><b>🎁</b><span>${gifts.map(id => escH(DECO_BY[id].name)).join(', ')}</span></div>` : ''}
+${wk.length ? `<div class="hl"><b>${wk.map(k => bico(k, 22)).join('')}</b><span>Wakes the ${wk.map(siteName).join(', ')}</span></div>` : ''}${gifts.length ? `<div class="hl"><b>🎁</b><span>${gifts.map(id => escH(DECO_BY[id].name)).join(', ')}</span></div>` : ''}
 <div class="mrow"><button class="btn green" data-act="unlockGo" data-i="${i}" ${can ? '' : 'disabled'}>🔓 Unlock</button><button class="btn ghost" data-act="mclose">✕</button></div></div>`);
 }
 function unlockTile(i) {          // tap any tile of a region at the edge of your land: the whole region opens
@@ -6440,7 +6690,7 @@ function collectCell(i) {
 }
 function onCell(i) {
   const c = S.cells[i];
-  if (isEdge(i) && (ui.placing || ui.mv)) { shake(cellEls[i]); return; }          // the truck, dock, mine and lumber outpost are fixed on the scenery: nothing is built or moved there
+  if (isEdge(i) && (ui.placing || ui.mv)) { shake(cellEls[i]); return; }          // the truck, dock, mine, lumber outpost, sand pit and fishing boat are fixed on the scenery: nothing is built or moved there
   if (ui.placing) return placeAt(i);
   if (ui.mv) return moveTap(i);
   if (ui.brush && !(c && c.t === 'field')) { ui.brush = null; commit(); }                 // a tap on anything but a field puts the pick away
@@ -6465,6 +6715,7 @@ function onCell(i) {
     case 'house': openView('house'); return;
     case 'truck': openView('truck'); return;
     case 'boat': openView('boat'); return;
+    case 'fish': openView('fish'); return;
     case 'out': openView('out', { i }); return;
     case 'deco': openView('deco', { i }); return;
   }
