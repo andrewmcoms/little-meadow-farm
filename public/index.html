@@ -110,7 +110,7 @@ b, .pill, .btn, .tile .sub, .cap { font-family: var(--font-d); }
 #farm [data-off], #farm [data-off] *, #farm [data-off]::before, #farm [data-off]::after, #farm.tiny .cell, #farm.tiny .cell *, #farm.tiny .cell::after, #farm.tiny .wl { animation: none !important; }
 html[data-lite] #farm .cell, html[data-lite] #farm .cell *, html[data-lite] #farm .cell::before, html[data-lite] #farm .cell::after, html[data-lite] #farm .wl, html[data-lite] #farm .am, html[data-lite] #farm .am * { animation: none !important; }          /* light graphics (the menu's 🍃, or the page switches it on when the map moves slowly): nothing on the map loops */
 html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [data-off]::before, html:not([data-keep]) #farm.zm [data-off]::after { visibility: hidden; }          /* a tile out of view (watchView sets data-off) is not drawn at all: its picture stays in the page, but costs nothing while the map moves or zooms */
-#farm.tiny .cost, #farm.tiny .dc, #farm.tiny .lv, #farm.tiny .pips, #farm.tiny .tb, #farm.tiny .pb { display: none; }
+#farm.tiny .cost, #farm.tiny .dc, #farm.tiny .lv, #farm.tiny .bp, #farm.tiny .tb, #farm.tiny .pb { display: none; }
 #farm.tiny .cell:not(.field) { border-radius: 4px; }
 #farm.tiny .rb { padding: 0; font-size: 7px; min-width: 7px; min-height: 7px; top: -2px; right: -2px; }
 #zm { position: fixed; right: calc(var(--panel-w) + var(--sar) + 12px); bottom: calc(var(--dock) + 62px); z-index: 8; display: flex; flex-direction: column; gap: 8px; }
@@ -207,10 +207,11 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 .cell svg.art { width: 92%; height: 92%; position: relative; z-index: 1; }          /* (it had a 1 px, 10% drop-shadow filter: hardly visible, and a filter on every building and decoration is expensive) */
 .cell svg.art.bob { animation: bob 1.2s ease-in-out infinite; }
 .cell .lv { position: absolute; left: 3px; top: 3px; min-width: 1.5em; height: 1.5em; padding: 0 .3em; border-radius: 99px; background: rgba(255, 255, 255, .88); font: 600 clamp(7px, calc(var(--cs) * .21), 14px)/1.5em var(--font-d); text-align: center; z-index: 2; }
-.cell .pips { position: absolute; left: 4px; top: 4px; display: flex; gap: 1px; z-index: 2; background: rgba(255, 255, 255, .5); border-radius: 99px; padding: 2px 3px; }
-.cell .pips u { width: max(3px, calc(var(--cs) * .11)); height: max(3px, calc(var(--cs) * .11)); border-radius: 50%; background: rgba(0, 0, 0, .28); }
-.cell .pips u.on { background: #fff; }
-.cell .pips.n { top: max(11px, calc(var(--cs) * .25)); left: 4px; font: 700 max(8px, calc(var(--cs) * .16))/1 var(--font-d); color: #3d3d3d; padding: 2px 6px; white-space: nowrap; }      /* a count: just under the ready bubble (which hangs over the top edge), never on it */
+.cell .bp { position: absolute; left: 3px; top: 3px; height: 1.5em; padding: 0 .45em; border-radius: 99px; font: 700 clamp(7px, calc(var(--cs) * .19), 13px)/1.5em var(--font-d); color: #fff; background: #d64541; text-align: center; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .2); z-index: 2; }          /* the busy pill: slots in use / all slots. Red: all empty, yellow: some empty, green: all in use */
+.cell .bp.k1 { background: #f5b82e; color: #4c3b2e; }
+.cell .bp.k2 { background: #2f9e44; }
+.cell.bld .bp { top: calc(3px + 1.5 * clamp(7px, calc(var(--cs) * .21), 14px) + 2px); }          /* (under the level badge) */
+.cell .bp.lo { top: max(11px, calc(var(--cs) * .25)); }          /* a big herd's count: just under the ready bubble (which hangs over the top edge), never on it */
 .slotmore { width: 58px; height: 62px; border-radius: 16px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 15px/1.1 var(--font-d); color: var(--ink-2); }
 .slotmore small { font: 500 10px/1 var(--font-d); }
 .herd { margin: 0 0 12px; }
@@ -303,6 +304,9 @@ html:not([data-keep]) #farm.zm [data-off] > *, html:not([data-keep]) #farm.zm [d
 .cap { font-size: 11px; font-weight: 500; color: var(--ink-2); line-height: 1.1; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sub { font-size: 12px; font-weight: 600; }
 .cnt { position: absolute; top: 4px; right: 6px; font: 600 11px/1 var(--font-d); color: var(--ink-2); font-style: normal; }
+.cnt.z { opacity: .4; }          /* none of it in the barn */
+.sendrow { margin-top: 10px; }
+.sendrow .btn small { font-weight: 500; opacity: .8; margin-left: 2px; }
 .miss { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
 .ing { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; font: 600 11px/1 var(--font-d); }
 .ing span { display: inline-flex; align-items: center; gap: 1px; }
@@ -2334,6 +2338,12 @@ function boatSail(n) {            // the last crate went in or the dock timer ra
   if (rep.loaded) S.boatReport = rep;
   S.boat = { st: 'away', t: n + BOAT_AWAY(), crates: [] };
   return rep;
+}
+function actSendBoat() {          // send the docked boat off now, even with crates that are not loaded: the 4 hours at sea start at once, the bonus comes only if every crate was loaded (and none ever is, here: the last crate would have sent it already)
+  if (dockOff()) return { ok: false, why: 'dormant' };
+  if (!S.boatOn || S.boat.st !== 'docked') return { ok: false, why: 'none' };
+  const rep = boatSail(now()); dirty();
+  return { ok: true, rep, left: rep.of - rep.loaded };
 }
 const truckInfo = () => { const n = S.truck.length; if (n >= TRUCK_MAX) return { max: true, n }; const need = truckNeed(n), have = producible().length; return { max: false, n, cost: truckCost(n), need, have, locked: have < need }; };
 function actTruckUp() {           // one more order slot for the truck, with an order in it straight away
@@ -4730,12 +4740,12 @@ function putEm(g, ch, cx, cy, fpx, shadow) {            // an emoji of font size
   g.drawImage(sp.c, cx - w / 2, cy - w / 2, w, w);
 }
 function putArt(g, id, cx, cy, size) { const sp = artSprite(id, size * MAP.k); if (sp) g.drawImage(sp.c, cx - size / 2, cy - size / 2, size, size); }
-const INKC = '#4c3b2e';
+const INKC = '#4c3b2e', BPC = ['#d64541', '#f5b82e', '#2f9e44'];          // the busy pill: red, yellow, green
 
 /* ---- the drawing steps. Each step is an array: [name, ...numbers]; x, y, s = the tile's corner and size ---- */
-const LAYER = { soil: 0, dc: 0, wl: 0, lp: 0, rd: 0, bush: 1, e: 1, art: 1, spark: 1, tarp: 2, lv: 2, pips: 2, pipn: 2, pb: 2, hb: 3, tb: 3, zz: 4, rb: 4 };
+const LAYER = { soil: 0, dc: 0, wl: 0, lp: 0, rd: 0, bush: 1, e: 1, art: 1, spark: 1, tarp: 2, lv: 2, bp: 2, pb: 2, hb: 3, tb: 3, zz: 4, rb: 4 };
 const NODET = { dc: 1, wl: 1, lp: 1 };          // (the small plants and ripples: the graphics option 'details')
-const TINY_SKIP = { dc: 1, lv: 1, pips: 1, pipn: 1, tb: 1, pb: 1 };
+const TINY_SKIP = { dc: 1, lv: 1, bp: 1, tb: 1, pb: 1 };
 const DRAW = {
   soil(g, o, x, y, s) {                                 // [soil, joins (1 north, 2 south, 4 west, 8 east), trees]
     const m = o[1], jn = m & 1, js = m & 2, jw = m & 4, je = m & 8, fr = Math.min(12, s * .22), e = 0;
@@ -4775,15 +4785,12 @@ const DRAW = {
     g.fillStyle = 'rgba(255,255,255,.88)'; rr(g, x + 3, y + 3, w, h, 99); g.fill();
     g.fillStyle = INKC; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + 3 + w / 2, y + 3 + h / 2 + fs * .04);
   },
-  pips(g, o, x, y, s) {                                 // [pips, slots, filled]
-    const d = Math.max(3, s * .11), n = o[1], w = n * d + (n - 1) + 6, h = d + 4;
-    g.fillStyle = 'rgba(255,255,255,.5)'; rr(g, x + 4, y + 4, w, h, 99); g.fill();
-    for (let k = 0; k < n; k++) { g.fillStyle = k < o[2] ? '#fff' : 'rgba(0,0,0,.28)'; g.beginPath(); g.arc(x + 4 + 3 + k * (d + 1) + d / 2, y + 4 + 2 + d / 2, d / 2, 0, 7); g.fill(); }
-  },
-  pipn(g, o, x, y, s) {                                 // [pipn, text]
-    const fs = Math.max(8, s * .16), t = String(o[1]); g.font = `700 ${fs}px Fredoka,${EMOJI_FONT}`;
-    const w = g.measureText(t).width + 12, h = fs + 4, Y = y + Math.max(11, s * .25);
-    g.fillStyle = 'rgba(255,255,255,.5)'; rr(g, x + 4, Y, w, h, 99); g.fill(); g.fillStyle = '#3d3d3d'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + 4 + w / 2, Y + h / 2 + fs * .04);
+  bp(g, o, x, y, s) {                                  // [bp, text, kind (0 red: nothing in a slot, 1 yellow: some slots empty, 2 green: all full), place (0 top left, 1 under the level badge, 2 lowered: a big herd's count)]
+    const fs = clampN(7, 13, s * .19), h = fs * 1.5, t = String(o[1]); g.font = `700 ${fs}px Fredoka,${EMOJI_FONT}`;
+    const w = Math.max(h, g.measureText(t).width + fs * .9), lf = clampN(7, 14, s * .21), Y = o[3] === 1 ? y + 3 + lf * 1.5 + 2 : o[3] === 2 ? y + Math.max(11, s * .25) : y + 3;
+    g.fillStyle = 'rgba(0,0,0,.2)'; rr(g, x + 3, Y + 1, w, h, 99); g.fill();
+    g.fillStyle = BPC[o[2]] || BPC[1]; rr(g, x + 3, Y, w, h, 99); g.fill();
+    g.fillStyle = o[2] === 1 ? INKC : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + 3 + w / 2, Y + h / 2 + fs * .04);
   },
   hb(g, o, x, y, s) { const f = clampN(8, 17, s * .28); putEm(g, o[1], x + 3 + f / 2, y + s - 3 - f / 2, f); },          // [hb, emoji]
   tb(g, o, x, y, s) {                                   // [tb, emoji]
@@ -4996,7 +5003,7 @@ function wgArt(id, px) {                                  // the sharpest pictur
 /* ---- the drawings made of shapes and text (soil, bars, badges ...): the box each one stays inside, in css pixels from the tile's corner ---- */
 const WG_BOX = {
   soil: s => [0, 0, s, s], wl: s => [0, 0, s, s], rd: s => [0, 0, s, s], lp: s => [-8, -8, s + 16, s + 16], bush: s => [-4, 0, s + 8, s + 6],
-  pb: s => [0, s * .6, s, s * .4 + 1], lv: s => [0, 0, s + 20, 30], pips: s => [0, 0, s + 20, s * .5 + 8], pipn: s => [0, 6, s + 20, s * .45 + 12],
+  pb: s => [0, s * .6, s, s * .4 + 1], lv: s => [0, 0, s + 20, 30], bp: s => [0, 0, s + 20, s * .5 + 50],
   tb: s => [s * .4, s * .4, s * .6 + 2, s * .6 + 2], rb: s => [-6, -10, s + 16, 30],
 };
 const wgFl = v => Math.floor(v + 1e-6), wgCl = v => Math.ceil(v - 1e-6);
@@ -5114,7 +5121,7 @@ function glPaint(fast) {
 const $ = s => document.querySelector(s);
 const app = $('#app'), farm = $('#farm'), world = $('#world'), panel = $('#panel'), stage = $('#stage'),
   modalEl = $('#modal'), banner = $('#banner'), toasts = $('#toasts'), tslot = $('#tslot'), topEl = $('#top');
-const PIPS_MAX = 8, SLOTS_SHOWN = 15;           // a pen shows a row of dots on the map up to 8 animals (a count above that) and at most 15 animal slots in its window (three rows on a phone: the feed and upgrade buttons stay in reach)
+const PIPS_MAX = 8, SLOTS_SHOWN = 15;           // a pen's busy pill sits a little lower on the map above 8 animals (it has a longer count then) and a pen shows at most 15 animal slots in its window (three rows on a phone: the feed and upgrade buttons stay in reach)
 const ui = { fresh: false, view: null, vp: {}, sel: null, brush: null, placing: null, mv: false, mvOnce: false, moving: null, hint: false, mq: 1, tab: 'sell', sig: '', unl: {}, hgot: {}, drag: false, suppress: false, last: -1 };
 // the side-by-side layout: a wide window, or a phone on its side. Keep the query in step with the @media blocks in style.css
 const isDesk = () => window.matchMedia('(min-width:860px), (orientation:landscape) and (min-width:560px) and (max-height:540px)').matches;
@@ -5406,6 +5413,10 @@ const SMOKE = { bakery: [71, 17], grill: [50, 13], smelter: [74, 12], smokehouse
 const SLEEP = '<svg class="tarp" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 59C5 44 13 30 23 26c3-6 15-6 18 0 10 4 18 18 16 33z" fill="#eadcbc"/><path d="M7 59C5 44 13 30 23 26c3-6 15-6 18 0 10 4 18 18 16 33" fill="none" stroke="#c9b389" stroke-width="1.6"/><path d="M20 58C20 46 24 36 27 28M32 58V27M44 58C44 46 40 36 37 28" stroke="#d3c39c" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M8 50q24 6 48 0" stroke="#a97c4c" stroke-width="2" fill="none" stroke-dasharray="2.5 2.2" stroke-linecap="round"/><circle cx="16" cy="53" r="1.6" fill="#a97c4c"/><circle cx="48" cy="53" r="1.6" fill="#a97c4c"/></svg><i class="zz">💤</i><span class="rb lockb">🔒</span>';
 const hbadge = (c, i) => { if (!c.hp) return ''; const st = helperStuck(c), g = ui.hgot[i] && ui.hgot[i].until > Date.now(); return `<span class="hb${st ? ' stuck' : ''}${g ? ' got' : ''}">${st ? '⚠️' : '👷'}</span>`; };
 const rbOp = (item, n) => ['rb', ITEMS[item].e, n, 0];
+/* the busy pill of a factory or a pen: slots in use / all slots (a slot with a job in it, running, waiting or ready to collect). Red: every slot is empty, yellow: some are, green: all are in use */
+const pillK = c => { const mx = qMax(c), n = Math.min(mx, c.q.length); return { n, mx, k: n >= mx ? 2 : n ? 1 : 0, t: (n >= 10000 ? Math.round(n / 1000) + 'k' : n) + '/' + (mx >= 10000 ? Math.round(mx / 1000) + 'k' : mx) }; };
+const pillH = (c, place) => { const p = pillK(c); return `<span class="bp k${p.k}${place === 2 ? ' lo' : ''}" title="${c.t === 'pen' ? 'Animals fed / animals' : 'Slots in use / slots'}">${p.t}</span>`; };
+const pillOp = (c, place) => { const p = pillK(c); return ['bp', p.t, p.k, place]; };
 const hbOps = (c, i) => { if (!c.hp) return []; const st = helperStuck(c); return [['hb', st ? '⚠️' : '👷']]; };
 const SLEEPOPS = [['tarp'], ['zz'], ['rb', '🔒', 1, 2]];
 function obOps(i, k, usable) {
@@ -5451,16 +5462,16 @@ function renderCell(i) {
     case 'bld': {
       const B = BLD[c.id], rd = readyOf(c), run = c.q.find(j => j.d > n);
       cls += ' bld'; st = `--c1:${B.c1};--c2:${B.c2}`;
-      html = `${art(c.id)}<span class="lv">${c.lvl}</span>${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`; ops.push(['art', c.id, .92], ['lv', c.lvl], ...hbOps(c, i), ...(rd.n ? [rbOp(rd.item, rd.n)] : []));
+      html = `${art(c.id)}<span class="lv">${c.lvl}</span>${pillH(c, 1)}${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`; ops.push(['art', c.id, .92], ['lv', c.lvl], pillOp(c, 1), ...hbOps(c, i), ...(rd.n ? [rbOp(rd.item, rd.n)] : []));
       if (run) { cls += ' working'; html += '<i class="pb"><b></b></i>' + (SMOKE[c.id] ? `<b class="smk" style="--sx:${SMOKE[c.id][0]}%;--sy:${SMOKE[c.id][1]}%"><i></i></b>` : ''); pr = (n - run.s) / (run.d - run.s); }
       break;
     }
     case 'pen': {
       const P = PENS[c.id], rd = readyOf(c), run = c.q.filter(j => j.d > n).sort((a, b) => a.d - b.d)[0];
       cls += ' pen'; st = '--ph:-' + ((i * 7) % 36 / 10).toFixed(1) + 's';
-      let pips = ''; if (qMax(c) <= PIPS_MAX) for (let k = 0; k < qMax(c); k++) pips += `<u class="${k < c.q.length ? 'on' : ''}"></u>`; else pips = `${c.q.filter(j => j.d > n).length}/${qMax(c)}`;     // a big herd: how many are producing, of how many, instead of a row of dots
-      html = `${art(c.id)}<span class="pips${qMax(c) > PIPS_MAX ? ' n' : ''}"${qMax(c) > PIPS_MAX ? ' title="producing / animals"' : ''}>${pips}</span>${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`;
-      ops.push(['art', c.id, .92], qMax(c) <= PIPS_MAX ? ['pips', qMax(c), c.q.length] : ['pipn', pips], ...hbOps(c, i), ...(rd.n ? [rbOp(rd.item, rd.n)] : []));
+      const pl = qMax(c) > PIPS_MAX ? 2 : 0;          // (a big herd's count sits a little lower, under the ready bubble that hangs over the top edge)
+      html = `${art(c.id)}${pillH(c, pl)}${hbadge(c, i)}${rd.n ? rb(rd.item, rd.n) : ''}`;
+      ops.push(['art', c.id, .92], pillOp(c, pl), ...hbOps(c, i), ...(rd.n ? [rbOp(rd.item, rd.n)] : []));
       if (run) { cls += ' working'; html += '<i class="pb"><b></b></i>'; pr = (n - run.s) / (run.d - run.s); }
       break;
     }
@@ -5765,13 +5776,13 @@ stage.addEventListener('click', e => { if (Date.now() < noClickUntil) { e.stopPr
 const HINTS = {
   crops: 'Pick a seed or the sickle ✂️ here, then tap, hold or slide a finger across the fields. The pick works for that one touch and is put away when you let go, so pick again for the next one. A seed plants the empty fields you touch (seeds cost 1 coin per minute of growth and are bought as you plant) and picks ripe crops on the way; the sickle only harvests the ripe ones (no seed needed). Without a pick, tapping or holding a ripe crop harvests it too, and sliding on keeps harvesting. 🌱×N plants every empty field with the seed you picked, ✂️×N harvests all ripe crops. Tap any field to bring this window up. Hold a crop that is still growing, or an empty field, to pick it up and move it. A tree seed turns its field into a tree that bears fruit again and again, until you cut it down with a saw 🪚. New seeds come from upgrading the 🌰 Agricultural center, which can also hire a helper that plants and harvests for you.',
   build: 'Pick something, then tap an empty tile. Only things you can build or upgrade right now are shown. Doing so can open up more.',
-  bld: 'Tap a recipe to queue it. Finished items wait in their slots until you collect them: tap a slot, 📥, or the 📥 button on the map for every building at once. The building works on one item at a time. Each upgrade unlocks the next recipe (it adds no slot) and is shown once you can make every ingredient for it. A building starts with two queue slots: buy more with ➕, up to ten. Each costs 1,000 coins times the slots the building has now.',
+  bld: 'Tap a recipe to queue it. Finished items wait in their slots until you collect them: tap a slot, 📥, or the 📥 button on the map for every building at once. The building works on one item at a time. Each upgrade unlocks the next recipe (it adds no slot) and is shown once you can make every ingredient for it. A building starts with two queue slots: buy more with ➕, up to ten. Each costs 1,000 coins times the slots the building has now. The small pill on the map shows the slots in use out of all its slots: red when every slot is empty, yellow when some are, green when all are in use. Next to each recipe is how many of it you hold.',
   seed: 'Each upgrade unlocks the next seed, tree seeds included. Seeds cost 1 coin per minute of growth and are planted as you buy them. A tree seed grows a tree in a field.',
-  pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like.',
+  pen: 'Each animal eats three crops from the silo to make one product (a hen eats three wheat for an egg). All animals work at the same time. A pen starts with room for one animal and every upgrade adds one more space, as many as you like. The pill on the map shows the animals fed out of all of them: red when none is fed, yellow when some are, green when all are.',
   obst: 'Clear it to build here. Trees need a saw 🪚, bushes an axe 🪓, rocks a bomb 💣 and treasure chests a shovel 🪏, nothing else will do. A tree gives 2 🪵 wood and a bush 1 (to the barn). A chest holds coins, two expansion items or a decoration. Chests turn up now and then on free land you have unlocked (at most three at a time). The tools come from truck and boat orders. Only land you have unlocked can be cleared.',
   tree: 'This tree keeps its field and bears fruit again and again. Tap it when it is ripe. Cut it down with a saw to get the field back and 2 🪵 wood.',
   truck: 'The truck stands on the road, right above your market, and works from the start. It stays where it is. Orders pay a multiple of the base value of the items, plus the expansion items shown on the order (one of them can be 🪵 wood, which goes to the barn). The multiple grows with the slot: 1.5x in the first, 2x in the second, 2.5x in the third and so on up to 5.5x in the ninth, so the big orders are the most efficient ones. The first slot pays no expansion items, the second pays 1, and so on up to 8 in the last one (never more than three kinds). Each slot aims for twice the coins of the one before, from about 🪙50 up to about 🪙12,800, so the later slots are worth the most; an order may ask for any amount, however much your stores hold. Deliveries are where your 📜🔨📍 land items come from, so keep the truck busy. A delivery brings the next order at once. The bin skips an order: a new one arrives after 5 minutes for every slot the truck has, and it never asks for or pays any of the items of the order you skipped. Each upgrade (🪙100, 500, 1,000, 5,000 and so on) adds a slot with a new order, up to 9. It also needs enough variety: you must be able to make at least 2 different products for the second slot, 6 for the third, 8 for the fourth, and then twice the number of the slot: 10 for the fifth, 12, 14, 16, and 18 for the ninth.',
-  boat: 'The dock stands in the river and works once the field tile next to it is unlocked. It stays where it is. The boat arrives once you have 5 production buildings (factories and animal pens, not the agricultural center). It stays docked for 20 hours, counted from the moment it arrives while you are playing (the clock keeps running when you leave). Load a crate with the items it asks for. The boat sails when every crate is loaded or when the 20 hours are up, and it is back 4 hours later. A crate pays the moment you load it: 5x its base price plus the expansion item shown on it (🪵 wood is one of the things it can be). Each crate asks for just one kind of item, a tenth of what the silo (crops) or the barn (everything else) holds, so the crates grow as you upgrade your storage. Load every crate and the 🎁 bonus is paid too, at once: 1x the base prices of everything the six crates ask for, and three random expansion items.',
+  boat: 'The dock stands in the river and works once the field tile next to it is unlocked. It stays where it is. The boat arrives once you have 5 production buildings (factories and animal pens, not the agricultural center). It stays docked for 20 hours, counted from the moment it arrives while you are playing (the clock keeps running when you leave). Load a crate with the items it asks for. The boat sails when every crate is loaded or when the 20 hours are up, and it is back 4 hours later. You can also send it away yourself with ⛵ ➜ Send away: the 4 hours at sea start at once, but crates that are not loaded are lost and there is no bonus. A crate pays the moment you load it: 5x its base price plus the expansion item shown on it (🪵 wood is one of the things it can be). Each crate asks for just one kind of item, a tenth of what the silo (crops) or the barn (everything else) holds, so the crates grow as you upgrade your storage. Load every crate and the 🎁 bonus is paid too, at once: 1x the base prices of everything the six crates ask for, and three random expansion items.',
   deco: 'Hold a decoration to move it, or store it to keep it for later: stored and gifted ones wait in the Build menu under 📦 Decoration storage, and you can put them down again for free. Roads, boardwalks, fences and bridges can be turned with ⟳. Some decorations stand on plots of land that are still locked: unlock the plot and the decoration is yours.',
   folk: 'Your neighbours send the truck orders. Every delivery earns that neighbour a heart-point, and each of the four hearts brings a gift of their own: coins, expansion items, a decoration, a pet or a title.',
   helper: 'A helper keeps this place busy, also while you are away. Set how many slots each recipe may fill (the total can stay below the slots). Whenever a slot is free and the ingredients are in your stores, the helper starts that recipe and pays half the coin gain of it: (item value − ingredient values) ÷ 2, rounded up. It also puts every finished item of the place (yours too) into the barn or silo. If that store is full the item stays ready in its slot and the helper tries again later; you see ⚠️ then. Lowering a plan never cancels what is already under way. Crops: the seed counts as the ingredient.',
@@ -5837,10 +5848,12 @@ function helperPlanLine(c) {
   const al = Object.keys(c.hp.al); if (!al.length) return 'idle: pick recipes';
   return al.slice(0, 5).map(k => `${ico(k, 13)}${c.hp.al[k]}`).join(' ');
 }
+const heldOf = id => ITEMS[id] && ITEMS[id].mat ? (S.mats[ITEMS[id].mat] || 0) : have(id);          // how many you have of what a tile makes (a material recipe: what is in the toolbox)
+const heldCnt = id => { const n = heldOf(id); return `<i class="cnt${n ? '' : ' z'}" title="You have">×${fmt(n)}</i>`; };
 const ingRow = it => Object.entries(it.ing).map(([k, q]) => `<span class="${have(k) >= q ? '' : 'no'}">${ico(k, 15)}${have(k)}/${q}</span>`).join('');
 
 const seedTile = sd => `<button class="tile ${ui.brush === sd.id ? 'sel' : ''} ${S.coins < sd.min ? 'poor' : ''}" data-act="brush" data-id="${sd.id}">
-${seedIcon(sd, 36)}<div class="cap">${sd.kind === 'tree' ? TREES[sd.id].name : ITEMS[sd.id].name}</div>
+${heldCnt(sd.id)}${seedIcon(sd, 36)}<div class="cap">${sd.kind === 'tree' ? TREES[sd.id].name : ITEMS[sd.id].name}</div>
 <div class="sub">🪙${sd.min} · ⏱${fmtMin(sd.min)}</div></button>`;
 function vCrops() {
   const fields = cellsOf('field'), ready = fields.filter(i => fieldReady(S.cells[i])).length, empty = fields.filter(i => !S.cells[i].crop).length;
@@ -5898,7 +5911,7 @@ function vCell() {
   }
   const recs = recipesOf(c).map(id => {
     const it = ITEMS[id];
-    return `<button class="tile ${hasAll(it.ing) ? '' : 'poor'}" data-act="q" data-item="${id}">${ico(id, 34)}<div class="cap">${it.name}</div>
+    return `<button class="tile ${hasAll(it.ing) ? '' : 'poor'}" data-act="q" data-item="${id}">${heldCnt(id)}${ico(id, 34)}<div class="cap">${it.name}</div>
 <div class="ing">${ingRow(it)}</div><div class="sub">⏱${fmtMin(it.min)} · ${it.mat ? '×' + it.n + ' ' + MAT[it.mat].e : '🪙' + fmt(price(id))}</div></button>`;
   }).join('');
   let upg = '';
@@ -5996,7 +6009,7 @@ function ordCard(o, where, k) {
   const ready = !o.done && orderReady(o);
   const f = where === 'truck' && o.f ? FOLK_BY[o.f] : null;
   return `<div class="ord ${ready ? 'ok' : ''} ${o.done ? 'done' : ''}">${f ? `<div class="ofrom">${avatar(f, 30)}<span class="oq"><b>${f.name}</b><small>❤️${(S.folk[f.id] || { n: 0 }).n}</small><i>“${f.lines[o.l % f.lines.length]}”</i></span></div>` : ''}
-<div class="oi">${Object.entries(o.items).map(([id, q]) => `<button class="need ${have(id) >= q ? 'y' : 'n'}" data-act="info" data-id="${id}">${ico(id, 26)}<b>${Math.min(have(id), q)}/${q}</b></button>`).join('')}</div>
+<div class="oi">${Object.entries(o.items).map(([id, q]) => `<button class="need ${have(id) >= q ? 'y' : 'n'}" data-act="info" data-id="${id}">${ico(id, 26)}<b>${fmt(have(id))}/${q}</b></button>`).join('')}</div>
 <div class="orw">${coin(o.coins)}${matsRow(o.mats, 20)}</div>
 <div class="oa">${where === 'truck' ? `<button class="ib sm" data-act="skip" data-s="${k}" title="Skip" aria-label="Skip">🗑️</button>` : ''}${o.done ? '<span style="font-size:22px">✅</span>' : `<button class="btn sm green" data-act="deliver" data-w="${where}" data-s="${k}" ${ready ? '' : 'disabled'} ${where === 'boat' ? 'title="Load" aria-label="Load"' : ''}>${where === 'boat' ? '📦' : '✓'}</button>`}</div></div>`;
 }
@@ -6016,9 +6029,10 @@ function vBoat() {
   else {
     const cs = S.boat.crates, nd = cs.filter(c => c.done).length, full = nd === cs.length, bn = S.boat.bonus;
     body = `<div class="row"><span class="pill">⛵ <b data-cd="${S.boat.t}">${fmtV(S.boat.t - n)}</b></span><span class="pill">📦 <b>${nd}/${cs.length}</b></span></div>
-<div class="sailnote">Each crate pays the moment it is loaded. The last one brings the 🎁 bonus and the boat sails, or it sails when the time runs out.</div>`
+<div class="sailnote">Each crate pays the moment it is loaded. The last one brings the 🎁 bonus and the boat sails, or it sails when the time runs out, or you send it away yourself.</div>`
       + (bn ? `<div class="ord bonus ${full ? 'ok' : ''}"><div class="oi"><span class="bnl">🎁 ×${cs.length}</span></div><div class="orw">${coin(bn.coins)}${bn.mats.map(m => mico(m, 20)).join('')}</div><div class="oa"><span style="font-size:22px">${full ? '✅' : '🔒'}</span></div></div>` : '')
-      + cs.map((cr, k) => ordCard(cr, 'boat', k)).join('');
+      + cs.map((cr, k) => ordCard(cr, 'boat', k)).join('')
+      + `<div class="row sendrow"><span class="grow"></span><button class="btn ghost" data-act="sendBoat" title="Send the boat away now: the ${fmtMin(4 * 60)} at sea start at once">⛵ ➜ Send away <small>⏳${fmtMin(4 * 60)}</small></button></div>`;
   }
   return head(bico('boat', 38), 'Boat', null, 'boat') + `<div class="body">${body}${moveRow(moveBtn(findCell('boat')))}</div>`;
 }
@@ -6149,13 +6163,13 @@ function refreshTimers() {
 function viewSig() {
   const v = curView(), n = now();
   switch (v) {
-    case 'crops': { const f = cellsOf('field'); return f.filter(i => fieldReady(S.cells[i])).length + ':' + f.filter(i => !S.cells[i].crop).length; }
-    case 'cell': { const c = S.cells[ui.vp.i]; if (!c) return 'x'; return c.q.length + ':' + readyOf(c).n + ':' + c.q.filter(j => j.s > n).length + ':' + (c.hp ? planTotal(c) + ':' + (c.hp.n || 0) + ':' + helperStuck(c) + ':' + hgotSig(ui.vp.i) : '-') + (S.coins >= helperCost(c) ? 'y' : 'n'); }
-    case 'seed': { const si = findCell('seed'), c = S.cells[si]; return c && c.hp ? planTotal(c) + 'h' + (c.hp.n || 0) + helperStuck(c) + hgotSig(si) : (c && S.coins >= helperCost(c) ? 'y' : 'n') + S.seedLvl; }
-    case 'truck': return S.truck.map(s => s.o ? (orderReady(s.o) ? 'r' : 'o') : (n >= s.t ? 'e' : 'w')).join('') + ':' + (() => { const t = truckInfo(); return t.max ? 'm' : t.locked ? 'l' + t.have + '/' + t.need : S.coins >= t.cost ? 'y' : 'n'; })();
+    case 'crops': { const f = cellsOf('field'); return f.filter(i => fieldReady(S.cells[i])).length + ':' + f.filter(i => !S.cells[i].crop).length + ':' + SEEDS.filter(sd => seedOn(sd.id)).map(sd => heldOf(sd.id)).join(','); }
+    case 'cell': { const c = S.cells[ui.vp.i]; if (!c) return 'x'; return c.q.length + ':' + readyOf(c).n + ':' + c.q.filter(j => j.s > n).length + ':' + recipesOf(c).map(heldOf).join(',') + ':' + (c.hp ? planTotal(c) + ':' + (c.hp.n || 0) + ':' + helperStuck(c) + ':' + hgotSig(ui.vp.i) : '-') + (S.coins >= helperCost(c) ? 'y' : 'n'); }
+    case 'seed': { const si = findCell('seed'), c = S.cells[si]; return SEEDS.slice(0, S.seedLvl).map(sd => heldOf(sd.id)).join(',') + ':' + (c && c.hp ? planTotal(c) + 'h' + (c.hp.n || 0) + helperStuck(c) + hgotSig(si) : (c && S.coins >= helperCost(c) ? 'y' : 'n') + S.seedLvl); }
+    case 'truck': return S.truck.map(s => s.o ? (orderReady(s.o) ? 'r' : 'o') + Object.keys(s.o.items).map(have).join('.') : (n >= s.t ? 'e' : 'w')).join('') + ':' + (() => { const t = truckInfo(); return t.max ? 'm' : t.locked ? 'l' + t.have + '/' + t.need : S.coins >= t.cost ? 'y' : 'n'; })();
     case 'tree': { const c = S.cells[ui.vp.i]; return isTree(c) ? (n >= c.d ? 'r' : 'g') : 'x'; }
     case 'obst': return isBlocked(ui.vp.i) ? 'o' + (S.mats[OBST_TOOL[obstOf(ui.vp.i)]] || 0) : 'x';
-    case 'boat': return S.boat.st + S.boat.crates.filter(x => x.done).length + (n >= S.boat.t) + S.boatOn + ':' + (S.boatOn ? '' : prodCount());
+    case 'boat': return S.boat.st + S.boat.crates.filter(x => x.done).length + (n >= S.boat.t) + S.boatOn + ':' + (S.boatOn ? S.boat.crates.map(cr => Object.keys(cr.items).map(have).join('.')).join(',') : prodCount());
     case 'out': { const c = S.cells[ui.vp.i]; if (!c || c.t !== 'out') return 'x'; const O = OUTPOSTS[c.id]; return (c.job ? (outReady(c) ? 'r' : 'j') : 'i') + (hasMats(O.need) ? 'y' : 'n') + Object.keys(O.need).map(m => S.mats[m]).join(','); }
     case 'deco': { const c = S.cells[ui.vp.i]; return c ? 'd' + (c.r | 0) + ':' + (S.decorInv[c.id] || 0) : 'x'; }
     case 'house': return String(S.job.r);
@@ -6478,6 +6492,14 @@ function deliver(w, k, el) {
   }
   commit();
 }
+function askSendBoat() {          // the boat can sail before every crate is loaded: it is away for its 4 hours at once, and the crates that were not loaded are lost with the bonus
+  if (!S.boatOn || S.boat.st !== 'docked' || dockOff()) return;
+  const cs = S.boat.crates, left = cs.filter(c => !c.done).length;
+  modal(`<div class="mbox"><div class="mt">${bico('boat', 64)}</div>
+<div class="hl"><b>📦</b><span>${cs.length - left}/${cs.length} crates loaded${left ? `: the other ${left} ${left === 1 ? 'is' : 'are'} left behind, and there is no 🎁 bonus` : ''}</span></div>
+<div class="hl"><b>⏳</b><span>The boat sails now and is back in ${fmtMin(4 * 60)}.</span></div>
+<div class="mrow"><button class="btn" data-act="sendBoatYes">⛵ ➜</button><button class="btn ghost" data-act="mclose">✖</button></div></div>`);
+}
 function showBoatArrived() {
   BOAT_NEW = false; const bi = findCell('boat'); fx('unlock', bi, 8); float(bi, '✨');
   modal(`<div class="mbox"><div class="mt">${bico('boat', 64)}</div><div class="hl lg"><b>🏭×${BOAT_NEEDS}</b><span>⛵ The boat has arrived at your dock!</span></div><div class="mrow"><button class="btn" data-act="wbGo" data-v="boat">⛵</button><button class="btn ghost" data-act="mclose">👍</button></div></div>`);
@@ -6741,6 +6763,8 @@ function act(a, el) {
     case 'upgradeMany': { const i = ui.vp.i; const r = withUnlocks(() => actUpgradeMany(i, +d.n)); if (!r.ok) return fail(r); float(i, '⬆️×' + r.n); fx('unlock', i, 6); commit(); break; }
     case 'move': startMove(d.i != null ? +d.i : ui.vp.i, true); break;
     case 'deliver': deliver(d.w, +d.s, el); break;
+    case 'sendBoat': askSendBoat(); break;
+    case 'sendBoatYes': { closeModal(); const r = actSendBoat(); if (!r.ok) return fail({ why: r.why }); fx('sail'); if (!r.rep.loaded) toast(`⛵ ⏳ ${fmtMin(4 * 60)}`, 1600, 'f'); commit(); break; }
     case 'skip': actSkip(+d.s); commit(); break;
     case 'truckUp': { const r = actTruckUp(); if (!r.ok) return fail(r); const ti = findCell('truck'); if (ti >= 0) { float(ti, '🚚+1'); fx('unlock', ti, 6); } commit(); break; }
     case 'tab': ui.tab = d.t; renderPanel(); break;
