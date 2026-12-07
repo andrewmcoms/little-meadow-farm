@@ -4779,11 +4779,31 @@ function lookTree(x, id, s, u) {
   if (s === 1) spots.forEach(([px, py], i) => { if (i % 2 === 0) cFlower(x, px * u, py * u, .5 * u, T.b, '#f5c24a'); });
   if (s === 2) spots.forEach(([px, py]) => { cDot(x, px * u, py * u, .95 * u, T.f); cDot(x, (px - .3) * u, (py - .32) * u, .28 * u, 'rgba(255,255,255,.6)'); });
 }
-const CROP_K = { wheat: .98, corn: .96, carrot: 1.1, peanut: .86, sugarcane: .92, strawberry: 1.2, pumpkin: 1.2, tomato: 1, potato: 1.08 };          // (how much bigger than its picture box each is drawn: the low ones would be tiny)
+/* A field tile shows a PATCH: rows of plants filling the whole tile, which grow in place (Hay Day style), not one tall plant. Seven steps: 0 to 5 while growing, 6 ripe. Each step is one of the single-plant drawings above (stage 0 sprout, 1 growing, 2 nearly ripe, 3 ripe) at a size that grows from step to step. */
+const CROP_STEPS = 6;
+const cropStep = (f, ripe) => ripe ? CROP_STEPS : Math.max(0, Math.min(CROP_STEPS - 1, Math.floor(f * CROP_STEPS)));          // the step a field is at, from how far it has grown
+const STEP_LOOK = [[0, .85], [0, 1.15], [1, .8], [1, 1.05], [2, .85], [2, 1], [3, 1]];          // step -> [which drawing, how big it is compared to the full one]
+// k: size of a full-grown plant (in tenths of the tile's width, 1 = the single-plant drawings' own size), cols x rows of plants (every other row is staggered), y0..y1 where the first and last row stand (tile = -5..5)
+const PATCH = {
+  wheat: { k: .5, cols: 4, rows: 3, y0: -.2, y1: 4.8 }, corn: { k: .5, cols: 3, rows: 3, y0: .2, y1: 4.8 }, carrot: { k: .56, cols: 4, rows: 3, y0: .8, y1: 4.8 },
+  peanut: { k: .56, cols: 3, rows: 3, y0: .6, y1: 4.8 }, sugarcane: { k: .46, cols: 4, rows: 3, y0: .4, y1: 4.8 }, strawberry: { k: .62, cols: 3, rows: 3, y0: 1.2, y1: 4.8 },
+  pumpkin: { k: .7, cols: 2, rows: 2, y0: 1.6, y1: 4.8, w: 5.4 }, tomato: { k: .52, cols: 3, rows: 2, y0: 1.2, y1: 4.8 }, potato: { k: .62, cols: 3, rows: 3, y0: 1, y1: 4.8 },
+};
+const lookIsPatch = ch => ch.charCodeAt(1) === 99 && ch.charCodeAt(0) === 35 && !TREE_LOOK[ch.split(':')[1]];          // '#c:' + a crop (not a tree)
+const lookPatchFinish = (c, n, px) => lookFinish(c, 0, 0, n, { r: Math.max(.6, px * .016), lit: .6, sh: null });          // (a thinner outline than a single thing: the plants are small, and there are many)
 function lookCrop(x, ch, c, px) {
-  const p = ch.split(':'), id = p[1], s = +p[2] || 0, u0 = px / 10, k = CROP_K[id] || 1, u = u0 * k;
-  x.save(); x.translate(c, c + u0 * .15 + 4 * u0 * (1 - k)); x.lineCap = 'round'; x.lineJoin = 'round';          // (the ground stays at the same place whatever the size)
-  if (TREE_LOOK[id]) lookTree(x, id, s, u); else (CROP_DRAW[id] || CROP_DRAW.wheat)(x, u, s);
+  const p = ch.split(':'), id = p[1], st = +p[2] || 0, u0 = px / 10;
+  x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
+  if (TREE_LOOK[id]) { x.translate(c, c + u0 * .15); lookTree(x, id, st, u0); x.restore(); return; }
+  const P = PATCH[id] || PATCH.wheat, [stage, rel] = STEP_LOOK[Math.max(0, Math.min(CROP_STEPS, st))], draw = CROP_DRAW[id] || CROP_DRAW.wheat, pts = [];
+  for (let r = 0; r < P.rows; r++) {
+    const y = P.rows === 1 ? (P.y0 + P.y1) / 2 : P.y0 + (P.y1 - P.y0) * r / (P.rows - 1), n = P.cols - (P.cols > 2 && r % 2 ? 1 : 0), sp = P.cols > 1 ? (P.w || 7.2) / (P.cols - 1) : 0;
+    for (let j = 0; j < n; j++) { const h = Math.sin((r * 7 + j * 3 + id.length) * 12.9898) * 43758.5453, q = h - Math.floor(h); pts.push({ x: (j - (n - 1) / 2) * sp + (q - .5) * .5, y: y + (q * 7 % 1 - .5) * .35, v: .92 + (q * 13 % 1) * .16, m: (r + j) % 2 }); }
+  }
+  pts.sort((a, b) => a.y - b.y);                              // back to front
+  for (const q of pts) {
+    const k = P.k * rel * q.v, un = u0 * k; x.save(); x.translate(c + q.x * u0, c + q.y * u0 - 4 * un); if (q.m) x.scale(-1, 1); draw(x, un, stage); x.restore();
+  }
   x.restore();
 }
 
@@ -5216,7 +5236,7 @@ function emSprite(ch, px, shadow, pol) {
   const x = c.getContext('2d'); x.font = `${px}px ${EMOJI_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
   if (shadow && !pol) { x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowOffsetY = Math.max(1, px / 20); x.shadowBlur = 0; }
   if (isDecal(ch)) lookDecal(x, ch, n / 2, px); else x.fillText(ch, n / 2, n / 2 + px * .04);
-  s = { c: pol ? lookEm(c, 0, 0, n, px, shadow) : c, n }; MAP.spr.set(key, s); return s;
+  s = { c: pol ? (isDecal(ch) && lookIsPatch(ch) ? lookPatchFinish(c, n, px) : lookEm(c, 0, 0, n, px, shadow)) : c, n }; MAP.spr.set(key, s); return s;
 }
 let TARP_SVG = null;
 function svgOf(id) { if (id === '__tarp') return TARP_SVG == null ? (TARP_SVG = (SLEEP.match(/<svg[^>]*>([\s\S]*?)<\/svg>/) || [])[1] || '') : TARP_SVG; return (ART[id] || '') + (ART[id + '_x'] || ''); }
@@ -5505,7 +5525,7 @@ function wgEm(ch, px, shadow, pol) {                      // an emoji of font si
   x.font = `${px}px ${EMOJI_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
   if (shadow && !pol) { x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowOffsetY = Math.max(1, px / 20); x.shadowBlur = 0; }
   if (isDecal(ch)) lookDecal(x, ch, 1 + n / 2, px); else x.fillText(ch, 1 + n / 2, 1 + n / 2 + px * .04);
-  if (pol) c = lookEm(c, 1, 1, n, px, shadow);
+  if (pol) c = isDecal(ch) && lookIsPatch(ch) ? lookPatchFinish(c, n, px) : lookEm(c, 1, 1, n, px, shadow);
   e = wgUpload(c, n, n); if (e) { e.n = n; WGS.set(key, e); }
   return e;
 }
@@ -5995,8 +6015,8 @@ function renderCell(i) {
           cls += ' trees'; html = '<span class="e">🌳</span>'; ops.push(lookOn() ? ['e', '#c:' + c.crop + ':' + (f >= 1 ? 2 : f >= .5 ? 1 : 0), 1.5] : ['e', '🌳', 1]);          // (the storybook look draws the tree: bare, in blossom, in fruit)
           if (f >= 1) { cls += ' ready'; html += rb(c.crop, TREE_YIELD); ops.push(['spark'], rbOp(c.crop, TREE_YIELD)); } else { html += '<i class="pb"><b></b></i>'; pr = f; }
         }
-        else if (f >= 1) { cls += ' ready'; html = `<span class="e">${emH(ITEMS[c.crop].e)}</span>`; ops.push(lookOn() && CROP_DRAW[c.crop] ? ['e', '#c:' + c.crop + ':3', 1.45] : ['e', ITEMS[c.crop].e, 1], ['spark']); }
-        else { html = `<span class="e s${f < .5 ? 1 : 2}">${f < .5 ? '🌱' : '🌿'}</span><i class="pb"><b></b></i>`; ops.push(lookOn() && CROP_DRAW[c.crop] ? ['e', '#c:' + c.crop + ':' + (f < .3 ? 0 : f < .65 ? 1 : 2), 1.45] : ['e', f < .5 ? '🌱' : '🌿', f < .5 ? .62 : .8]); pr = f; }
+        else if (f >= 1) { cls += ' ready'; html = `<span class="e">${emH(ITEMS[c.crop].e)}</span>`; ops.push(lookOn() && CROP_DRAW[c.crop] ? ['e', '#c:' + c.crop + ':' + CROP_STEPS, 5 / 3] : ['e', ITEMS[c.crop].e, 1], ['spark']); }
+        else { html = `<span class="e s${f < .5 ? 1 : 2}">${f < .5 ? '🌱' : '🌿'}</span><i class="pb"><b></b></i>`; ops.push(lookOn() && CROP_DRAW[c.crop] ? ['e', '#c:' + c.crop + ':' + cropStep(f), 5 / 3] : ['e', f < .5 ? '🌱' : '🌿', f < .5 ? .62 : .8]); pr = f; }
       }
       break;
     case 'bld': {
