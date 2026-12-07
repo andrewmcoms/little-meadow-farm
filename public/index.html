@@ -4660,109 +4660,69 @@ function cStem(x, x0, y0, x1, y1, qx, qy, w, col) { x.strokeStyle = col; x.lineW
 function cDot(x, cx, cy, r, col) { x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
 function cEll(x, cx, cy, rx, ry, col, rot) { x.fillStyle = col; x.beginPath(); x.ellipse(cx, cy, rx, ry, rot || 0, 0, 7); x.fill(); }
 function cFlower(x, cx, cy, r, pc, mid) { x.fillStyle = pc; for (let i = 0; i < 5; i++) { const a = i / 5 * 6.2832 - 1.57; x.beginPath(); x.arc(cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * .9, r * .78, 0, 7); x.fill(); } cDot(x, cx, cy, r * .62, mid); }
-const CROP_DRAW = {
+const CROP_DRAW = {          // chunky on purpose: a few big, simple shapes per plant (the rest of the map is drawn that way), no veins, grains or seeds
   wheat(x, u, s) {
-    const n = [3, 4, 5, 5][s], H = [2.8, 4.8, 6, 6.4][s];
-    for (let i = 0; i < n; i++) {
-      const t = n === 1 ? 0 : i / (n - 1) * 2 - 1, bx = t * 1.5 * u, tx = t * 2.3 * u, ty = 4 * u - H * u * (.9 + .1 * Math.cos(i * 1.9)), col = s < 2 ? GRN.m : s === 2 ? '#9bbf4e' : '#d7ae45';
-      cStem(x, bx, 4 * u, tx, ty, bx + t * .5 * u, (4 * u + ty) / 2, .95 * u, col);
-      if (s === 0) cLeaf(x, bx, 4 * u, 2.2 * u, .5 * u, t * .5, GRN.l);
-      if (s >= 2) {                                              // the ear: pairs of grains up the tip
-        const ec = s === 2 ? '#a9cf5a' : '#f3c852', eh = s === 2 ? '#cde68a' : '#ffe9a2', a = t * .22;
-        for (let k = 0; k < 3; k++) { const ex = tx - Math.sin(a) * k * .8 * u, ey = ty - Math.cos(a) * k * .8 * u; cEll(x, ex - .42 * u, ey, .44 * u, .8 * u, ec, a + .45); cEll(x, ex + .42 * u, ey, .44 * u, .8 * u, ec, a - .45); }
-        cEll(x, tx - Math.sin(a) * 2.5 * u, ty - Math.cos(a) * 2.5 * u, .42 * u, .85 * u, ec, a); cEll(x, tx - .15 * u, ty - .3 * u, .16 * u, 1.1 * u, eh, a);
-        if (s === 3) { x.strokeStyle = '#e8c56a'; x.lineWidth = .3 * u; for (let k = -1; k <= 1; k += 2) { x.beginPath(); x.moveTo(tx, ty - .4 * u); x.lineTo(tx + k * .8 * u - Math.sin(a) * 3.4 * u, ty - 3.4 * u); x.stroke(); } }
-      }
-    }
-    if (s >= 1) { cLeaf(x, -.8 * u, 4 * u, 3.2 * u, .75 * u, -.95, GRN.l); cLeaf(x, .8 * u, 4 * u, 2.8 * u, .7 * u, 1, GRN.m); }
+    const H = [2.8, 4.6, 6, 6.4][s];
+    [-1, 0, 1].forEach((t, i) => {
+      const bx = t * 1.5 * u, tx = t * 2 * u, ty = 4 * u - H * u * (i === 1 ? 1 : .86);
+      if (s === 0) { cLeaf(x, bx, 4 * u, 3 * u, 1 * u, t * .45, GRN.l); return; }
+      cStem(x, bx, 4 * u, tx, ty, bx, (4 * u + ty) / 2, 1.4 * u, s < 2 ? GRN.m : s === 2 ? '#a6c552' : '#dcb24a');
+      if (s === 1) cLeaf(x, tx, ty + .8 * u, 2.4 * u, .9 * u, t * .3, GRN.l);
+      if (s >= 2) { cEll(x, tx, ty - 1.1 * u, 1 * u, 2.3 * u, s === 2 ? '#b6d36a' : '#f3c852', t * .2); if (s === 3) cEll(x, tx - .3 * u, ty - 1.4 * u, .3 * u, 1.4 * u, '#ffe9a2', t * .2); }
+    });
+    if (s >= 1) { cLeaf(x, -1.6 * u, 4 * u, 3 * u, 1 * u, -.8, GRN.m); cLeaf(x, 1.6 * u, 4 * u, 3 * u, 1 * u, .8, GRN.l); }
   },
   corn(x, u, s) {
-    const H = [2.4, 4.8, 7.8, 8.8][s], top = 4 * u - H * u;
-    cStem(x, 0, 4 * u, .2 * u, top, -.4 * u, (4 * u + top) / 2, 1.5 * u, s === 3 ? '#8fb653' : '#79b44d');
-    const nl = [2, 3, 4, 5][s];
-    for (let i = 0; i < nl; i++) { const side = i % 2 ? 1 : -1, y = 4 * u - (i + .6) * H * u / (nl + .4), L = (2.6 + (nl - i) * .5) * u; cLeaf(x, 0, y, L, .85 * u, side * (1.15 + i * .05), i % 2 ? GRN.m : GRN.l, GRN.d); }
-    if (s >= 2) { x.strokeStyle = s === 3 ? '#e2c566' : '#b6cf6a'; x.lineWidth = .4 * u; for (let k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(.2 * u, top + .5 * u); x.lineTo(.2 * u + k * .65 * u, top - 1.6 * u + Math.abs(k) * .35 * u); x.stroke(); } }
-    if (s === 3) for (const side of [-1, 1]) {                    // two cobs in their husks
-      const cx = side * 1.7 * u, cy = 4 * u - (side < 0 ? 3.4 : 5.1) * u;
-      x.save(); x.translate(cx, cy); x.rotate(side * -.32);
-      cLeaf(x, -.7 * u, 1.5 * u, 3.6 * u, 1 * u, -.14, '#78b452'); cLeaf(x, .8 * u, 1.5 * u, 3.5 * u, 1 * u, .14, '#66a547');
-      x.fillStyle = '#f6cf4a'; x.beginPath(); x.ellipse(0, -1.7 * u, .95 * u, 1.65 * u, 0, 0, 7); x.fill();
-      x.fillStyle = '#d8a526'; for (let r = 0; r < 4; r++) for (let q = -1; q <= 1; q += 2) cDot(x, q * .42 * u, (-3 + r * .8) * u, .22 * u, '#d9a826');
-      cEll(x, -.35 * u, -2.3 * u, .22 * u, .9 * u, '#fff0a8'); x.restore();
-    }
+    const H = [2.6, 4.8, 7, 7.6][s], top = 4 * u - H * u;
+    cStem(x, 0, 4 * u, 0, top, .3 * u, (4 * u + top) / 2, 1.8 * u, s === 3 ? '#8fb653' : '#79b44d');
+    [[-1, .55], [1, .4], [-1, .22], [1, .08]].slice(0, [2, 3, 4, 4][s]).forEach(([side, f], i) => cLeaf(x, 0, 4 * u - H * u * f, (3.4 + (3 - i) * .3) * u, 1.2 * u, side * 1.1, i % 2 ? GRN.m : GRN.l));
+    if (s === 3) { x.save(); x.translate(1.9 * u, 4 * u - 4 * u); x.rotate(-.3); cLeaf(x, -.6 * u, 1.6 * u, 3.8 * u, 1.3 * u, -.12, '#78b452'); cLeaf(x, .7 * u, 1.6 * u, 3.7 * u, 1.3 * u, .12, '#66a547'); cEll(x, 0, -1.6 * u, 1.1 * u, 1.9 * u, '#f6cf4a'); x.restore(); }
   },
   carrot(x, u, s) {
-    const nl = [2, 3, 5, 6][s], L = [2.4, 4, 5.8, 6.4][s];
-    for (let i = 0; i < nl; i++) {
-      const t = nl === 1 ? 0 : i / (nl - 1) * 2 - 1, ang = t * (.35 + s * .12), len = L * u * (1 - Math.abs(t) * .2), bx = t * .7 * u;
-      cStem(x, bx, 3.2 * u, bx + Math.sin(ang) * len, 3.2 * u - Math.cos(ang) * len, bx + Math.sin(ang) * len * .3, 3.2 * u - len * .5, .6 * u, GRN.m);
-      if (s >= 1) for (let k = 1; k <= 3; k++) { const f = k / 3.4, px = bx + Math.sin(ang) * len * f, py = 3.2 * u - Math.cos(ang) * len * f; cLeaf(x, px, py, 1.5 * u, .45 * u, ang - 1, i % 2 ? GRN.l : GRN.m); cLeaf(x, px, py, 1.5 * u, .45 * u, ang + 1, i % 2 ? GRN.m : GRN.l); }
-      cLeaf(x, bx + Math.sin(ang) * len, 3.2 * u - Math.cos(ang) * len, 1.4 * u, .5 * u, ang, GRN.l);
-    }
-    if (s === 3) { cEll(x, 0, 3.7 * u, 1.9 * u, 1.25 * u, '#f08a2e'); cEll(x, -.7 * u, 3.4 * u, .6 * u, .38 * u, '#ffc27a'); x.strokeStyle = '#d96f1c'; x.lineWidth = .3 * u; x.beginPath(); x.moveTo(-.9 * u, 3.9 * u); x.lineTo(-.3 * u, 3.9 * u); x.moveTo(.4 * u, 4.1 * u); x.lineTo(1.1 * u, 4.1 * u); x.stroke(); }
-    else cEll(x, 0, 4.2 * u, 1.5 * u, .55 * u, 'rgba(70,40,20,.35)');
+    const L = [2.4, 3.8, 4.8, 5][s];
+    [-1, 0, 1].forEach(t => cLeaf(x, t * .9 * u, 3.4 * u, L * u * (t ? .85 : 1), 1.2 * u, t * .5, t ? GRN.m : GRN.l));
+    if (s === 3) cEll(x, 0, 3.9 * u, 1.9 * u, 1.2 * u, '#f08a2e'); else cEll(x, 0, 4.1 * u, 1.5 * u, .5 * u, 'rgba(70,40,20,.3)');
   },
   peanut(x, u, s) {
-    const clusters = [[0, 0]].concat(s >= 1 ? [[-2.5, 1]] : [], s >= 2 ? [[2.5, 1], [0, -2]] : []), r = [.9, 1.3, 1.5, 1.6][s];
-    clusters.forEach(([cx, cy], i) => {
-      const bx = cx * u * .8, by = (3.4 + cy * .4) * u, ty = by - (1.4 + (s + 1) * .9 + (cy < 0 ? 1.4 : 0)) * u;
-      cStem(x, bx * .5, 4 * u, bx, ty, bx * .7, (by + ty) / 2, .55 * u, '#5ea04a');
-      for (let k = 0; k < 4; k++) { const a = k / 4 * 6.2832 + i * .5; cEll(x, bx + Math.cos(a) * r * .85 * u, ty + Math.sin(a) * r * .72 * u, r * .8 * u, r * .62 * u, k % 2 ? GRN.m : GRN.l, a); }
-    });
-    if (s === 2) { cFlower(x, -2 * u, 1.1 * u, .55 * u, '#ffd84e', '#f0a020'); cFlower(x, 2.4 * u, 2 * u, .5 * u, '#ffd84e', '#f0a020'); }
-    if (s === 3) { [[-2.6, 4], [-.3, 4.3], [2.1, 4.1]].forEach(([px, py], i) => { x.save(); x.translate(px * u, py * u); x.rotate(i * .5 - .5); cEll(x, -.55 * u, 0, .8 * u, .62 * u, '#dcb27a'); cEll(x, .55 * u, 0, .8 * u, .62 * u, '#dcb27a'); cEll(x, -.7 * u, -.25 * u, .3 * u, .2 * u, '#f3dcb0'); x.restore(); }); }
+    const r = [1.1, 1.5, 1.8, 1.9][s];
+    [[0, 2.4], [-2.3, 3.2], [2.3, 3.2]].slice(0, s === 0 ? 2 : 3).forEach(([bx, by], i) => { cDot(x, bx * u, (by - r * .4) * u, r * u, i % 2 ? GRN.m : GRN.l); cDot(x, (bx - r * .3) * u, (by - r * .9) * u, r * .6 * u, GRN.h); });
+    if (s === 2) { cDot(x, -1 * u, 1 * u, .6 * u, '#ffd84e'); cDot(x, 2.4 * u, 1.8 * u, .55 * u, '#ffd84e'); }
+    if (s === 3) [[-2.4, 4.1], [0, 4.3], [2.3, 4.1]].forEach(([px, py], i) => cEll(x, px * u, py * u, 1.4 * u, .9 * u, '#dcb27a', i * .3 - .3));
   },
   sugarcane(x, u, s) {
-    const n = [2, 3, 3, 3][s], H = [3, 5.6, 7.6, 8.4][s];
-    for (let i = 0; i < n; i++) {
-      const t = i / (n - 1) * 2 - 1, bx = t * 2.5 * u, tx = bx + t * .9 * u, h = H * u * (.9 + .1 * Math.sin(i * 2.3)), ty = 4 * u - h;
-      cStem(x, bx, 4 * u, tx, ty, bx + t * .2 * u, 4 * u - h * .55, 1.35 * u, s === 3 ? '#b5c75a' : '#86c05a');
-      cStem(x, bx - .45 * u, 4 * u, tx - .45 * u, ty, bx - .25 * u, 4 * u - h * .55, .45 * u, 'rgba(255,255,255,.28)');
-      x.strokeStyle = s === 3 ? '#8e8a3a' : '#5d9c44'; x.lineWidth = .4 * u;
-      for (let k = 1; k <= Math.floor(h / u / 1.8); k++) { const f = k * 1.8 * u / h, ny = 4 * u - h * f, nx = bx + (tx - bx) * f; x.beginPath(); x.moveTo(nx - .72 * u, ny); x.lineTo(nx + .72 * u, ny); x.stroke(); }
-      for (let k = 0; k < (s === 0 ? 2 : 4); k++) cLeaf(x, tx, ty + .3 * u, (2.2 + s * .45) * u, .55 * u, (k - (s === 0 ? .5 : 1.5)) * .62 + t * .2, k % 2 ? GRN.m : GRN.l);
-    }
-  },
-  strawberry(x, u, s) {
-    const cl = [[0, 3.1, 1], [-2.6, 3.4, .85], [2.6, 3.4, .85]].slice(0, s === 0 ? 1 : 3), sc = [.6, .9, 1.05, 1.1][s];
-    cl.forEach(([cx, cy, z], i) => { const y = cy * u - (s >= 2 ? .6 : 0) * u; [-.95, 0, .95].forEach((a, k) => cLeaf(x, cx * u, y, 3.2 * u * sc * z, 1.15 * u * sc * z, a, k === 1 ? GRN.m : i % 2 ? GRN.l : GRN.m, GRN.d)); });
-    if (s === 2) { cFlower(x, -2.4 * u, 2 * u, .62 * u, '#fffaf2', '#f5c24a'); cFlower(x, 1.8 * u, 1.2 * u, .58 * u, '#fffaf2', '#f5c24a'); cDot(x, 0, 3.4 * u, .55 * u, '#a5d46a'); }
-    if (s === 3) [[-2.7, 2.4, 1], [-.5, 3.4, 1.1], [2.2, 2.7, 1], [.9, 1.6, .85]].forEach(([bx, by, z]) => {
-      x.save(); x.translate(bx * u, by * u); x.scale(z, z);
-      x.fillStyle = '#e53a4c'; x.beginPath(); x.moveTo(-1.15 * u, -.8 * u); x.quadraticCurveTo(0, -1.5 * u, 1.15 * u, -.8 * u); x.quadraticCurveTo(.9 * u, .9 * u, 0, 1.6 * u); x.quadraticCurveTo(-.9 * u, .9 * u, -1.15 * u, -.8 * u); x.fill();
-      cEll(x, -.45 * u, -.5 * u, .32 * u, .5 * u, 'rgba(255,255,255,.4)', .5);
-      x.fillStyle = '#ffe38a'; [[-.4, 0], [.4, -.1], [0, .7], [.55, .6], [-.55, .55]].forEach(([sx, sy]) => cEll(x, sx * u, sy * u, .13 * u, .18 * u, '#ffe38a'));
-      for (let k = 0; k < 5; k++) cLeaf(x, 0, -1 * u, .9 * u, .32 * u, k / 5 * 6.2832, '#4f9a45'); x.restore();
+    const H = [3, 5.4, 7.2, 7.8][s];
+    [-1.7, 0, 1.7].forEach((bx, i) => {
+      const h = H * u * (i === 1 ? 1 : .88), tx = bx * 1.2, ty = 4 * u - h;
+      cStem(x, bx * u, 4 * u, tx * u, ty, bx * u, 4 * u - h * .55, 1.9 * u, s === 3 ? '#b5c75a' : '#86c05a');
+      cLeaf(x, tx * u, ty + .5 * u, (2.6 + s * .4) * u, .9 * u, -.6, GRN.m); cLeaf(x, tx * u, ty + .5 * u, (2.6 + s * .4) * u, .9 * u, .6, GRN.l);
     });
   },
+  strawberry(x, u, s) {
+    [[0, 3.3, 1], [-2.5, 3.5, .85], [2.5, 3.5, .85]].slice(0, s === 0 ? 1 : 3).forEach(([cx, cy, z], i) => [-.9, 0, .9].forEach((a, k) => cLeaf(x, cx * u, cy * u - (s >= 2 ? .5 : 0) * u, 3.2 * u * z * [.6, .9, 1, 1][s], 1.5 * u * z * [.6, .9, 1, 1][s], a, k === 1 ? GRN.m : i % 2 ? GRN.l : GRN.m)));
+    if (s === 2) { cFlower(x, -2.4 * u, 2 * u, .8 * u, '#fffaf2', '#f5c24a'); cFlower(x, 2 * u, 1.4 * u, .75 * u, '#fffaf2', '#f5c24a'); }
+    if (s === 3) [[-2.4, 2.6], [.2, 3.4], [2.4, 2.8]].forEach(([bx, by]) => { cEll(x, bx * u, by * u, 1.35 * u, 1.55 * u, '#e53a4c'); cEll(x, bx * u, (by - 1.3) * u, 1.1 * u, .45 * u, '#4f9a45'); });
+  },
   pumpkin(x, u, s) {
-    if (s >= 1) { cStem(x, 3 * u, 3.6 * u, -3 * u, 1 * u, 0, 1.6 * u, .55 * u, '#6aa84e'); x.strokeStyle = '#6aa84e'; x.lineWidth = .35 * u; x.beginPath(); x.arc(-3.4 * u, 2.2 * u, .9 * u, 4, 1.4); x.stroke(); }
-    const lv = [[-2.4, 2.6, 1.9], [2.6, 2.9, 1.7], [0, 1.2, 1.6], [-1.4, 3.8, 1.3]].slice(0, s === 0 ? 2 : s === 1 ? 3 : 4);
-    lv.forEach(([lx, ly, r], i) => { cEll(x, lx * u, ly * u * (s === 0 ? 1.2 : 1), r * u * (s === 0 ? .6 : 1), r * .78 * u * (s === 0 ? .6 : 1), i % 2 ? GRN.m : GRN.l, i * .6); x.strokeStyle = GRN.d; x.lineWidth = .3 * u; x.beginPath(); x.moveTo(lx * u - r * .6 * u, ly * u); x.lineTo(lx * u + r * .6 * u, ly * u); x.stroke(); });
+    [[-2.4, 2.8, 2], [2.6, 3, 1.8], [0, 1.4, 1.7], [-1.4, 4, 1.4]].slice(0, s === 0 ? 2 : s === 1 ? 3 : 4).forEach(([lx, ly, r], i) => cEll(x, lx * u, ly * u, r * u * (s === 0 ? .6 : 1), r * .8 * u * (s === 0 ? .6 : 1), i % 2 ? GRN.m : GRN.l, i * .6));
     if (s >= 2) {
-      const R = s === 3 ? 2.9 : 1.7, col = s === 3 ? ['#f08a2a', '#e07418', '#ffb35c'] : ['#9fcf5c', '#82b94a', '#c4e68c'], px = s === 3 ? 0 : 1.2, py = s === 3 ? 2.2 : 3;
-      cEll(x, px * u, py * u + R * .7 * u, R * 1.1 * u, R * .3 * u, 'rgba(60,30,10,.25)');
+      const R = s === 3 ? 2.9 : 1.7, col = s === 3 ? ['#f08a2a', '#e07418'] : ['#9fcf5c', '#82b94a'], px = s === 3 ? 0 : 1.2, py = s === 3 ? 2.2 : 3;
       cEll(x, px * u - R * .62 * u, py * u, R * .62 * u, R * .86 * u, col[1]); cEll(x, px * u + R * .62 * u, py * u, R * .62 * u, R * .86 * u, col[1]); cEll(x, px * u, py * u, R * .66 * u, R * .92 * u, col[0]);
-      cEll(x, px * u - R * .3 * u, py * u - R * .3 * u, R * .18 * u, R * .34 * u, col[2], .4);
-      cStem(x, px * u, py * u - R * .86 * u, px * u + .5 * u, py * u - R * 1.3 * u, px * u + .1 * u, py * u - R * 1.2 * u, .9 * u, '#7a7a3a');
+      cStem(x, px * u, py * u - R * .86 * u, px * u + .5 * u, py * u - R * 1.3 * u, px * u + .1 * u, py * u - R * 1.2 * u, 1 * u, '#7a7a3a');
     }
   },
   tomato(x, u, s) {
-    const H = [2.6, 5, 7.4, 8][s];
-    x.strokeStyle = '#a87a4c'; x.lineWidth = .5 * u; x.beginPath(); x.moveTo(2.3 * u, 4.4 * u); x.lineTo(2.3 * u, 4 * u - (H + .8) * u); x.stroke();
-    cStem(x, 0, 4 * u, .5 * u, 4 * u - H * u, -.4 * u, 4 * u - H * u * .5, .9 * u, '#5ea04a');
-    const nl = [2, 4, 6, 6][s];
-    for (let i = 0; i < nl; i++) { const side = i % 2 ? 1 : -1, y = 4 * u - (i + .5) * H * u / (nl + .5); cLeaf(x, .1 * u, y, (1.8 + (s + 1) * .35) * u, .75 * u, side * 1.1, i % 3 ? GRN.m : GRN.l, GRN.d); cLeaf(x, .1 * u, y, (1.2 + s * .3) * u, .55 * u, side * .5, GRN.l); }
-    if (s === 2) { cFlower(x, 1.4 * u, 4 * u - 6.2 * u, .55 * u, '#ffd84e', '#f0a020'); [[-1.6, 1.2, '#8fc65a'], [1.5, 2.6, '#8fc65a']].forEach(([fx, fy, c]) => { cDot(x, fx * u, 4 * u - fy * u - .6 * u, 1 * u, c); }); }
-    if (s === 3) [[-1.9, 3.2], [1.6, 4.4], [-1.2, 1.5], [1.2, 1.1]].forEach(([fx, fy], i) => { const px = fx * u, py = 4 * u - fy * u - .4 * u, r = i < 2 ? 1.25 * u : 1.05 * u; cDot(x, px, py, r, '#e6392f'); cEll(x, px - r * .35, py - r * .35, r * .28, r * .18, 'rgba(255,255,255,.55)', -.6); for (let k = 0; k < 5; k++) cLeaf(x, px, py - r * .85, r * .55, r * .22, k / 5 * 6.2832, '#4f9a45'); });
+    const H = [2.6, 5, 6.8, 7.2][s];
+    x.strokeStyle = '#a87a4c'; x.lineWidth = .7 * u; x.beginPath(); x.moveTo(2.3 * u, 4.4 * u); x.lineTo(2.3 * u, 4 * u - (H + .6) * u); x.stroke();
+    cStem(x, 0, 4 * u, .4 * u, 4 * u - H * u, -.4 * u, 4 * u - H * u * .5, 1.2 * u, '#5ea04a');
+    for (let i = 0; i < [2, 3, 4, 4][s]; i++) { const side = i % 2 ? 1 : -1, y = 4 * u - (i + .6) * H * u / ([2, 3, 4, 4][s] + .5); cLeaf(x, .1 * u, y, (2.3 + s * .3) * u, 1.1 * u, side * 1.1, i % 2 ? GRN.m : GRN.l); }
+    if (s === 2) { cFlower(x, 1.4 * u, 4 * u - 6 * u, .7 * u, '#ffd84e', '#f0a020'); cDot(x, -1.5 * u, 4 * u - 2.4 * u, 1.1 * u, '#8fc65a'); }
+    if (s === 3) [[-1.9, 3], [1.7, 4.2], [-1.1, 1.4]].forEach(([fx, fy]) => { cDot(x, fx * u, 4 * u - fy * u - .4 * u, 1.35 * u, '#e6392f'); cEll(x, fx * u, 4 * u - fy * u - 1.5 * u, .9 * u, .4 * u, '#4f9a45'); });
   },
   potato(x, u, s) {
-    const nl = [3, 5, 7, 7][s], Hh = [2, 3.6, 4.8, 5][s];
-    for (let i = 0; i < nl; i++) { const t = nl === 1 ? 0 : i / (nl - 1) * 2 - 1, ang = t * 1.1, len = (Hh - Math.abs(t) * 1.1) * u, bx = t * .9 * u; cStem(x, bx, 3.8 * u, bx + Math.sin(ang) * len, 3.8 * u - Math.cos(ang) * len, bx, 3.8 * u - len * .5, .45 * u, GRN.m);
-      const lx = bx + Math.sin(ang) * len, ly = 3.8 * u - Math.cos(ang) * len; for (const a of [-1, 0, 1]) cEll(x, lx + a * .9 * u, ly + Math.abs(a) * .3 * u, (.85 + s * .12) * u, (.6 + s * .1) * u, (i + a) % 2 ? GRN.m : GRN.l, a * .5 + ang); }
-    if (s >= 2) { cFlower(x, -1.6 * u, 4 * u - 5.4 * u, .62 * u, '#fffaf2', '#f5c24a'); cFlower(x, 1.8 * u, 4 * u - 4.6 * u, .56 * u, s === 3 ? '#e9d5f6' : '#fffaf2', '#f5c24a'); }
-    if (s === 3) [[-2.4, 4.2, .1], [-.2, 4.5, -.15], [2.3, 4.25, .2]].forEach(([px, py, r]) => { cEll(x, px * u, py * u, 1.35 * u, .95 * u, '#c99a62', r); cEll(x, px * u - .45 * u, py * u - .3 * u, .5 * u, .28 * u, '#e6c18a', r); cDot(x, px * u + .5 * u, py * u + .1 * u, .14 * u, '#8a5f33'); cDot(x, px * u - .2 * u, py * u + .3 * u, .14 * u, '#8a5f33'); });
-    else cEll(x, 0, 4.3 * u, 1.7 * u, .55 * u, 'rgba(70,40,20,.32)');
+    const r = [1.2, 1.7, 2.1, 2.2][s];
+    [[0, 2.6], [-2.3, 3.4], [2.3, 3.4]].slice(0, s === 0 ? 2 : 3).forEach(([bx, by], i) => { cDot(x, bx * u, (by - r * .3) * u, r * u, i % 2 ? GRN.m : GRN.l); cDot(x, (bx - r * .3) * u, (by - r * .8) * u, r * .55 * u, GRN.h); });
+    if (s >= 2) { cFlower(x, -1.5 * u, 1.4 * u, .75 * u, '#fffaf2', '#f5c24a'); cFlower(x, 1.8 * u, 2.2 * u, .7 * u, s === 3 ? '#e9d5f6' : '#fffaf2', '#f5c24a'); }
+    if (s === 3) [[-2.4, 4.3, .1], [0, 4.5, -.15], [2.3, 4.3, .2]].forEach(([px, py, r2]) => cEll(x, px * u, py * u, 1.5 * u, 1 * u, '#c99a62', r2));
   },
 };
 const TREE_LOOK = { apple: { c: ['#4f9a45', '#68b252', '#8ccb62'], f: '#e5382f', b: '#f7d8e0' }, cherry: { c: ['#4a9448', '#62ad55', '#86c862'], f: '#b3123f', b: '#fbd0dd' }, peach: { c: ['#5aa04a', '#74b858', '#97d067'], f: '#ffa467', b: '#ffc9d8' }, lemon: { c: ['#4d9a4a', '#68b455', '#8ed066'], f: '#ffdc3c', b: '#fffbe8' } };
@@ -4785,12 +4745,12 @@ const cropStep = (f, ripe) => ripe ? CROP_STEPS : Math.max(0, Math.min(CROP_STEP
 const STEP_LOOK = [[0, .85], [0, 1.15], [1, .8], [1, 1.05], [2, .85], [2, 1], [3, 1]];          // step -> [which drawing, how big it is compared to the full one]
 // k: size of a full-grown plant (in tenths of the tile's width, 1 = the single-plant drawings' own size), cols x rows of plants (every other row is staggered), y0..y1 where the first and last row stand (tile = -5..5)
 const PATCH = {
-  wheat: { k: .5, cols: 4, rows: 3, y0: -.2, y1: 4.8 }, corn: { k: .5, cols: 3, rows: 3, y0: .2, y1: 4.8 }, carrot: { k: .56, cols: 4, rows: 3, y0: .8, y1: 4.8 },
-  peanut: { k: .56, cols: 3, rows: 3, y0: .6, y1: 4.8 }, sugarcane: { k: .46, cols: 4, rows: 3, y0: .4, y1: 4.8 }, strawberry: { k: .62, cols: 3, rows: 3, y0: 1.2, y1: 4.8 },
-  pumpkin: { k: .7, cols: 2, rows: 2, y0: 1.6, y1: 4.8, w: 5.4 }, tomato: { k: .52, cols: 3, rows: 2, y0: 1.2, y1: 4.8 }, potato: { k: .62, cols: 3, rows: 3, y0: 1, y1: 4.8 },
+  wheat: { k: .66, cols: 3, rows: 3, y0: .2, y1: 4.8 }, corn: { k: .68, cols: 3, rows: 2, y0: 1.2, y1: 4.8 }, carrot: { k: .74, cols: 3, rows: 3, y0: .8, y1: 4.8 },
+  peanut: { k: .72, cols: 3, rows: 2, y0: 1.2, y1: 4.8 }, sugarcane: { k: .62, cols: 3, rows: 2, y0: 1.2, y1: 4.8 }, strawberry: { k: .82, cols: 3, rows: 2, y0: 1.6, y1: 4.8 },
+  pumpkin: { k: .8, cols: 2, rows: 2, y0: 1.8, y1: 4.8, w: 5.2 }, tomato: { k: .68, cols: 3, rows: 2, y0: 1.6, y1: 4.8 }, potato: { k: .8, cols: 3, rows: 2, y0: 1.6, y1: 4.8 },
 };
 const lookIsPatch = ch => ch.charCodeAt(1) === 99 && ch.charCodeAt(0) === 35 && !TREE_LOOK[ch.split(':')[1]];          // '#c:' + a crop (not a tree)
-const lookPatchFinish = (c, n, px) => lookFinish(c, 0, 0, n, { r: Math.max(.6, px * .016), lit: .6, sh: null });          // (a thinner outline than a single thing: the plants are small, and there are many)
+const lookPatchFinish = (c, n, px) => lookFinish(c, 0, 0, n, { r: Math.max(.7, px * .024), lit: .7, sh: null });          // (an outline like the other things on the map have)
 function lookCrop(x, ch, c, px) {
   const p = ch.split(':'), id = p[1], st = +p[2] || 0, u0 = px / 10;
   x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
