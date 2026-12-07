@@ -806,6 +806,85 @@ button.gopt:active { transform: translateY(1px); }
 .gopt, .gopt span, .gopt b, .gopt small { text-align: left; }
 .gopt.gsel { flex-wrap: wrap; } .gopt.gsel .seg { flex: 1 1 100%; margin-left: 38px; } .gopt.gsel .seg button { flex: 1; }
 
+/* ---------- the storybook layer (the menu's 🎨 → 🖌️ Storybook look; html[data-classic] is the flat look from before) ----------
+   Warmer paper and wood colours, soft gradients on the surfaces, a lit top edge and a deeper bottom edge on buttons and cards, framed windows. Only colours, gradients and shadows that never move: nothing here is animated or filtered,
+   so it costs nothing while playing. The dark theme has its own copy further down. */
+:root[data-theme="light"]:not([data-classic]) {
+  --cream: #fff8e6; --cream-2: #f7e9c9; --line: #e8d1a3; --ink: #4a3426; --ink-2: #8b6f58;
+  --card: #fffdf6; --card-2: #fffaf0; --soft: #fdf3dc; --sel: #fff6d2;
+  --sun: #f7b53a; --sun-d: #cf8a1a; --leaf: #5fb35a; --leaf-d: #3c8a43; --berry: #e7604d;
+  --paper: linear-gradient(#fffbf0, #fff3da); --paper-2: linear-gradient(#ffffff, #fff6e2);
+  --wood: #c99a62; --wood-d: #a3743f; --edge: #dcbf8c;
+}
+:root[data-theme="light"]:not([data-classic]) #top { background: #fbeccb linear-gradient(#fffbee, #fbeccb); box-shadow: 0 3px 0 var(--edge), 0 8px 14px rgba(94, 58, 22, .13); }
+:root[data-theme="light"]:not([data-classic]) #dock { background: #f9e8c4 linear-gradient(#fff8e6, #f9e8c4); box-shadow: 0 -3px 0 var(--edge), 0 -8px 14px rgba(94, 58, 22, .13); }
+:root[data-theme="light"]:not([data-classic]) .pill { background: var(--card) var(--paper-2); box-shadow: inset 0 0 0 2px var(--line), inset 0 -3px 0 rgba(214, 170, 96, .2), 0 2px 0 var(--edge); }
+:root[data-theme="light"]:not([data-classic]) .ib { background: var(--card) var(--paper-2); border-radius: 15px; box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 #fff, inset 0 -3px 0 rgba(214, 170, 96, .22), 0 3px 0 var(--edge), 0 6px 9px rgba(94, 58, 22, .13); }
+:root[data-theme="light"]:not([data-classic]) .ib:active { box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 #fff, 0 1px 0 var(--edge); }
+:root[data-theme="light"]:not([data-classic]) .ib.on { background: var(--hi) linear-gradient(#fff8d2, var(--hi)); box-shadow: inset 0 0 0 2px var(--hi-line), inset 0 2px 0 #fffbe8, 0 3px 0 var(--hi-sh), 0 6px 9px rgba(160, 110, 10, .16); }
+:root[data-theme="light"]:not([data-classic]) .dk.on { background: var(--card) var(--paper-2); box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 #fff, 0 3px 0 var(--edge), 0 7px 10px rgba(94, 58, 22, .15); }
+:root[data-theme="light"]:not([data-classic]) .btn { background: var(--sun) linear-gradient(#ffc95a, var(--sun)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(160, 92, 0, .18), 0 4px 0 var(--sun-d), 0 8px 12px rgba(120, 70, 10, .2); border-radius: 15px; }
+:root[data-theme="light"]:not([data-classic]) .btn:active:not(:disabled) { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), 0 1px 0 var(--sun-d); transform: translateY(3px); }
+:root[data-theme="light"]:not([data-classic]) .btn.green { background: var(--leaf) linear-gradient(#7ccb76, var(--leaf)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(10, 80, 20, .16), 0 4px 0 var(--leaf-d), 0 8px 12px rgba(30, 90, 40, .2); }
+:root[data-theme="light"]:not([data-classic]) .btn.red { background: var(--berry) linear-gradient(#f08470, var(--berry)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .42), inset 0 -2px 0 rgba(120, 20, 10, .16), 0 4px 0 #b9422f, 0 8px 12px rgba(150, 40, 20, .2); }
+:root[data-theme="light"]:not([data-classic]) .btn.ghost { background: var(--card) var(--paper-2); box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 #fff, 0 3px 0 var(--edge); }
+:root[data-theme="light"]:not([data-classic]) .btn:disabled { background: var(--dis-bg) linear-gradient(#ece2cd, var(--dis-bg)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 3px 0 var(--dis-sh); }
+:root[data-theme="light"]:not([data-classic]) .tile { background: var(--card) var(--paper-2); border-radius: 17px; box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 #fff, inset 0 -3px 0 rgba(214, 170, 96, .16), 0 3px 0 var(--edge), 0 6px 9px rgba(94, 58, 22, .1); }
+:root[data-theme="light"]:not([data-classic]) .tile:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--line), 0 1px 0 var(--edge); }
+:root[data-theme="light"]:not([data-classic]) .tile.sel { background: var(--sel) linear-gradient(#fffbe0, var(--sel)); box-shadow: inset 0 0 0 3px var(--sun), inset 0 2px 0 #fffbe8, 0 3px 0 var(--sun-d), 0 6px 10px rgba(160, 110, 10, .18); }
+:root[data-theme="light"]:not([data-classic]) .tile.own { background: var(--ok-bg) linear-gradient(#f6fcf0, var(--ok-bg)); }
+:root[data-theme="light"]:not([data-classic]) #panel { background: var(--cream) var(--paper); border-radius: 28px 28px 0 0; box-shadow: 0 -4px 0 var(--edge), 0 -10px 28px rgba(94, 58, 22, .22); }
+:root[data-theme="light"]:not([data-classic]) .mbox { background: var(--cream) var(--paper); border-radius: 28px; box-shadow: 0 0 0 4px var(--edge), inset 0 0 0 3px #fff6dd, 0 16px 44px rgba(70, 38, 10, .38); }
+:root[data-theme="light"]:not([data-classic]) .seg { background: linear-gradient(#f3e2bd, var(--cream-2)); box-shadow: inset 0 2px 3px rgba(150, 100, 30, .16); }
+:root[data-theme="light"]:not([data-classic]) .seg button.on { background: var(--card) var(--paper-2); box-shadow: inset 0 2px 0 #fff, 0 2px 0 var(--edge); }
+:root[data-theme="light"]:not([data-classic]) #modal { background: rgba(70, 44, 20, .5); }
+
+/* ----- the storybook layer, dark theme: the same lit edges and framed windows in lamplit wood and leather ----- */
+:root[data-theme="dark"]:not([data-classic]) {
+  --cream: #2e251f; --cream-2: #241c17; --line: #54443a; --edge: #17100c;
+  --card: #3d3128; --card-2: #342a22; --soft: #32281f; --sel: #52431f;
+  --sun: #e9a634; --sun-d: #a8701a; --leaf: #52a04e; --leaf-d: #2f6e36; --berry: #d8553f;
+  --paper: linear-gradient(#372c25, #2b221c); --paper-2: linear-gradient(#45382e, #392e25);
+  --wood: #8a6238; --wood-d: #5e3f22;
+}
+:root[data-theme="dark"]:not([data-classic]) #top { background: #2c231d linear-gradient(#3a2f27, #2c231d); box-shadow: 0 3px 0 var(--edge), 0 8px 14px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"]:not([data-classic]) #dock { background: #2a211b linear-gradient(#372c25, #2a211b); box-shadow: 0 -3px 0 var(--edge), 0 -8px 14px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"]:not([data-classic]) .pill { background: var(--card) var(--paper-2); box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 rgba(255, 233, 196, .1), inset 0 -3px 0 rgba(0, 0, 0, .22), 0 2px 0 var(--edge); }
+:root[data-theme="dark"]:not([data-classic]) .ib { background: var(--card) var(--paper-2); border-radius: 15px; box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 rgba(255, 233, 196, .12), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 3px 0 var(--edge), 0 6px 9px rgba(0, 0, 0, .3); }
+:root[data-theme="dark"]:not([data-classic]) .ib:active { box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 rgba(255, 233, 196, .1), 0 1px 0 var(--edge); }
+:root[data-theme="dark"]:not([data-classic]) .ib.on { background: var(--hi) linear-gradient(#6a561f, var(--hi)); box-shadow: inset 0 0 0 2px var(--hi-line), inset 0 2px 0 rgba(255, 240, 190, .22), 0 3px 0 var(--hi-sh), 0 6px 9px rgba(0, 0, 0, .3); }
+:root[data-theme="dark"]:not([data-classic]) .dk.on { background: var(--card) var(--paper-2); box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 rgba(255, 233, 196, .12), 0 3px 0 var(--edge), 0 7px 10px rgba(0, 0, 0, .32); }
+:root[data-theme="dark"]:not([data-classic]) .btn { background: var(--sun) linear-gradient(#f2b648, var(--sun)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .38), inset 0 -2px 0 rgba(110, 60, 0, .2), 0 4px 0 var(--sun-d), 0 8px 12px rgba(0, 0, 0, .35); border-radius: 15px; }
+:root[data-theme="dark"]:not([data-classic]) .btn:active:not(:disabled) { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 1px 0 var(--sun-d); transform: translateY(3px); }
+:root[data-theme="dark"]:not([data-classic]) .btn.green { background: var(--leaf) linear-gradient(#69b863, var(--leaf)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .34), inset 0 -2px 0 rgba(0, 50, 10, .2), 0 4px 0 var(--leaf-d), 0 8px 12px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"]:not([data-classic]) .btn.red { background: var(--berry) linear-gradient(#e57a66, var(--berry)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .32), inset 0 -2px 0 rgba(100, 10, 0, .2), 0 4px 0 #9c3524, 0 8px 12px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"]:not([data-classic]) .btn.ghost { background: var(--card) var(--paper-2); box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 rgba(255, 233, 196, .1), 0 3px 0 var(--edge); }
+:root[data-theme="dark"]:not([data-classic]) .btn:disabled { background: var(--dis-bg) linear-gradient(#41372f, var(--dis-bg)); box-shadow: inset 0 2px 0 rgba(255, 233, 196, .08), 0 3px 0 var(--dis-sh); }
+:root[data-theme="dark"]:not([data-classic]) .tile { background: var(--card) var(--paper-2); border-radius: 17px; box-shadow: inset 0 0 0 2px var(--line), inset 0 2px 0 rgba(255, 233, 196, .1), inset 0 -3px 0 rgba(0, 0, 0, .2), 0 3px 0 var(--edge), 0 6px 9px rgba(0, 0, 0, .25); }
+:root[data-theme="dark"]:not([data-classic]) .tile:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--line), 0 1px 0 var(--edge); }
+:root[data-theme="dark"]:not([data-classic]) .tile.sel { background: var(--sel) linear-gradient(#5e4d22, var(--sel)); box-shadow: inset 0 0 0 3px var(--sun), inset 0 2px 0 rgba(255, 240, 190, .2), 0 3px 0 var(--sun-d), 0 6px 10px rgba(0, 0, 0, .3); }
+:root[data-theme="dark"]:not([data-classic]) .tile.own { background: var(--ok-bg) linear-gradient(#304634, var(--ok-bg)); }
+:root[data-theme="dark"]:not([data-classic]) #panel { background: var(--cream) var(--paper); border-radius: 28px 28px 0 0; box-shadow: 0 -4px 0 var(--edge), 0 -1px 0 4px rgba(255, 233, 196, .05), 0 -10px 28px rgba(0, 0, 0, .45); }
+:root[data-theme="dark"]:not([data-classic]) .mbox { background: var(--cream) var(--paper); border-radius: 28px; box-shadow: 0 0 0 4px var(--edge), inset 0 0 0 3px rgba(255, 233, 196, .08), 0 16px 44px rgba(0, 0, 0, .6); }
+:root[data-theme="dark"]:not([data-classic]) .seg { background: linear-gradient(#211a15, var(--cream-2)); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"]:not([data-classic]) .seg button.on { background: var(--card) var(--paper-2); box-shadow: inset 0 2px 0 rgba(255, 233, 196, .12), 0 2px 0 var(--edge); }
+:root[data-theme="dark"]:not([data-classic]) #modal { background: rgba(14, 8, 4, .66); }
+
+/* ----- effects (fx.js juice): the drawn bits, and the springs in the buttons and windows ----- */
+.fxj { pointer-events: none; text-shadow: none; }
+.fxj.s { clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.fxj.d { border-radius: 50%; box-shadow: 0 0 0 1px rgba(90, 58, 42, .28); }
+.fxj.l { border-radius: 0 100% 0 100%; box-shadow: 0 0 0 1px rgba(60, 100, 40, .35); }
+.fxj.c { border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(90, 58, 42, .2); }
+.fxj.ring { border-radius: 50%; border: 3px solid #ffd34a; box-sizing: border-box; }
+.fxj.glow { border-radius: 50%; background: radial-gradient(circle, rgba(255, 244, 180, .9), rgba(255, 244, 180, 0) 68%); }
+html:not([data-juice="0"]) .btn, html:not([data-juice="0"]) .tile, html:not([data-juice="0"]) .ib, html:not([data-juice="0"]) .dk { transition: transform .22s cubic-bezier(.3, 1.8, .5, 1), box-shadow .12s, background .15s; }
+html:not([data-juice="0"]) .btn:active, html:not([data-juice="0"]) .tile:active, html:not([data-juice="0"]) .ib:active, html:not([data-juice="0"]) .dk:active { transition-duration: .06s, .06s, .15s; transition-timing-function: ease-out; }
+html:not([data-juice="0"]) .modal .mbox, html:not([data-juice="0"]) #modal .mbox { animation: springin .38s cubic-bezier(.2, 1.35, .4, 1) both; }
+html[data-juice="2"] .tile:hover:not(:disabled), html[data-juice="2"] .btn:hover:not(:disabled) { transform: translateY(-1px); }
+@keyframes springin { 0% { transform: scale(.93) translateY(10px); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+html[data-juice="0"] .mbox { animation: none; }
+
 </style>
 </head>
 <body>
@@ -4196,7 +4275,9 @@ function linkFromHash() {
 /* ---------- feel: sounds, a little music, buzzes, sparkles, flying coins ---------- */
 // Everything here is optional and made on the spot (no audio files). It only reads the game's own globals when something happens.
 const PREF_KEY = 'little-meadow-prefs';
-const PREFS = Object.assign({ sfx: 1, music: 0, haptic: 1, tint: 1, weather: 1, remind: 0, cv: 1, gl: 1, det: 1, amb: 1, bkp: 1, keep: 0, sh: 1, res: 0, theme: 'auto' }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } })());
+const PREFS = Object.assign({ sfx: 1, music: 0, haptic: 1, tint: 1, weather: 1, remind: 0, cv: 1, gl: 1, det: 1, amb: 1, bkp: 1, keep: 0, sh: 1, res: 0, look: 1, theme: 'auto' }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } })());
+/* effects (juice): how rich the sparkles and celebrations are. 0 = the little emoji bits it always had, 1 = drawn sparkles, leaves and rings, 2 = more of them, glows, trails behind the flying coins and confetti. Players who saved their graphics choices before this existed get the level that goes with their preset. */
+if (PREFS.juice == null) PREFS.juice = PREFS.lite ? 0 : (PREFS.res > 0 || PREFS.sh === 0) ? 1 : 2;
 const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(PREFS)); } catch (e) { /* private mode: lasts until the page closes */ } };
 /* the colour theme of the chrome (bars, dock, windows): the device's own choice unless one is picked here. The meadow keeps its daylight colours. */
@@ -4218,20 +4299,25 @@ applyLite();
    res = how sharp the canvas map is drawn (0 full, 1 medium, 2 low: fewer pixels to draw and to put on the screen). cv and lite are above. */
 const applyGfx = () => { try { const h = document.documentElement; h.toggleAttribute('data-nodet', !PREFS.det); h.toggleAttribute('data-noamb', !PREFS.amb); h.toggleAttribute('data-nobk', !PREFS.bkp); h.toggleAttribute('data-keep', !!PREFS.keep); } catch (e) { /* the pictures stay */ } };
 applyGfx();
+/* the storybook look (look.js, and the 'storybook layer' at the end of style.css): outlined, softly lit pictures on the map and warmer, rounder windows and buttons. 0 = the flat look it had before. Not part of the presets: it costs nothing while playing. */
+const applyLook = () => { try { document.documentElement.toggleAttribute('data-classic', PREFS.look === 0); } catch (e) { /* the look stays */ } };
+applyLook();
 const GFX_PRESETS = {
-  best: { cv: 1, gl: 1, res: 0, lite: 0, det: 1, amb: 1, bkp: 1, sh: 1, tint: 1, weather: 1 },
-  balanced: { cv: 1, gl: 1, res: 1, lite: 0, det: 1, amb: 1, bkp: 1, sh: 0, tint: 1, weather: 1 },
-  fastest: { cv: 1, gl: 1, res: 2, lite: 1, det: 0, amb: 0, bkp: 0, sh: 0, tint: 0, weather: 0 },
+  best: { cv: 1, gl: 1, res: 0, lite: 0, det: 1, amb: 1, bkp: 1, sh: 1, tint: 1, weather: 1, juice: 2 },
+  balanced: { cv: 1, gl: 1, res: 1, lite: 0, det: 1, amb: 1, bkp: 1, sh: 0, tint: 1, weather: 1, juice: 1 },
+  fastest: { cv: 1, gl: 1, res: 2, lite: 1, det: 0, amb: 0, bkp: 0, sh: 0, tint: 0, weather: 0, juice: 0 },
 };
 const gfxPreset = () => Object.keys(GFX_PRESETS).find(n => Object.keys(GFX_PRESETS[n]).every(k => (PREFS[k] | 0) === GFX_PRESETS[n][k])) || '';
 function setGfxPreset(n) { const p = GFX_PRESETS[n]; if (p) Object.keys(p).forEach(k => { if ((PREFS[k] | 0) !== p[k] || (k === 'lite' && !PREFS.liteSet)) setPref(k, p[k]); }); }
 function setPref(k, v) {
-  PREFS[k] = k === 'res' ? Math.max(0, Math.min(2, +v || 0)) : v ? 1 : 0;
+  PREFS[k] = k === 'res' || k === 'juice' ? Math.max(0, Math.min(2, +v || 0)) : v ? 1 : 0;
   if (k === 'det' || k === 'amb' || k === 'bkp' || k === 'keep') applyGfx();
   if (k === 'keep') { if (typeof zoomClasses === 'function') zoomClasses(); if (typeof mapAll === 'function') mapAll(); }
   if (k === 'bkp' && PREFS.bkp && typeof bakeBackdrop === 'function') bakeBackdrop();
   if ((k === 'det' || k === 'sh' || k === 'res') && typeof mapAll === 'function') mapAll();
   if (k === 'lite') { PREFS.liteSet = 1; applyLite(); }
+  if (k === 'juice') applyJuice();
+  if (k === 'look') { applyLook(); if (typeof mapRestyle === 'function') mapRestyle(); }
   if (k === 'cv' && typeof mapSwitch === 'function') mapSwitch(!!v);
   if (k === 'gl') { MAP.glBad = false; if (typeof mapRecreate === 'function') mapRecreate(); }          // (a new try at WebGL, or back to the canvas)
   savePrefs();
@@ -4336,6 +4422,7 @@ function burst(src, kind, n) {
   if (reduceMotion()) return;
   const p = posOf(src), set = PART[kind]; if (!p || !set) return;
   n = n || (set.length > 2 ? 6 : 4);
+  if (juice() && jburst(p, kind, n)) return;
   for (let k = 0; k < n && live < 46; k++) {
     const e = document.createElement('i'); e.className = 'fxp'; e.textContent = set[k % set.length]; live++;
     const a = (Math.PI * 2 * k) / n + Math.random() * .8, r = (p.w || 40) * (.6 + Math.random() * .7), up = -((p.w || 40) * .5);
@@ -4356,8 +4443,9 @@ function flyCoins(src, n, emoji) {  // little coins hop from where something hap
     const an = e.animate([
       { transform: 'translate(-50%,-50%) scale(.5)', opacity: 1 },
       { transform: `translate(calc(-50% + ${mx - p.x}px), calc(-50% + ${my - p.y}px)) scale(1.1)`, opacity: 1, offset: .45 },
-      { transform: `translate(calc(-50% + ${to.x - p.x}px), calc(-50% + ${to.y - p.y}px)) scale(.7)`, opacity: .9 }], { duration: 620 + k * 40, delay: k * 70, easing: 'ease-in-out' });
-    an.onfinish = () => { e.remove(); live--; bumpCoins(); sfx('hat'); };
+      { transform: `translate(calc(-50% + ${to.x - p.x}px), calc(-50% + ${to.y - p.y}px)) scale(.7)${juice() ? ' rotateY(540deg)' : ''}`, opacity: .9 }], { duration: 620 + k * 40, delay: k * 70, easing: 'ease-in-out' });
+    if (juice() > 1) jtrail(p, { x: mx, y: my }, to, 620 + k * 40, k * 70, '#ffd34a', .45);
+    an.onfinish = () => { e.remove(); live--; bumpCoins(); sfx('hat'); if (juice() && k === n - 1) jring(to, 26, '#ffd34a'); };
   }
 }
 // a harvested or collected item hops from where it was made to the silo (crops) or the barn, which bounces when it lands
@@ -4375,7 +4463,8 @@ function flyItem(src, id, delay = 0) {
     { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: .14 },
     { transform: `translate(calc(-50% + ${mx - p.x}px), calc(-50% + ${my - p.y}px)) scale(1)`, opacity: 1, offset: .55 },
     { transform: `translate(calc(-50% + ${tx - p.x}px), calc(-50% + ${ty - p.y}px)) scale(.55)`, opacity: .95 }], { duration: 640, delay, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'backwards' });
-  an.onfinish = () => { e.remove(); live--; catchBump(store); sfx('catch'); };
+  if (juice() > 1) jtrail(p, { x: mx, y: my }, { x: tx, y: ty }, 640, delay, '#fff1a8', .55);
+  an.onfinish = () => { e.remove(); live--; catchBump(store); sfx('catch'); if (juice()) jring({ x: tx, y: ty }, 34, '#ffd34a'); };
 }
 function catchBump(i) { const el = cellEls[i]; if (!el) return; el.dataset.catch = '1'; clearTimeout(el._cb); el._cb = setTimeout(() => { delete el.dataset.catch; }, 380); }
 let bumpT = 0;
@@ -4398,9 +4487,70 @@ function countTo(el, from, to, f) {        // numbers roll up to their new value
 }
 
 // one call for the usual things: sound + buzz + sparkles at a tile or element
-function fx(kind, src, n) { if (kind === 'harvest') comboStep(); sfx(kind); buzz(kind); if (src != null && PART[kind]) burst(src, kind, n); }
+function fx(kind, src, n) { if (kind === 'harvest') comboStep(); sfx(kind); buzz(kind); if (src != null && PART[kind]) burst(src, kind, n); if ((kind === 'tier' || kind === 'daily' || (kind === 'unlock' && n >= 8)) && juice()) confetti(juice() > 1 ? 30 : 14); }
 // a run of harvests or collections: the notes climb one after another instead of one blip
 function runSound(kind, n) { const m = Math.min(n, 7); for (let k = 1; k < m; k++) setTimeout(() => { if (kind === 'harvest') comboStep(); sfx(kind); }, k * 75); }
+
+/* ----- juice: drawn sparkles, leaves, rings and confetti (see PREFS.juice). All of it is transform and opacity on a few small elements, and counts towards the same cap as the other bits. ----- */
+const juice = () => reduceMotion() ? 0 : Math.max(0, Math.min(2, PREFS.juice | 0));
+const JSET = {
+  harvest: { c: ['#ffd34a', '#fff1a8', '#8fd16a', '#6cbf5a'], s: 'sldl', ring: 1 }, plant: { c: ['#8a5a36', '#6b4226', '#a9774a', '#8fd16a'], s: 'ddld', ring: 2 },
+  collect: { c: ['#ffd34a', '#fff1a8', '#ffffff'], s: 'ssd', ring: 1 }, place: { c: ['#ffffff', '#f3ecd8', '#ffe9a8'], s: 'dds', ring: 2 },
+  unlock: { c: ['#ffd34a', '#8fd16a', '#fff1a8', '#ff9ec4'], s: 'slsd', ring: 1 }, tier: { c: ['#ff8fb4', '#ffd34a', '#fff1a8', '#9ad8ff'], s: 'sdsl', ring: 1 },
+  daily: { c: ['#ff8fb4', '#ffd34a', '#9ad8ff', '#8fd16a'], s: 'ssdc', ring: 1 }, rain: { c: ['#7cc4ff', '#b9e4ff'], s: 'dd', ring: 0 },
+  hire: { c: ['#ffd34a', '#fff1a8', '#ffb347'], s: 'sdd', ring: 1 }, deliver: { c: ['#ffd34a', '#fff1a8', '#ffffff'], s: 'sd', ring: 1 }, pack: { c: ['#d9b98a', '#f3ecd8', '#ffffff'], s: 'dd', ring: 2 },
+};
+let liveC = 0;                                // the confetti has a count of its own, so a shower does not swallow the harvest sparkles (and the 46 cap of the others stays)
+const jel = (cls, x, y, w, h) => { const e = document.createElement('i'); e.className = 'fxp fxj ' + cls; e.style.left = x + 'px'; e.style.top = y + 'px'; if (w) { e.style.width = w + 'px'; e.style.height = (h || w) + 'px'; } if (cls === 'c') liveC++; else live++; fxl().appendChild(e); return e; };
+const jgo = (e, frames, o) => { const an = e.animate(frames, o); an.onfinish = () => { e.remove(); if (e.classList.contains('c')) liveC--; else live--; }; return an; };
+function jring(p, size, col, flat) {          // a ring that opens from a point and fades (flat: lying on the ground)
+  if (live > 42) return;
+  const e = jel('ring', p.x, p.y, size, size); e.style.borderColor = col;
+  jgo(e, [{ transform: `translate(-50%,-50%) scale(.25, ${flat ? .14 : .25})`, opacity: .95 }, { transform: `translate(-50%,-50%) scale(1.5, ${flat ? .8 : 1.5})`, opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.2,.7,.3,1)' });
+}
+function jglow(p, size) {                     // a soft warm flash
+  if (live > 42) return;
+  const e = jel('glow', p.x, p.y, size, size);
+  jgo(e, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 0 }], { duration: 400, easing: 'ease-out' });
+}
+function jstar(x, y, col, size, dur) {        // one twinkle that shrinks away
+  if (live > 44) return;
+  const e = jel('s', x, y, size); e.style.background = col;
+  jgo(e, [{ transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1 }, { transform: 'translate(-50%,-62%) scale(.1) rotate(90deg)', opacity: 0 }], { duration: dur || 420, easing: 'ease-out' });
+}
+function jtrail(a, m, b, dur, delay, col, kA) {            // twinkles left behind something flying from a over m to b
+  for (let j = 1; j <= 3; j++) {
+    const f = j * .2 + .05, x = f < kA ? a.x + (m.x - a.x) * f / kA : m.x + (b.x - m.x) * (f - kA) / (1 - kA), y = f < kA ? a.y + (m.y - a.y) * f / kA : m.y + (b.y - m.y) * (f - kA) / (1 - kA);
+    setTimeout(() => jstar(x + (Math.random() - .5) * 8, y + (Math.random() - .5) * 8, col, 8 + Math.random() * 4, 360), delay + dur * f);
+  }
+}
+function jburst(p, kind, n) {
+  const J = JSET[kind]; if (!J) return false;
+  const lv = juice(), w = p.w || 40, m = Math.max(3, Math.round(n * (lv > 1 ? 1.9 : 1.3)));
+  if (J.ring === 1 || (J.ring === 2 && lv > 1)) jring(p, w * .9, J.c[0], J.ring === 2);
+  if (lv > 1 && J.ring === 1) jglow(p, w * 1.5);
+  for (let k = 0; k < m && live < 46; k++) {
+    const sh = J.s[k % J.s.length], e = jel(sh, p.x, p.y), sz = sh === 's' ? 9 + Math.random() * 6 : sh === 'l' ? 8 + Math.random() * 5 : 4 + Math.random() * 3;
+    e.style.width = sz + 'px'; e.style.height = (sh === 'l' ? sz * 1.3 : sz) + 'px'; e.style.background = J.c[(k * 3 + (k >> 2)) % J.c.length];
+    const a = (Math.PI * 2 * k) / m + Math.random() * .6, r = w * (.55 + Math.random() * .7), dx = Math.cos(a) * r, dy = Math.sin(a) * r * .6 - w * .45, fall = w * (.45 + Math.random() * .45), rot = Math.round((Math.random() - .5) * 280);
+    jgo(e, [
+      { transform: 'translate(-50%,-50%) scale(.3) rotate(0)', opacity: 1, easing: 'cubic-bezier(.15,.8,.3,1)' },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${rot}deg)`, opacity: 1, offset: .45, easing: 'cubic-bezier(.5,0,.9,.6)' },
+      { transform: `translate(calc(-50% + ${dx * 1.18}px), calc(-50% + ${dy + fall}px)) scale(.35) rotate(${Math.round(rot * 1.7)}deg)`, opacity: 0 }], { duration: 560 + Math.random() * 380, delay: k * 14 });
+  }
+  return true;
+}
+function confetti(n) {                        // a shower from the top of the screen for the big moments
+  if (!juice()) return;
+  const pal = ['#ff8fb4', '#ffd34a', '#9ad8ff', '#8fd16a', '#c49bff', '#ff9a5c'], H = innerHeight;
+  for (let k = 0; k < n && liveC < 40; k++) {
+    const w = 5 + Math.random() * 5, e = jel('c', innerWidth * (.08 + Math.random() * .84), -16, w, w * (1.3 + Math.random() * .8)), dx = (Math.random() - .5) * 170, y1 = H * (.55 + Math.random() * .4), rot = Math.round((Math.random() - .5) * 900);
+    e.style.background = pal[k % pal.length];
+    jgo(e, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx * .6}px, ${y1 * .5}px) rotate(${rot * .5}deg)`, opacity: 1, offset: .55 }, { transform: `translate(${dx}px, ${y1}px) rotate(${rot}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 1100, delay: Math.random() * 380, easing: 'cubic-bezier(.3, .1, .6, 1)', fill: 'backwards' });
+  }
+}
+const applyJuice = () => { try { document.documentElement.dataset.juice = String(juice()); } catch (e) { /* no attribute: the plain feel stays */ } };
+applyJuice();
 
 /* ----- the colour of the time of day: a faint warm dusk and a blue night, by the clock on your own device ----- */
 const TOD = [[0, 24, 34, 88, .2], [5, 28, 38, 92, .17], [6.5, 255, 175, 120, .09], [8, 255, 200, 150, 0], [17, 255, 200, 150, 0], [18.5, 255, 140, 80, .1], [20, 80, 70, 130, .16], [21.5, 24, 34, 88, .2], [24, 24, 34, 88, .2]];
@@ -4423,6 +4573,218 @@ function renderTint(force) {
   const vig = night > .01 ? `radial-gradient(ellipse at 50% 42%, rgba(8,14,44,0) 48%, rgba(8,14,44,${(.34 * night).toFixed(3)}) 100%)` : '';
   el.style.background = [sun, vig, s === 'none' ? '' : `linear-gradient(${s},${s})`].filter(Boolean).join(',') || 'transparent';
   document.documentElement.style.setProperty('--night', night.toFixed(2));
+}
+
+/* ---------- the storybook look: how the pictures on the map are finished ----------
+   Every building, tree, decoration and plant on the map is a small picture that is drawn ONCE (map.js, glmap.js) and then stamped. This file finishes such a picture the same way, once, before it is stored:
+   a thin warm-brown outline round the shape (a sticker in a picture book), a soft light from the top left and a little shade at the bottom right (so a flat shape has some body), and a soft shadow on the ground
+   instead of the flat grey oval. It costs nothing while the map is drawn: the work is done when a picture is first made, and the result is what is stored in the sprite cache and the WebGL atlas.
+   PREFS.look = 0 brings the flat pictures back (⚙️ → 🎨 → Storybook look). */
+const LOOK = { ink: '#5a3a2a', edge: .88 };
+const lookOn = () => PREFS.look !== 0;
+const SHADOW_RE = /<ellipse cx="32" cy="([\d.]+)" rx="([\d.]+)" ry="3\.4" fill="#000" opacity="\.13"\/>/;
+function lookSplit(svg) {                                   // the picture without its flat shadow, and where that shadow was (fractions of the picture), if it had one
+  const m = svg.match(SHADOW_RE);
+  return m ? { svg: svg.replace(SHADOW_RE, ''), sh: { cy: +m[1] / 64, rx: +m[2] / 64 } } : { svg, sh: null };
+}
+function lookGround(g, cx, cy, rx, ry, a) {                 // a soft shadow on the ground: dark in the middle, nothing at the edge
+  g.save(); g.translate(cx, cy); g.scale(1, ry / rx);
+  const r = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  r.addColorStop(0, `rgba(48,28,38,${a})`); r.addColorStop(.55, `rgba(48,28,38,${a * .55})`); r.addColorStop(1, 'rgba(48,28,38,0)');
+  g.fillStyle = r; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore();
+}
+/* src: a canvas holding the picture in a square of `n` pixels whose top-left corner is (ox, oy) (the WebGL atlas adds a clear border of one pixel).
+   o.r: the outline's width in pixels, o.lit: how strong the light and shade are, o.sh: the ground shadow {cx, cy, rx, ry} in pixels of the square, or null. Returns a new canvas of the same size. */
+function lookFinish(src, ox, oy, n, o) {
+  const w = src.width, h = src.height, out = document.createElement('canvas'); out.width = w; out.height = h;
+  const g = out.getContext('2d');
+  if (o.sh) lookGround(g, ox + o.sh.cx, oy + o.sh.cy, o.sh.rx, o.sh.ry, o.sh.a);
+  if (o.r > 0) {
+    const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+    const s = sil.getContext('2d'); s.drawImage(src, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = LOOK.ink; s.fillRect(0, 0, w, h);
+    g.globalAlpha = LOOK.edge;
+    const k = o.r > 2 ? 12 : 8;                              // (round, not square: more stamps for a wider line)
+    for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2; g.drawImage(sil, Math.cos(a) * o.r, Math.sin(a) * o.r); }
+    g.globalAlpha = 1;
+  }
+  // the picture, with the light and shade laid over it only where it has colour (a separate layer, so the ground shadow and the outline keep their own colours)
+  const lay = document.createElement('canvas'); lay.width = w; lay.height = h;
+  const l = lay.getContext('2d'); l.drawImage(src, 0, 0);
+  if (o.lit > 0) {
+    l.globalCompositeOperation = 'source-atop';
+    const gr = l.createLinearGradient(ox, oy, ox + n, oy + n);
+    gr.addColorStop(0, `rgba(255,246,214,${.26 * o.lit})`); gr.addColorStop(.42, 'rgba(255,246,214,0)'); gr.addColorStop(.62, 'rgba(70,30,60,0)'); gr.addColorStop(1, `rgba(70,30,60,${.2 * o.lit})`);
+    l.fillStyle = gr; l.fillRect(0, 0, w, h);
+  }
+  g.drawImage(lay, 0, 0);
+  return out;
+}
+function lookArt(c, ox, oy, n, sh) {                         // a building's picture (n x n): the outline is about one unit of the 64 x 64 drawing
+  return lookFinish(c, ox, oy, n, { r: Math.max(.8, n * .0165), lit: 1, sh: sh ? { cx: n / 2, cy: sh.cy * n, rx: sh.rx * n * 1.12, ry: Math.max(2, n * .075), a: .34 } : null });
+}
+function lookEm(c, ox, oy, n, px, shadow) {                  // an emoji of font size px in a square of n: a thinner outline, less shade (the emoji has its own), a small shadow under it
+  return lookFinish(c, ox, oy, n, { r: Math.max(.7, px * .028), lit: .7, sh: shadow ? { cx: n / 2, cy: n / 2 + px * .41, rx: px * .36, ry: Math.max(1.5, px * .09), a: .3 } : null });
+}
+/* small things on the grass that are drawn, not typed: '#t1'..'#t4' tufts of grass, '#f1'..'#f4' tiny flowers (white, pink, yellow, lilac), '#p1' a few pebbles. x: the sprite's context, (c, c): its middle, px: the size the emoji would have */
+const isDecal = ch => ch.charCodeAt(0) === 35;
+function lookDecal(x, ch, c, px) {
+  if (ch[1] === 'c') return lookCrop(x, ch, c, px);
+  const u = px / 10, k = (ch.charCodeAt(2) || 49) - 48, t = ch[1];
+  x.save(); x.translate(c, c); x.lineCap = 'round'; x.lineJoin = 'round';
+  if (t === 't') {
+    const sets = [[[-2.6, -3.4, -3.6], [-1.1, -5.4, -1.6], [.5, -6.2, .4], [2, -4.6, 2.4], [3, -2.8, 3.6]], [[-2, -3.8, -2.8], [0, -5.8, -.4], [2.2, -4.2, 3]], [[-3, -2.6, -4], [-1.6, -4.6, -2.4], [-.2, -6.4, -.6], [1.2, -5, 1.6], [2.6, -3.2, 3.2], [3.4, -1.8, 4]], [[-1.4, -4.4, -2.2], [.2, -6, .6], [1.8, -4, 2.6]]];
+    const bl = sets[(k - 1) % 4], cols = ['#5b9a49', '#7dbb58', '#4d8a42'];
+    bl.forEach((b, i) => { x.strokeStyle = cols[i % 3]; x.lineWidth = u * 1.15; x.beginPath(); x.moveTo(b[0] * .35 * u, 3.4 * u); x.quadraticCurveTo(b[0] * u, (b[1] * .35 + 1) * u, b[2] * u, b[1] * u + 3 * u); x.stroke(); });
+    x.fillStyle = 'rgba(60,100,40,.22)'; x.beginPath(); x.ellipse(0, 3.7 * u, 3.4 * u, .8 * u, 0, 0, 7); x.fill();
+  } else if (t === 'f') {
+    const pc = ['#fff8ee', '#f6a8c2', '#ffd95a', '#b9a8f2'][(k - 1) % 4];
+    x.strokeStyle = '#5b9a49'; x.lineWidth = u * .8; x.beginPath(); x.moveTo(0, 4 * u); x.quadraticCurveTo(.8 * u, 1.6 * u, 0, -.6 * u); x.stroke();
+    x.fillStyle = '#6aae52'; x.beginPath(); x.ellipse(1.4 * u, 2.6 * u, 1.5 * u, .65 * u, -.6, 0, 7); x.fill();
+    x.fillStyle = pc; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - 1.57; x.beginPath(); x.arc(Math.cos(a) * 1.25 * u, -1.6 * u + Math.sin(a) * 1.25 * u, 1.05 * u, 0, 7); x.fill(); }
+    x.fillStyle = '#f2b53a'; x.beginPath(); x.arc(0, -1.6 * u, .85 * u, 0, 7); x.fill();
+  } else {
+    [[-2, 1.4, 1.6, 1.1], [1.2, 2.4, 1.9, 1.2], [3.2, .6, 1.1, .8]].forEach(p => { x.fillStyle = 'rgba(70,50,30,.2)'; x.beginPath(); x.ellipse(p[0] * u, (p[1] + .5) * u, p[2] * u, p[3] * u, 0, 0, 7); x.fill(); x.fillStyle = '#c9bfa8'; x.beginPath(); x.ellipse(p[0] * u, p[1] * u, p[2] * u, p[3] * u, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.ellipse((p[0] - .4) * u, (p[1] - .3) * u, p[2] * u * .45, p[3] * u * .35, 0, 0, 7); x.fill(); });
+  }
+  x.restore();
+}
+
+/* ---------- drawn crops: '#c:<crop>:<stage>' (stage 0 sprout, 1 growing, 2 nearly ripe, 3 ripe) and '#c:<tree>:<0 bare, 1 in blossom, 2 in fruit>' ----------
+   Each is drawn on the sprite's canvas like the grass tufts (so it gets the same outline and light as everything else on the map), in units u = a tenth of the emoji's size, the ground at y = +4u. */
+const GRN = { d: '#4f9a45', m: '#68b252', l: '#8ccb62', h: '#b9e48c' };
+function cLeaf(x, cx, cy, len, wid, ang, col, vein) {      // a pointed leaf standing on (cx, cy), tilted by ang (0 = straight up)
+  x.save(); x.translate(cx, cy); x.rotate(ang); x.fillStyle = col; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(wid, -len * .5, 0, -len); x.quadraticCurveTo(-wid, -len * .5, 0, 0); x.fill();
+  if (vein) { x.strokeStyle = vein; x.lineWidth = Math.max(.5, wid * .16); x.beginPath(); x.moveTo(0, -len * .1); x.lineTo(0, -len * .78); x.stroke(); }
+  x.restore();
+}
+function cStem(x, x0, y0, x1, y1, qx, qy, w, col) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(qx, qy, x1, y1); x.stroke(); }
+function cDot(x, cx, cy, r, col) { x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+function cEll(x, cx, cy, rx, ry, col, rot) { x.fillStyle = col; x.beginPath(); x.ellipse(cx, cy, rx, ry, rot || 0, 0, 7); x.fill(); }
+function cFlower(x, cx, cy, r, pc, mid) { x.fillStyle = pc; for (let i = 0; i < 5; i++) { const a = i / 5 * 6.2832 - 1.57; x.beginPath(); x.arc(cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * .9, r * .78, 0, 7); x.fill(); } cDot(x, cx, cy, r * .62, mid); }
+const CROP_DRAW = {
+  wheat(x, u, s) {
+    const n = [3, 4, 5, 5][s], H = [2.8, 4.8, 6, 6.4][s];
+    for (let i = 0; i < n; i++) {
+      const t = n === 1 ? 0 : i / (n - 1) * 2 - 1, bx = t * 1.5 * u, tx = t * 2.3 * u, ty = 4 * u - H * u * (.9 + .1 * Math.cos(i * 1.9)), col = s < 2 ? GRN.m : s === 2 ? '#9bbf4e' : '#d7ae45';
+      cStem(x, bx, 4 * u, tx, ty, bx + t * .5 * u, (4 * u + ty) / 2, .95 * u, col);
+      if (s === 0) cLeaf(x, bx, 4 * u, 2.2 * u, .5 * u, t * .5, GRN.l);
+      if (s >= 2) {                                              // the ear: pairs of grains up the tip
+        const ec = s === 2 ? '#a9cf5a' : '#f3c852', eh = s === 2 ? '#cde68a' : '#ffe9a2', a = t * .22;
+        for (let k = 0; k < 3; k++) { const ex = tx - Math.sin(a) * k * .8 * u, ey = ty - Math.cos(a) * k * .8 * u; cEll(x, ex - .42 * u, ey, .44 * u, .8 * u, ec, a + .45); cEll(x, ex + .42 * u, ey, .44 * u, .8 * u, ec, a - .45); }
+        cEll(x, tx - Math.sin(a) * 2.5 * u, ty - Math.cos(a) * 2.5 * u, .42 * u, .85 * u, ec, a); cEll(x, tx - .15 * u, ty - .3 * u, .16 * u, 1.1 * u, eh, a);
+        if (s === 3) { x.strokeStyle = '#e8c56a'; x.lineWidth = .3 * u; for (let k = -1; k <= 1; k += 2) { x.beginPath(); x.moveTo(tx, ty - .4 * u); x.lineTo(tx + k * .8 * u - Math.sin(a) * 3.4 * u, ty - 3.4 * u); x.stroke(); } }
+      }
+    }
+    if (s >= 1) { cLeaf(x, -.8 * u, 4 * u, 3.2 * u, .75 * u, -.95, GRN.l); cLeaf(x, .8 * u, 4 * u, 2.8 * u, .7 * u, 1, GRN.m); }
+  },
+  corn(x, u, s) {
+    const H = [2.4, 4.8, 7.8, 8.8][s], top = 4 * u - H * u;
+    cStem(x, 0, 4 * u, .2 * u, top, -.4 * u, (4 * u + top) / 2, 1.5 * u, s === 3 ? '#8fb653' : '#79b44d');
+    const nl = [2, 3, 4, 5][s];
+    for (let i = 0; i < nl; i++) { const side = i % 2 ? 1 : -1, y = 4 * u - (i + .6) * H * u / (nl + .4), L = (2.6 + (nl - i) * .5) * u; cLeaf(x, 0, y, L, .85 * u, side * (1.15 + i * .05), i % 2 ? GRN.m : GRN.l, GRN.d); }
+    if (s >= 2) { x.strokeStyle = s === 3 ? '#e2c566' : '#b6cf6a'; x.lineWidth = .4 * u; for (let k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(.2 * u, top + .5 * u); x.lineTo(.2 * u + k * .65 * u, top - 1.6 * u + Math.abs(k) * .35 * u); x.stroke(); } }
+    if (s === 3) for (const side of [-1, 1]) {                    // two cobs in their husks
+      const cx = side * 1.7 * u, cy = 4 * u - (side < 0 ? 3.4 : 5.1) * u;
+      x.save(); x.translate(cx, cy); x.rotate(side * -.32);
+      cLeaf(x, -.7 * u, 1.5 * u, 3.6 * u, 1 * u, -.14, '#78b452'); cLeaf(x, .8 * u, 1.5 * u, 3.5 * u, 1 * u, .14, '#66a547');
+      x.fillStyle = '#f6cf4a'; x.beginPath(); x.ellipse(0, -1.7 * u, .95 * u, 1.65 * u, 0, 0, 7); x.fill();
+      x.fillStyle = '#d8a526'; for (let r = 0; r < 4; r++) for (let q = -1; q <= 1; q += 2) cDot(x, q * .42 * u, (-3 + r * .8) * u, .22 * u, '#d9a826');
+      cEll(x, -.35 * u, -2.3 * u, .22 * u, .9 * u, '#fff0a8'); x.restore();
+    }
+  },
+  carrot(x, u, s) {
+    const nl = [2, 3, 5, 6][s], L = [2.4, 4, 5.8, 6.4][s];
+    for (let i = 0; i < nl; i++) {
+      const t = nl === 1 ? 0 : i / (nl - 1) * 2 - 1, ang = t * (.35 + s * .12), len = L * u * (1 - Math.abs(t) * .2), bx = t * .7 * u;
+      cStem(x, bx, 3.2 * u, bx + Math.sin(ang) * len, 3.2 * u - Math.cos(ang) * len, bx + Math.sin(ang) * len * .3, 3.2 * u - len * .5, .6 * u, GRN.m);
+      if (s >= 1) for (let k = 1; k <= 3; k++) { const f = k / 3.4, px = bx + Math.sin(ang) * len * f, py = 3.2 * u - Math.cos(ang) * len * f; cLeaf(x, px, py, 1.5 * u, .45 * u, ang - 1, i % 2 ? GRN.l : GRN.m); cLeaf(x, px, py, 1.5 * u, .45 * u, ang + 1, i % 2 ? GRN.m : GRN.l); }
+      cLeaf(x, bx + Math.sin(ang) * len, 3.2 * u - Math.cos(ang) * len, 1.4 * u, .5 * u, ang, GRN.l);
+    }
+    if (s === 3) { cEll(x, 0, 3.7 * u, 1.9 * u, 1.25 * u, '#f08a2e'); cEll(x, -.7 * u, 3.4 * u, .6 * u, .38 * u, '#ffc27a'); x.strokeStyle = '#d96f1c'; x.lineWidth = .3 * u; x.beginPath(); x.moveTo(-.9 * u, 3.9 * u); x.lineTo(-.3 * u, 3.9 * u); x.moveTo(.4 * u, 4.1 * u); x.lineTo(1.1 * u, 4.1 * u); x.stroke(); }
+    else cEll(x, 0, 4.2 * u, 1.5 * u, .55 * u, 'rgba(70,40,20,.35)');
+  },
+  peanut(x, u, s) {
+    const clusters = [[0, 0]].concat(s >= 1 ? [[-2.5, 1]] : [], s >= 2 ? [[2.5, 1], [0, -2]] : []), r = [.9, 1.3, 1.5, 1.6][s];
+    clusters.forEach(([cx, cy], i) => {
+      const bx = cx * u * .8, by = (3.4 + cy * .4) * u, ty = by - (1.4 + (s + 1) * .9 + (cy < 0 ? 1.4 : 0)) * u;
+      cStem(x, bx * .5, 4 * u, bx, ty, bx * .7, (by + ty) / 2, .55 * u, '#5ea04a');
+      for (let k = 0; k < 4; k++) { const a = k / 4 * 6.2832 + i * .5; cEll(x, bx + Math.cos(a) * r * .85 * u, ty + Math.sin(a) * r * .72 * u, r * .8 * u, r * .62 * u, k % 2 ? GRN.m : GRN.l, a); }
+    });
+    if (s === 2) { cFlower(x, -2 * u, 1.1 * u, .55 * u, '#ffd84e', '#f0a020'); cFlower(x, 2.4 * u, 2 * u, .5 * u, '#ffd84e', '#f0a020'); }
+    if (s === 3) { [[-2.6, 4], [-.3, 4.3], [2.1, 4.1]].forEach(([px, py], i) => { x.save(); x.translate(px * u, py * u); x.rotate(i * .5 - .5); cEll(x, -.55 * u, 0, .8 * u, .62 * u, '#dcb27a'); cEll(x, .55 * u, 0, .8 * u, .62 * u, '#dcb27a'); cEll(x, -.7 * u, -.25 * u, .3 * u, .2 * u, '#f3dcb0'); x.restore(); }); }
+  },
+  sugarcane(x, u, s) {
+    const n = [2, 3, 3, 3][s], H = [3, 5.6, 7.6, 8.4][s];
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1) * 2 - 1, bx = t * 2.5 * u, tx = bx + t * .9 * u, h = H * u * (.9 + .1 * Math.sin(i * 2.3)), ty = 4 * u - h;
+      cStem(x, bx, 4 * u, tx, ty, bx + t * .2 * u, 4 * u - h * .55, 1.35 * u, s === 3 ? '#b5c75a' : '#86c05a');
+      cStem(x, bx - .45 * u, 4 * u, tx - .45 * u, ty, bx - .25 * u, 4 * u - h * .55, .45 * u, 'rgba(255,255,255,.28)');
+      x.strokeStyle = s === 3 ? '#8e8a3a' : '#5d9c44'; x.lineWidth = .4 * u;
+      for (let k = 1; k <= Math.floor(h / u / 1.8); k++) { const f = k * 1.8 * u / h, ny = 4 * u - h * f, nx = bx + (tx - bx) * f; x.beginPath(); x.moveTo(nx - .72 * u, ny); x.lineTo(nx + .72 * u, ny); x.stroke(); }
+      for (let k = 0; k < (s === 0 ? 2 : 4); k++) cLeaf(x, tx, ty + .3 * u, (2.2 + s * .45) * u, .55 * u, (k - (s === 0 ? .5 : 1.5)) * .62 + t * .2, k % 2 ? GRN.m : GRN.l);
+    }
+  },
+  strawberry(x, u, s) {
+    const cl = [[0, 3.1, 1], [-2.6, 3.4, .85], [2.6, 3.4, .85]].slice(0, s === 0 ? 1 : 3), sc = [.6, .9, 1.05, 1.1][s];
+    cl.forEach(([cx, cy, z], i) => { const y = cy * u - (s >= 2 ? .6 : 0) * u; [-.95, 0, .95].forEach((a, k) => cLeaf(x, cx * u, y, 3.2 * u * sc * z, 1.15 * u * sc * z, a, k === 1 ? GRN.m : i % 2 ? GRN.l : GRN.m, GRN.d)); });
+    if (s === 2) { cFlower(x, -2.4 * u, 2 * u, .62 * u, '#fffaf2', '#f5c24a'); cFlower(x, 1.8 * u, 1.2 * u, .58 * u, '#fffaf2', '#f5c24a'); cDot(x, 0, 3.4 * u, .55 * u, '#a5d46a'); }
+    if (s === 3) [[-2.7, 2.4, 1], [-.5, 3.4, 1.1], [2.2, 2.7, 1], [.9, 1.6, .85]].forEach(([bx, by, z]) => {
+      x.save(); x.translate(bx * u, by * u); x.scale(z, z);
+      x.fillStyle = '#e53a4c'; x.beginPath(); x.moveTo(-1.15 * u, -.8 * u); x.quadraticCurveTo(0, -1.5 * u, 1.15 * u, -.8 * u); x.quadraticCurveTo(.9 * u, .9 * u, 0, 1.6 * u); x.quadraticCurveTo(-.9 * u, .9 * u, -1.15 * u, -.8 * u); x.fill();
+      cEll(x, -.45 * u, -.5 * u, .32 * u, .5 * u, 'rgba(255,255,255,.4)', .5);
+      x.fillStyle = '#ffe38a'; [[-.4, 0], [.4, -.1], [0, .7], [.55, .6], [-.55, .55]].forEach(([sx, sy]) => cEll(x, sx * u, sy * u, .13 * u, .18 * u, '#ffe38a'));
+      for (let k = 0; k < 5; k++) cLeaf(x, 0, -1 * u, .9 * u, .32 * u, k / 5 * 6.2832, '#4f9a45'); x.restore();
+    });
+  },
+  pumpkin(x, u, s) {
+    if (s >= 1) { cStem(x, 3 * u, 3.6 * u, -3 * u, 1 * u, 0, 1.6 * u, .55 * u, '#6aa84e'); x.strokeStyle = '#6aa84e'; x.lineWidth = .35 * u; x.beginPath(); x.arc(-3.4 * u, 2.2 * u, .9 * u, 4, 1.4); x.stroke(); }
+    const lv = [[-2.4, 2.6, 1.9], [2.6, 2.9, 1.7], [0, 1.2, 1.6], [-1.4, 3.8, 1.3]].slice(0, s === 0 ? 2 : s === 1 ? 3 : 4);
+    lv.forEach(([lx, ly, r], i) => { cEll(x, lx * u, ly * u * (s === 0 ? 1.2 : 1), r * u * (s === 0 ? .6 : 1), r * .78 * u * (s === 0 ? .6 : 1), i % 2 ? GRN.m : GRN.l, i * .6); x.strokeStyle = GRN.d; x.lineWidth = .3 * u; x.beginPath(); x.moveTo(lx * u - r * .6 * u, ly * u); x.lineTo(lx * u + r * .6 * u, ly * u); x.stroke(); });
+    if (s >= 2) {
+      const R = s === 3 ? 2.9 : 1.7, col = s === 3 ? ['#f08a2a', '#e07418', '#ffb35c'] : ['#9fcf5c', '#82b94a', '#c4e68c'], px = s === 3 ? 0 : 1.2, py = s === 3 ? 2.2 : 3;
+      cEll(x, px * u, py * u + R * .7 * u, R * 1.1 * u, R * .3 * u, 'rgba(60,30,10,.25)');
+      cEll(x, px * u - R * .62 * u, py * u, R * .62 * u, R * .86 * u, col[1]); cEll(x, px * u + R * .62 * u, py * u, R * .62 * u, R * .86 * u, col[1]); cEll(x, px * u, py * u, R * .66 * u, R * .92 * u, col[0]);
+      cEll(x, px * u - R * .3 * u, py * u - R * .3 * u, R * .18 * u, R * .34 * u, col[2], .4);
+      cStem(x, px * u, py * u - R * .86 * u, px * u + .5 * u, py * u - R * 1.3 * u, px * u + .1 * u, py * u - R * 1.2 * u, .9 * u, '#7a7a3a');
+    }
+  },
+  tomato(x, u, s) {
+    const H = [2.6, 5, 7.4, 8][s];
+    x.strokeStyle = '#a87a4c'; x.lineWidth = .5 * u; x.beginPath(); x.moveTo(2.3 * u, 4.4 * u); x.lineTo(2.3 * u, 4 * u - (H + .8) * u); x.stroke();
+    cStem(x, 0, 4 * u, .5 * u, 4 * u - H * u, -.4 * u, 4 * u - H * u * .5, .9 * u, '#5ea04a');
+    const nl = [2, 4, 6, 6][s];
+    for (let i = 0; i < nl; i++) { const side = i % 2 ? 1 : -1, y = 4 * u - (i + .5) * H * u / (nl + .5); cLeaf(x, .1 * u, y, (1.8 + (s + 1) * .35) * u, .75 * u, side * 1.1, i % 3 ? GRN.m : GRN.l, GRN.d); cLeaf(x, .1 * u, y, (1.2 + s * .3) * u, .55 * u, side * .5, GRN.l); }
+    if (s === 2) { cFlower(x, 1.4 * u, 4 * u - 6.2 * u, .55 * u, '#ffd84e', '#f0a020'); [[-1.6, 1.2, '#8fc65a'], [1.5, 2.6, '#8fc65a']].forEach(([fx, fy, c]) => { cDot(x, fx * u, 4 * u - fy * u - .6 * u, 1 * u, c); }); }
+    if (s === 3) [[-1.9, 3.2], [1.6, 4.4], [-1.2, 1.5], [1.2, 1.1]].forEach(([fx, fy], i) => { const px = fx * u, py = 4 * u - fy * u - .4 * u, r = i < 2 ? 1.25 * u : 1.05 * u; cDot(x, px, py, r, '#e6392f'); cEll(x, px - r * .35, py - r * .35, r * .28, r * .18, 'rgba(255,255,255,.55)', -.6); for (let k = 0; k < 5; k++) cLeaf(x, px, py - r * .85, r * .55, r * .22, k / 5 * 6.2832, '#4f9a45'); });
+  },
+  potato(x, u, s) {
+    const nl = [3, 5, 7, 7][s], Hh = [2, 3.6, 4.8, 5][s];
+    for (let i = 0; i < nl; i++) { const t = nl === 1 ? 0 : i / (nl - 1) * 2 - 1, ang = t * 1.1, len = (Hh - Math.abs(t) * 1.1) * u, bx = t * .9 * u; cStem(x, bx, 3.8 * u, bx + Math.sin(ang) * len, 3.8 * u - Math.cos(ang) * len, bx, 3.8 * u - len * .5, .45 * u, GRN.m);
+      const lx = bx + Math.sin(ang) * len, ly = 3.8 * u - Math.cos(ang) * len; for (const a of [-1, 0, 1]) cEll(x, lx + a * .9 * u, ly + Math.abs(a) * .3 * u, (.85 + s * .12) * u, (.6 + s * .1) * u, (i + a) % 2 ? GRN.m : GRN.l, a * .5 + ang); }
+    if (s >= 2) { cFlower(x, -1.6 * u, 4 * u - 5.4 * u, .62 * u, '#fffaf2', '#f5c24a'); cFlower(x, 1.8 * u, 4 * u - 4.6 * u, .56 * u, s === 3 ? '#e9d5f6' : '#fffaf2', '#f5c24a'); }
+    if (s === 3) [[-2.4, 4.2, .1], [-.2, 4.5, -.15], [2.3, 4.25, .2]].forEach(([px, py, r]) => { cEll(x, px * u, py * u, 1.35 * u, .95 * u, '#c99a62', r); cEll(x, px * u - .45 * u, py * u - .3 * u, .5 * u, .28 * u, '#e6c18a', r); cDot(x, px * u + .5 * u, py * u + .1 * u, .14 * u, '#8a5f33'); cDot(x, px * u - .2 * u, py * u + .3 * u, .14 * u, '#8a5f33'); });
+    else cEll(x, 0, 4.3 * u, 1.7 * u, .55 * u, 'rgba(70,40,20,.32)');
+  },
+};
+const TREE_LOOK = { apple: { c: ['#4f9a45', '#68b252', '#8ccb62'], f: '#e5382f', b: '#f7d8e0' }, cherry: { c: ['#4a9448', '#62ad55', '#86c862'], f: '#b3123f', b: '#fbd0dd' }, peach: { c: ['#5aa04a', '#74b858', '#97d067'], f: '#ffa467', b: '#ffc9d8' }, lemon: { c: ['#4d9a4a', '#68b455', '#8ed066'], f: '#ffdc3c', b: '#fffbe8' } };
+function lookTree(x, id, s, u) {
+  const T = TREE_LOOK[id] || TREE_LOOK.apple;
+  cEll(x, 0, 4.3 * u, 3.4 * u, .8 * u, 'rgba(60,30,10,.28)');
+  x.fillStyle = '#9a6a3e'; x.beginPath(); x.moveTo(-.9 * u, 4.2 * u); x.quadraticCurveTo(-.5 * u, 1.4 * u, -.7 * u, -.2 * u); x.lineTo(.7 * u, -.2 * u); x.quadraticCurveTo(.5 * u, 1.4 * u, .9 * u, 4.2 * u); x.closePath(); x.fill();
+  cEll(x, -.35 * u, 1.8 * u, .22 * u, 1.4 * u, '#c28f5b');
+  const bl = [[-2.5, -.9, 2.6], [2.5, -.9, 2.6], [0, -3.2, 3.1], [-1.6, -2.6, 2.4], [1.7, -2.6, 2.4], [0, -.4, 2.8]];
+  bl.forEach(([bx, by, r], i) => cDot(x, bx * u, by * u, r * u, i < 3 ? T.c[0] : T.c[1]));
+  bl.slice(2).forEach(([bx, by, r], i) => cDot(x, (bx - .55) * u, (by - .6) * u, r * .62 * u, i % 2 ? T.c[2] : T.c[1]));
+  cEll(x, -1.3 * u, -4.4 * u, 1 * u, .55 * u, 'rgba(255,255,255,.28)', -.5);
+  const spots = [[-2.9, -.2], [1.9, -1.4], [-.8, -3.1], [2.9, .5], [-1.6, 1], [.7, .7], [0, -1.6], [2.2, -3.2]];
+  if (s === 1) spots.forEach(([px, py], i) => { if (i % 2 === 0) cFlower(x, px * u, py * u, .5 * u, T.b, '#f5c24a'); });
+  if (s === 2) spots.forEach(([px, py]) => { cDot(x, px * u, py * u, .95 * u, T.f); cDot(x, (px - .3) * u, (py - .32) * u, .28 * u, 'rgba(255,255,255,.6)'); });
+}
+const CROP_K = { wheat: .98, corn: .96, carrot: 1.1, peanut: .86, sugarcane: .92, strawberry: 1.2, pumpkin: 1.2, tomato: 1, potato: 1.08 };          // (how much bigger than its picture box each is drawn: the low ones would be tiny)
+function lookCrop(x, ch, c, px) {
+  const p = ch.split(':'), id = p[1], s = +p[2] || 0, u0 = px / 10, k = CROP_K[id] || 1, u = u0 * k;
+  x.save(); x.translate(c, c + u0 * .15 + 4 * u0 * (1 - k)); x.lineCap = 'round'; x.lineJoin = 'round';          // (the ground stays at the same place whatever the size)
+  if (TREE_LOOK[id]) lookTree(x, id, s, u); else (CROP_DRAW[id] || CROP_DRAW.wheat)(x, u, s);
+  x.restore();
 }
 
 /* ---------- music: a small band that plays a never-ending, never-quite-repeating farm tune ----------
@@ -4833,6 +5195,11 @@ function mapInit() {
   farm.classList.add('cv'); MAP.ver++; MAP.prev = null;
 }
 function mapOff() { if (MAP.wrap) MAP.wrap.remove(); MAP.cv = MAP.wrap = MAP.ctx = null; MAP.gl = false; farm.classList.remove('cv'); MAP.on = false; }
+function mapRestyle() {                                    // the look changed (flat <-> storybook): every stored picture is made again
+  MAP.spr.clear(); MAP.art.clear();
+  if (typeof wgReset === 'function' && typeof WG !== 'undefined' && WG.g) { wgReset(); if (WG.img) WG.img.clear(); }
+  MAP.ver++; MAP.prev = null; if (typeof mapAll === 'function') mapAll();
+}
 function mapRecreate() {                                   // a new canvas (the WebGL switch, or WebGL gave up): the same map drawn the other way
   if (!MAP.cv) return;
   MAP.wrap.remove(); MAP.cv = MAP.wrap = MAP.ctx = null; MAP.gl = false; MAP.prev = null; mapInit(); mapDirty();
@@ -4840,18 +5207,21 @@ function mapRecreate() {                                   // a new canvas (the 
 
 /* ---- sprites: an emoji or an SVG picture is drawn once into a small canvas and stamped from there ---- */
 const q4 = v => Math.round(Math.pow(2, Math.round(Math.log2(Math.max(4, v)) * 3) / 3));          // sizes in steps of about 26 %, so zooming does not need a new sprite at every step
-function emSprite(ch, px, shadow) {
-  const key = ch + '|' + px + (shadow ? 's' : '');
+function emSprite(ch, px, shadow, pol) {
+  pol = !!pol && lookOn() && px >= 14;                  // (the storybook finish, look.js, for the things that stand on the map; not for the small badges)
+  const key = ch + '|' + px + (shadow ? 's' : '') + (pol ? 'p' : '');
   let s = MAP.spr.get(key); if (s) return s;
   if (MAP.spr.size > 900) MAP.spr.clear();
   const n = Math.ceil(px * 1.5), c = document.createElement('canvas'); c.width = c.height = n;
   const x = c.getContext('2d'); x.font = `${px}px ${EMOJI_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-  if (shadow) { x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowOffsetY = Math.max(1, px / 20); x.shadowBlur = 0; }
-  x.fillText(ch, n / 2, n / 2 + px * .04);
-  s = { c, n }; MAP.spr.set(key, s); return s;
+  if (shadow && !pol) { x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowOffsetY = Math.max(1, px / 20); x.shadowBlur = 0; }
+  if (isDecal(ch)) lookDecal(x, ch, n / 2, px); else x.fillText(ch, n / 2, n / 2 + px * .04);
+  s = { c: pol ? lookEm(c, 0, 0, n, px, shadow) : c, n }; MAP.spr.set(key, s); return s;
 }
 let TARP_SVG = null;
 function svgOf(id) { if (id === '__tarp') return TARP_SVG == null ? (TARP_SVG = (SLEEP.match(/<svg[^>]*>([\s\S]*?)<\/svg>/) || [])[1] || '') : TARP_SVG; return (ART[id] || '') + (ART[id + '_x'] || ''); }
+const lookArtId = id => lookOn() && id !== '__tarp' && id.slice(0, 2) !== 'i-';          // the things that stand on the map get the storybook finish; the little item pictures and the tarp do not
+function artSvg(id) { return lookArtId(id) ? lookSplit(svgOf(id)) : { svg: svgOf(id), sh: null }; }          // {svg, sh}: the drawing (without its flat shadow when it gets the finish) and the shadow's place
 const ART_STEPS = [64, 128, 256, 512];
 function artSprite(id, px) {                              // the sharpest picture that is ready (a sharper one is made in the background and takes over when it is ready)
   const want = ART_STEPS.find(b => b >= px) || 512; let best = null;
@@ -4860,8 +5230,9 @@ function artSprite(id, px) {                              // the sharpest pictur
     const key = id + '|' + b; let s = MAP.art.get(key);
     if (!s) {
       s = { c: null, n: b }; MAP.art.set(key, s);
-      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = b; c.getContext('2d').drawImage(img, 0, 0, b, b); s.c = c; ICV++; MAP.ver++; mapSoon(); };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${b}" height="${b}">${svgOf(id)}</svg>`);
+      const a = artSvg(id);
+      const img = new Image(); img.onload = () => { let c = document.createElement('canvas'); c.width = c.height = b; c.getContext('2d').drawImage(img, 0, 0, b, b); if (lookArtId(id)) c = lookArt(c, 0, 0, b, a.sh); s.c = c; ICV++; MAP.ver++; mapSoon(); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${b}" height="${b}">${a.svg}</svg>`);
     }
     if (s.c) best = s;
   }
@@ -4870,9 +5241,9 @@ function artSprite(id, px) {                              // the sharpest pictur
 
 function rr(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 let ICV = 0;                                            // counts the item pictures that have finished loading (a bubble drawn before its picture was ready is drawn again, see wgVecQ)
-function putEm(g, ch, cx, cy, fpx, shadow) {            // an emoji of font size fpx (css px), centred on (cx, cy)
+function putEm(g, ch, cx, cy, fpx, shadow, pol) {        // an emoji of font size fpx (css px), centred on (cx, cy); pol: it stands on the map (it gets the storybook finish)
   if (ch.charCodeAt(0) === 64) return putArt(g, 'i-' + ch.slice(1), cx, cy, fpx * 1.18);          // '@name': the game's own picture of it
-  const px = q4(fpx * MAP.k), sp = emSprite(ch, px, shadow), w = sp.n / px * fpx;
+  const px = q4(fpx * MAP.k), sp = emSprite(ch, px, shadow, pol), w = sp.n / px * fpx;
   g.drawImage(sp.c, cx - w / 2, cy - w / 2, w, w);
 }
 function putArt(g, id, cx, cy, size) { const sp = artSprite(id, size * MAP.k); if (sp) g.drawImage(sp.c, cx - size / 2, cy - size / 2, size, size); }
@@ -4892,15 +5263,28 @@ const DRAW = {
     g.moveTo(X + tl, Y); g.lineTo(X + Wd - tr, Y); g.arcTo(X + Wd, Y, X + Wd, Y + tr, tr || .01); g.lineTo(X + Wd, Y + Hd - br); g.arcTo(X + Wd, Y + Hd, X + Wd - br, Y + Hd, br || .01);
     g.lineTo(X + bl, Y + Hd); g.arcTo(X, Y + Hd, X, Y + Hd - bl, bl || .01); g.lineTo(X, Y + tl); g.arcTo(X, Y, X + tl, Y, tl || .01); g.closePath(); g.fill(); g.clip();
     if (!js) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, y + s - 4, s, 4); }
+    if (lookOn()) {                                      // the storybook furrows: every row has a lit crest and a shaded trough, with a few clods, and the edges that no other field joins are a little raised
+      const rh = s / 6, u = Math.max(1, s / 44);
+      for (let n = 0; n < 6; n++) {
+        const ry = y + n * rh;
+        g.fillStyle = 'rgba(255,224,168,.17)'; g.fillRect(x, ry + rh * .14, s, Math.max(1, rh * .2));
+        g.fillStyle = o[2] ? 'rgba(46,110,52,.3)' : 'rgba(52,26,8,.2)'; g.fillRect(x, ry + rh * .72, s, rh * .28);
+        g.fillStyle = 'rgba(255,224,168,.2)'; for (let c = 0; c < 2; c++) { const cx = x + ((n * 37 + c * 53) % 91) / 91 * s * .86 + s * .05; g.beginPath(); g.ellipse(cx, ry + rh * .36, u * 1.7, u * .9, 0, 0, 7); g.fill(); }
+        g.fillStyle = 'rgba(52,26,8,.2)'; { const cx = x + ((n * 59 + 17) % 83) / 83 * s * .86 + s * .06; g.beginPath(); g.ellipse(cx, ry + rh * .6, u * 1.5, u * .8, 0, 0, 7); g.fill(); }
+      }
+      if (!jn) { g.fillStyle = 'rgba(255,230,180,.3)'; g.fillRect(x, y, s, Math.max(2, s * .045)); }
+      g.fillStyle = 'rgba(50,24,6,.22)'; if (!jw) g.fillRect(x, y, Math.max(2, s * .035), s); if (!je) g.fillRect(x + s - Math.max(2, s * .035), y, Math.max(2, s * .035), s);
+    } else {
     g.fillStyle = o[2] ? 'rgba(46,110,52,.3)' : 'rgba(0,0,0,.13)';
     for (let n = 0; n < 6; n++) g.fillRect(x, y + s - n * s / 6 - s / 18, s, s / 18);
+    }
     g.restore();
   },
-  e(g, o, x, y, s) { putEm(g, o[1], x + s / 2 + (o[3] || 0) * s, y + s / 2 + (o[4] || 0) * s, s * .6 * o[2], !MAP.noShadow); },          // [e, emoji, size in em of the tile's font, dx, dy]
+  e(g, o, x, y, s) { putEm(g, o[1], x + s / 2 + (o[3] || 0) * s, y + s / 2 + (o[4] || 0) * s, s * .6 * o[2], !MAP.noShadow, true); },          // [e, emoji, size in em of the tile's font, dx, dy]
   art(g, o, x, y, s) { putArt(g, o[1], x + s / 2, y + s / 2 + (o[3] || 0) * s, s * o[2]); },          // [art, id, size (fraction of the tile), dy]
   tarp(g, o, x, y, s) { putArt(g, '__tarp', x + s / 2, y + s / 2, s * .92); },
   spark(g, o, x, y, s) { const f = s * .6 * .32; g.globalAlpha *= .75; putEm(g, '✨', x + s - 3 - f / 2, y + 2 + f / 2, f); g.globalAlpha /= .75; },
-  dc(g, o, x, y, s) { const f = s * .6 * o[4]; g.globalAlpha *= .75; putEm(g, o[1], x + o[2] / 100 * s + f / 2, y + o[3] / 100 * s + f / 2, f); g.globalAlpha /= .75; },          // [dc, emoji, left %, top %, size em]
+  dc(g, o, x, y, s) { const f = s * .6 * o[4], q = isDecal(o[1]) ? 1 : .75; g.globalAlpha *= q; putEm(g, o[1], x + o[2] / 100 * s + f / 2, y + o[3] / 100 * s + f / 2, f); g.globalAlpha /= q; },          // [dc, emoji, left %, top %, size em]
   wl(g, o, x, y, s) { const w = o[3] / 100 * s, h = Math.max(2, s * .035); g.save(); g.beginPath(); g.rect(x, y, s, s); g.clip(); g.fillStyle = 'rgba(255,255,255,.5)'; rr(g, x + o[1] / 100 * s + w * .12, y + o[2] / 100 * s, w, h, 3); g.fill(); g.restore(); },
   lp(g, o, x, y, s) { const w = s * .26, h = s * .2, X = x + o[1] / 100 * s, Y = y + o[2] / 100 * s; g.fillStyle = '#f7a8c4'; g.beginPath(); g.arc(X + w + w * .02, Y + h * .1, h * .16, 0, 7); g.fill(); g.fillStyle = '#4aa05a'; g.beginPath(); g.ellipse(X + w / 2 - 1, Y + h / 2 + 1, w / 2, h / 2, 0, 0, 7); g.fill(); g.fillStyle = '#5fb86a'; g.beginPath(); g.ellipse(X + w / 2, Y + h / 2, w / 2 - 1, h / 2 - 1, 0, 0, 7); g.fill(); },
   rd(g, o, x, y, s) { g.fillStyle = '#f4e9a8'; g.fillRect(x, y + s * .47, s * .28, s * .06); g.fillRect(x + s * .5, y + s * .47, s * .28, s * .06); },
@@ -4912,6 +5296,12 @@ const DRAW = {
   },
   pb(g, o, x, y, s) {                                   // [pb, fraction]
     const h = Math.max(3, s * .1), by = y + s - Math.max(2, s * .08) - h, bx = x + s * .12, bw = s * .76;
+    if (lookOn()) {                                     // the storybook bar: a brown groove with a cream rim, filled with a warm gold that has a lit top
+      g.fillStyle = 'rgba(255,248,226,.55)'; rr(g, bx - 1, by - 1, bw + 2, h + 2, 9); g.fill();
+      g.fillStyle = 'rgba(86,52,28,.42)'; rr(g, bx, by, bw, h, 9); g.fill();
+      if (o[1] > 0) { g.save(); rr(g, bx, by, bw, h, 9); g.clip(); const fw = Math.max(h, bw * o[1]), gr = g.createLinearGradient(0, by, 0, by + h); gr.addColorStop(0, '#fff0a8'); gr.addColorStop(.55, '#ffcf4a'); gr.addColorStop(1, '#f0a420'); g.fillStyle = gr; rr(g, bx, by, fw, h, 9); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(bx + h * .3, by + h * .16, Math.max(0, fw - h * .6), Math.max(1, h * .2)); g.restore(); }
+      return;
+    }
     g.fillStyle = 'rgba(0,0,0,.2)'; rr(g, bx, by, bw, h, 9); g.fill();
     if (o[1] > 0) { g.save(); rr(g, bx, by, bw, h, 9); g.clip(); g.fillStyle = '#fff'; rr(g, bx, by, Math.max(h, bw * o[1]), h, 9); g.fill(); g.restore(); }
   },
@@ -5108,16 +5498,18 @@ function wgUpload(c, w, h) {                              // c: a canvas (w + 2)
 }
 function wgCanvas(w, h) { const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; return c; }
 
-function wgEm(ch, px, shadow) {                           // an emoji of font size px (device pixels), as a picture of n x n
-  const key = 'e|' + ch + '|' + px + (shadow ? 's' : ''); let e = WGS.get(key); if (e) return e;
-  const n = Math.ceil(px * 1.5), c = wgCanvas(n, n), x = c.getContext('2d');
+function wgEm(ch, px, shadow, pol) {                      // an emoji of font size px (device pixels), as a picture of n x n; pol: it stands on the map (the storybook finish, look.js)
+  pol = !!pol && lookOn() && px >= 14;
+  const key = 'e|' + ch + '|' + px + (shadow ? 's' : '') + (pol ? 'p' : ''); let e = WGS.get(key); if (e) return e;
+  const n = Math.ceil(px * 1.5); let c = wgCanvas(n, n); const x = c.getContext('2d');
   x.font = `${px}px ${EMOJI_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-  if (shadow) { x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowOffsetY = Math.max(1, px / 20); x.shadowBlur = 0; }
-  x.fillText(ch, 1 + n / 2, 1 + n / 2 + px * .04);
+  if (shadow && !pol) { x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowOffsetY = Math.max(1, px / 20); x.shadowBlur = 0; }
+  if (isDecal(ch)) lookDecal(x, ch, 1 + n / 2, px); else x.fillText(ch, 1 + n / 2, 1 + n / 2 + px * .04);
+  if (pol) c = lookEm(c, 1, 1, n, px, shadow);
   e = wgUpload(c, n, n); if (e) { e.n = n; WGS.set(key, e); }
   return e;
 }
-function wgArtUp(key, im, b) { const c = wgCanvas(b, b); c.getContext('2d').drawImage(im, 1, 1, b, b); const e = wgUpload(c, b, b); if (e) WGS.set(key, e); return e; }
+function wgArtUp(key, im, b, id, sh) { let c = wgCanvas(b, b); c.getContext('2d').drawImage(im, 1, 1, b, b); if (lookArtId(id)) c = lookArt(c, 1, 1, b, sh); const e = wgUpload(c, b, b); if (e) WGS.set(key, e); return e; }
 function wgArt(id, px) {                                  // the sharpest picture of a building that is ready (a sharper one is made in the background and takes over when it is ready)
   const want = ART_STEPS.find(b => b >= px) || 512; let best = null;
   for (const b of ART_STEPS) {
@@ -5126,10 +5518,10 @@ function wgArt(id, px) {                                  // the sharpest pictur
     if (!e) {
       const ik = id + '|' + b; let im = WG.img.get(ik);
       if (!im) {
-        im = new Image(); WG.img.set(ik, im);
-        im.onload = () => { im._ok = true; if (!WGS.get(key)) wgArtUp(key, im, b); ICV++; MAP.ver++; mapSoon(); };
-        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${b}" height="${b}">${svgOf(id)}</svg>`);
-      } else if (im._ok) e = wgArtUp(key, im, b);
+        im = new Image(); WG.img.set(ik, im); const a = artSvg(id); im._sh = a.sh;
+        im.onload = () => { im._ok = true; if (!WGS.get(key)) wgArtUp(key, im, b, id, im._sh); ICV++; MAP.ver++; mapSoon(); };
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${b}" height="${b}">${a.svg}</svg>`);
+      } else if (im._ok) e = wgArtUp(key, im, b, id, im._sh);
     }
     if (e) best = e;
   }
@@ -5160,9 +5552,9 @@ function wgPush(x, y, w, h, e, a, inset) {
   b[i] = x; b[i + 1] = y; b[i + 2] = w; b[i + 3] = h; b[i + 4] = e.u0 + d; b[i + 5] = e.v0 + d; b[i + 6] = e.u1 - d; b[i + 7] = e.v1 - d; b[i + 8] = e.l; b[i + 9] = a;
   wgN = i + 10;
 }
-function wgEmQ(ch, cx, cy, fpx, shadow, a, p) {           // an emoji of font size fpx (css px) centred on (cx, cy) in the tile
+function wgEmQ(ch, cx, cy, fpx, shadow, a, p, pol) {           // an emoji of font size fpx (css px) centred on (cx, cy) in the tile
   if (ch.charCodeAt(0) === 64) return wgArtQ('i-' + ch.slice(1), cx, cy, fpx * 1.18, a, p);          // '@name': the game's own picture of it
-  const px = q4(fpx * MAP.k), e = wgEm(ch, px, shadow); if (!e) return;
+  const px = q4(fpx * MAP.k), e = wgEm(ch, px, shadow, pol); if (!e) return;
   const w = e.n / px * fpx; wgPush(p[2] + (cx - w / 2) * p[0], p[3] + (cy - w / 2) * p[1], w * p[0], w * p[1], e, a, false);
 }
 function wgArtQ(id, cx, cy, size, a, p) { const e = wgArt(id, size * MAP.k); if (e) wgPush(p[2] + (cx - size / 2) * p[0], p[3] + (cy - size / 2) * p[1], size * p[0], size * p[1], e, a, false); }
@@ -5177,11 +5569,11 @@ function wgVecQ(o, a, p, gest) {
 function wgOp(o, a, ns, p, gest) {                        // one drawing step of a tile (p: scale x, scale y, corner x, corner y, size in device pixels)
   const s = MAP.cs;
   switch (o[0]) {
-    case 'e': wgEmQ(o[1], s / 2 + (o[3] || 0) * s, s / 2 + (o[4] || 0) * s, s * .6 * o[2], !ns, a, p); break;
+    case 'e': wgEmQ(o[1], s / 2 + (o[3] || 0) * s, s / 2 + (o[4] || 0) * s, s * .6 * o[2], !ns, a, p, true); break;
     case 'art': wgArtQ(o[1], s / 2, s / 2 + (o[3] || 0) * s, s * o[2], a, p); break;
     case 'tarp': wgArtQ('__tarp', s / 2, s / 2, s * .92, a, p); break;
     case 'spark': { const f = s * .6 * .32; wgEmQ('✨', s - 3 - f / 2, 2 + f / 2, f, false, a * .75, p); break; }
-    case 'dc': { const f = s * .6 * o[4]; wgEmQ(o[1], o[2] / 100 * s + f / 2, o[3] / 100 * s + f / 2, f, false, a * .75, p); break; }
+    case 'dc': { const f = s * .6 * o[4]; wgEmQ(o[1], o[2] / 100 * s + f / 2, o[3] / 100 * s + f / 2, f, false, isDecal(o[1]) ? a : a * .75, p); break; }
     case 'hb': { const f = clampN(8, 17, s * .28); wgEmQ(o[1], 3 + f / 2, s - 3 - f / 2, f, false, a, p); break; }
     case 'zz': { const f = s * .6 * .36; wgEmQ('💤', s * .06 + f / 2, -s * .02 + f / 2, f, false, a, p); break; }
     default: if (WG_BOX[o[0]]) wgVecQ(o, a, p, gest);
@@ -5341,9 +5733,19 @@ const DECOR = ['🌼', '🍀', '🌿', '🌸', '🍄', '🌷', '🌱', '🪻'];
 const hh = (h, n) => Math.imul(h ^ Math.imul(n + 1, 0x9e3779b9), 0x85ebca6b) >>> 0;
 // a small plant dropped anywhere on a tile: position and size come from the tile's own hash, so no two tiles repeat each other
 let DZ = null;          // (while a tile's scenery is made, the small plants are also collected as drawing steps for the canvas, map.js)
-const dz = (e, h, n, size) => { const k = hh(h, n), fs = size * (.85 + ((k >>> 16) % 30) / 100); if (DZ) DZ.push(['dc', e, 3 + k % 68, 3 + (k >>> 8) % 62, +fs.toFixed(3)]); return `<span class="dc r" style="left:${3 + k % 68}%;top:${3 + (k >>> 8) % 62}%;font-size:${fs.toFixed(3)}em">${e}</span>`; };
+const dz = (e, h, n, size) => { const k = hh(h, n), fs = size * (.85 + ((k >>> 16) % 30) / 100); if (DZ) DZ.push(['dc', e, 3 + k % 68, 3 + (k >>> 8) % 62, +fs.toFixed(3)]); if (e.charCodeAt(0) === 35) return ''; return `<span class="dc r" style="left:${3 + k % 68}%;top:${3 + (k >>> 8) % 62}%;font-size:${fs.toFixed(3)}em">${e}</span>`; };
 const DECOR_F = ['🌼', '🌷', '🌸', '🌼', '🪻'];
+const lookTufts = (h, n) => {          // (the storybook look: drawn tufts of grass, a tiny flower now and then, a few pebbles; only on the canvas map, which can draw them)
+  if (!lookOn() || !DZ) return '';
+  let o = '';
+  if (h % 10 < 7) o += dz('#t' + (1 + (h >>> 3) % 4), h, n + 20, .62);
+  if ((h >>> 7) % 10 < 4) o += dz('#t' + (1 + (h >>> 11) % 4), h, n + 21, .5);
+  if ((h >>> 5) % 9 === 0) o += dz('#f' + (1 + (h >>> 13) % 4), h, n + 22, .55);
+  else if ((h >>> 9) % 23 === 0) o += dz('#p1', h, n + 23, .55);
+  return o;
+};
 function groundDecor(ch, h) {
+  if (ch !== 'p') lookTufts(h, 0);
   switch (ch) {
     case 'f': { let o = ''; for (let n = 0, m = 2 + (h >>> 5) % 2; n < m; n++) o += dz(DECOR_F[hh(h, n + 9) % DECOR_F.length], h, n, .34); return o; }
     case 'c': { if (h % 10 > 6) return ''; return dz('🍀', h, 0, .34) + ((h >>> 6) % 3 === 0 ? dz('🍀', h, 1, .3) : ''); }
@@ -5579,7 +5981,7 @@ function renderCell(i) {
   } else if (!c) {
     if (ob) { cls += ' ob lone ' + tr.cls; html = obHtml(i, ob, true); ops.push(...obOps(i, ob, true)); }            // in the way until cleared
     else {
-      cls += ' grass ' + tr.cls; html = S.flat ? '' : tr.html; if (!S.flat) ops.push(...tr.ops);
+      cls += ' grass ' + tr.cls; html = S.flat ? '' : tr.html; if (!S.flat) ops.push(...tr.ops); else if (lookOn() && TERR[i]) ops.push(...TERR[i].ops.filter(o => o[0] === 'dc' && String(o[1]).charCodeAt(0) === 35));          // (the plain ground has no little emoji plants, but the storybook look draws its own tufts, flowers and pebbles on it: look.js)
       if (ui.placing || (ui.mv && ui.moving != null)) cls += ' target';
     }
   } else switch (c.t) {
@@ -5590,11 +5992,11 @@ function renderCell(i) {
       if (c.crop) {
         const f = fieldFrac(c);
         if (isTree(c)) {          // a tree keeps the field and bears again and again
-          cls += ' trees'; html = '<span class="e">🌳</span>'; ops.push(['e', '🌳', 1]);
+          cls += ' trees'; html = '<span class="e">🌳</span>'; ops.push(lookOn() ? ['e', '#c:' + c.crop + ':' + (f >= 1 ? 2 : f >= .5 ? 1 : 0), 1.5] : ['e', '🌳', 1]);          // (the storybook look draws the tree: bare, in blossom, in fruit)
           if (f >= 1) { cls += ' ready'; html += rb(c.crop, TREE_YIELD); ops.push(['spark'], rbOp(c.crop, TREE_YIELD)); } else { html += '<i class="pb"><b></b></i>'; pr = f; }
         }
-        else if (f >= 1) { cls += ' ready'; html = `<span class="e">${emH(ITEMS[c.crop].e)}</span>`; ops.push(['e', ITEMS[c.crop].e, 1], ['spark']); }
-        else { html = `<span class="e s${f < .5 ? 1 : 2}">${f < .5 ? '🌱' : '🌿'}</span><i class="pb"><b></b></i>`; ops.push(['e', f < .5 ? '🌱' : '🌿', f < .5 ? .62 : .8]); pr = f; }
+        else if (f >= 1) { cls += ' ready'; html = `<span class="e">${emH(ITEMS[c.crop].e)}</span>`; ops.push(lookOn() && CROP_DRAW[c.crop] ? ['e', '#c:' + c.crop + ':3', 1.45] : ['e', ITEMS[c.crop].e, 1], ['spark']); }
+        else { html = `<span class="e s${f < .5 ? 1 : 2}">${f < .5 ? '🌱' : '🌿'}</span><i class="pb"><b></b></i>`; ops.push(lookOn() && CROP_DRAW[c.crop] ? ['e', '#c:' + c.crop + ':' + (f < .3 ? 0 : f < .65 ? 1 : 2), 1.45] : ['e', f < .5 ? '🌱' : '🌿', f < .5 ? .62 : .8]); pr = f; }
       }
       break;
     case 'bld': {
@@ -6522,7 +6924,7 @@ function withUnlocks(fn) {
   return r;
 }
 function showUnlocks(list) {
-  fx('unlock'); ui.unl = {}; list.forEach(e => { ui.unl[e.key] = e; });
+  fx('unlock', null, 8); ui.unl = {}; list.forEach(e => { ui.unl[e.key] = e; });
   modal(`<div class="mbox"><div class="mt">✨</div><div class="tiles">${list.map(e => `<button class="tile" data-act="goto" data-key="${e.key}">${entryIcon(e, 36)}<div class="cap">${entryName(e)}</div><div class="sub">${coin(e.cost)}</div></button>`).join('')}</div></div>`);
 }
 function gotoKey(key) {
@@ -6922,11 +7324,13 @@ function gfxHtml() {              // the graphics options: presets first, then e
 ${MAP.on ? row('cv', '🖼️', 'Canvas map', 'The whole map is one picture: smoother to zoom') : ''}
 ${MAP.on && PREFS.cv ? row('gl', '🎮', 'WebGL map', MAP.gl ? 'On: the graphics card draws the map' : PREFS.gl ? 'Not available on this device: the canvas is used' : 'The graphics card draws the map: much lighter on the phone') : ''}
 ${MAP.on ? `<div class="gopt gsel"><span class="gi">🔍</span><span><b>Sharpness</b><small>Lower is lighter on the phone</small></span><div class="seg">${['High', 'Medium', 'Low'].map((t, v) => `<button class="${(PREFS.res | 0) === v ? 'on' : ''}" data-act="gfxN" data-k="res" data-v="${v}" aria-pressed="${(PREFS.res | 0) === v}">${t}</button>`).join('')}</div></div>` : ''}
+<div class="gopt gsel"><span class="gi">✨</span><span><b>Effects</b><small>Sparkles, rings, confetti and trails behind flying coins</small></span><div class="seg">${['Simple', 'Rich', 'Lavish'].map((t, v) => `<button class="${(PREFS.juice | 0) === v ? 'on' : ''}" data-act="gfxN" data-k="juice" data-v="${v}" aria-pressed="${(PREFS.juice | 0) === v}">${t}</button>`).join('')}</div></div>
 ${row('lite', '🍃', 'Still map', 'Nothing loops on the map (crops, water, smoke, cars)')}
 ${row('det', '🌼', 'Scenery details', 'Small plants on the grass and ripples on the river')}
 ${row('amb', '🦆', 'Life on the map', 'Cars, birds, ducks, butterflies, pets and cloud shadows')}
 ${row('bkp', '🌆', 'Backdrop pictures', 'The road, river, mountains and forest around the map')}
 ${row('keep', '🔍', 'Keep details when zooming', 'Level badges, progress bars, price tags and small plants stay when zoomed far out, and the backdrop stays while you pinch (a little heavier)')}
+${row('look', '🖌️', 'Storybook look', 'Outlined, softly lit pictures and warmer, rounder windows and buttons. Off: the flat look from before')}
 ${MAP.on ? row('sh', '🌑', 'Soft shadows', 'A little shadow under every picture') : ''}
 ${row('tint', '🌙', 'Day and night', 'The evening and night colour over the map')}
 ${row('weather', '🌦️', 'Weather', 'Rain and rainbows over the map')}
